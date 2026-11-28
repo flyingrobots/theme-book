@@ -1,10 +1,5 @@
 #!/usr/bin/env bun
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-
-process.stdout.on("error", (err: NodeJS.ErrnoException) => {
-  if (err.code === "EPIPE") process.exit(0);
-  throw err;
-});
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { ExtensionError, loadBookExtension, type BookExtension } from "./extension";
@@ -16,6 +11,7 @@ import {
 import {
   evaluateAudit,
   parseTokensFromText,
+  type AuditReport,
   type AuditStandard,
 } from "./audit";
 import {
@@ -25,6 +21,12 @@ import {
   type RenderOutputFormat,
 } from "./render";
 import type { GeneratorKind, Mood } from "./palette";
+import type { SuggestResult } from "./books";
+import { defineTool, main as parleyMain, type Run } from "./parley";
+import pkg from "../package.json" with { type: "json" };
+import SUGGEST_SCHEMA from "../schemas/theme-book.suggest.result.schema.json" with { type: "json" };
+import THEME_SCHEMA from "../schemas/theme-book.theme.result.schema.json" with { type: "json" };
+import AUDIT_SCHEMA from "../schemas/theme-book.audit.report.schema.json" with { type: "json" };
 
 const VALID_MOODS = new Set<Mood>(["neutral", "muted", "vivid", "editorial", "high-contrast", "freak", "corporate"]);
 const VALID_GENERATORS = new Set<GeneratorKind>(["oklch", "poline", "rampensau"]);
@@ -32,38 +34,19 @@ const VALID_PRESETS = new Set<ThemePreset>(["shadcn", "semantic", "slide-deck"])
 const VALID_FORMATS = new Set<RenderOutputFormat>(["css", "json", "w3-tokens", "svg"]);
 const VALID_STANDARDS = new Set<AuditStandard>(["wcag-aa", "wcag-aaa", "apca"]);
 
-function usage(): string {
-  return `theme-book — Rule-based color theme compiler and contrast auditor
-             built on David Aerne's (@meodai) design-book, poline, rampensau, and culori.
+/** A usage error. Thrown before the bootstrap line, it is a startup failure: exit 3 (Parley-vous spec §3.2). */
+class UsageError extends Error {}
 
-Usage:
-  theme-book suggest --seed <color> [--seed <color>...] [--surface <color>]
-                     [--polarity light|dark] [--mood neutral|muted|vivid|editorial|high-contrast]
-                     [--generator oklch|poline|rampensau] [--count 8] [--format text|json]
-
-  theme-book theme   --seed <color> [--seed <color>...] [--preset shadcn|semantic|slide-deck]
-                     [--mood neutral|muted|vivid|editorial|high-contrast|corporate|freak]
-                     [--generator oklch|poline|rampensau]
-                     [--standard wcag-aa|wcag-aaa|apca]
-                     [--format css|json|w3-tokens|svg] [--hex | --native]
-                     [--audit] [--out <path>] [--book <extension.ts> [--book-sha256 <hex>]]
-
-  theme-book audit   <file.css|file.json> [--standard wcag-aa|wcag-aaa|apca]
-                     [--fix] [--strict-borders] [--charts-advisory] [--format text|json]
-
-  theme-book eval    <script.ts | -> [-- ...args]
-
-Exit codes:
-  0  Pass / success
-  1  Audit failed (one or more required contrast checks failed)
-  2  Invalid CLI usage or malformed input
-  3  Incomplete audit (zero failures, but required checks could not be verified)
-`;
+function fail(msg: string): never {
+  throw new UsageError(msg);
 }
 
-function fail(msg: string, code = 2): never {
-  console.error(`theme-book: ${msg}`);
-  process.exit(code);
+function evalUsage(): string {
+  return `theme-book eval <script.ts | -> [-- ...args]
+
+Runs a script with design-book, poline, rampensau and culori preloaded. The script's output is its own:
+eval hands it stdout and stderr, so eval alone does not write Parley-vous lines.
+`;
 }
 
 interface FlagSchema {
@@ -73,16 +56,16 @@ interface FlagSchema {
 
 const COMMAND_SCHEMAS: Record<string, FlagSchema> = {
   suggest: {
-    valueFlags: new Set(["seed", "surface", "polarity", "mood", "generator", "count", "format"]),
-    boolFlags: new Set(["help", "h"]),
+    valueFlags: new Set(["seed", "surface", "polarity", "mood", "generator", "count"]),
+    boolFlags: new Set(),
   },
   theme: {
     valueFlags: new Set(["seed", "preset", "mood", "generator", "standard", "format", "out", "book", "book-sha256"]),
-    boolFlags: new Set(["hex", "native", "audit", "help", "h"]),
+    boolFlags: new Set(["hex", "native", "audit"]),
   },
   audit: {
-    valueFlags: new Set(["standard", "format"]),
-    boolFlags: new Set(["fix", "strict-borders", "charts-advisory", "help", "h"]),
+    valueFlags: new Set(["standard"]),
+    boolFlags: new Set(["fix", "strict-borders", "charts-advisory"]),
   },
 };
 
@@ -126,8 +109,6 @@ function parseFlags(
           fail(`unknown option "--${k}"`);
         }
       }
-    } else if (a === "-h") {
-      booleans.add("help");
     } else if (a.startsWith("-") && a.length > 1) {
       fail(`unknown option "${a}"`);
     } else {
@@ -145,7 +126,7 @@ function getOne(flags: Record<string, string[]>, key: string): string | undefine
 async function runEval(args: string[]): Promise<number> {
   const target = args[0];
   if (!target || target === "-h" || target === "--help") {
-    console.log(usage());
+    process.stdout.write(evalUsage());
     return 0;
   }
   const rest = args.slice(1);
@@ -179,76 +160,49 @@ async function runEval(args: string[]): Promise<number> {
   }
 }
 
-async function main() {
-  const argv = process.argv.slice(2);
-  const cmd = argv[0];
 
-  if (!cmd || cmd === "-h" || cmd === "--help" || cmd === "help") {
-    console.log(usage());
-    return;
-  }
+/** One command's interpretation: what enters `inv` (`resolved`), its declared inputs, and what the handler runs. */
+interface Interpretation {
+  resolved: Record<string, unknown>;
+  inputs: { path: string; role: string }[];
+  run: (run: Run) => void | Promise<void>;
+}
 
-  if (cmd === "eval") {
-    const code = await runEval(argv.slice(1));
-    process.exit(code);
-  }
+const RESULT = (id: string) => ({ id, version: "1.0.0" });
 
-  const schema = COMMAND_SCHEMAS[cmd];
-  if (!schema) {
-    fail(`unknown command "${cmd}". Run "theme-book --help" for usage.`);
-  }
+async function interpret(command: string, args: string[]): Promise<Interpretation> {
+  const schema = COMMAND_SCHEMAS[command];
+  if (!schema) fail(`unknown command "${command}"`);
+  const { positionals, flags, booleans } = parseFlags(args, schema);
 
-  const { positionals, flags, booleans } = parseFlags(argv.slice(1), schema);
-  if (booleans.has("help")) {
-    console.log(usage());
-    return;
-  }
-
-  if (cmd === "suggest") {
+  if (command === "suggest") {
     const seeds = [...(flags.seed ?? []), ...positionals];
     if (seeds.length === 0) fail("suggest requires at least one --seed <color>");
-
     const mood = (getOne(flags, "mood") ?? "neutral") as Mood;
     if (!VALID_MOODS.has(mood)) fail(`invalid --mood "${mood}"`);
     if (mood === "corporate" || mood === "freak") {
       fail(`--mood ${mood} builds a whole shadcn theme from a palette; use \`theme-book theme --preset shadcn --mood ${mood}\`, not suggest`);
     }
-
     const generator = (getOne(flags, "generator") ?? "oklch") as GeneratorKind;
     if (!VALID_GENERATORS.has(generator)) fail(`invalid --generator "${generator}"`);
-
-    const polarityRaw = getOne(flags, "polarity");
-    if (polarityRaw && polarityRaw !== "light" && polarityRaw !== "dark") {
-      fail(`invalid --polarity "${polarityRaw}" (expected light or dark)`);
-    }
-
+    const polarity = getOne(flags, "polarity");
+    if (polarity && polarity !== "light" && polarity !== "dark") fail(`invalid --polarity "${polarity}" (expected light or dark)`);
     const count = Number(getOne(flags, "count") ?? "8");
-    if (!Number.isFinite(count) || count < 1) fail(`invalid --count`);
-
-    const outFormat = getOne(flags, "format") ?? "text";
-    if (outFormat !== "text" && outFormat !== "json") fail(`invalid --format "${outFormat}"`);
-
-    const result = suggestCompanionColors({
-      seeds,
-      surface: getOne(flags, "surface"),
-      polarity: polarityRaw as "light" | "dark" | undefined,
-      mood,
-      generator,
-      count,
-    });
-
-    if (outFormat === "json") {
-      process.stdout.write(JSON.stringify(result, null, 2) + "\n");
-    } else {
-      process.stdout.write(formatSuggestText(result));
-    }
-    return;
+    if (!Number.isFinite(count) || count < 1) fail("invalid --count");
+    const surface = getOne(flags, "surface");
+    return {
+      resolved: { seeds, surface: surface ?? null, polarity: polarity ?? null, mood, generator, count },
+      inputs: [],
+      run: (run) => {
+        const suggestion = suggestCompanionColors({ seeds, surface, polarity: polarity as "light" | "dark" | undefined, mood, generator, count });
+        run.result({ event: "result", suggestion: plain(suggestion) }, RESULT("theme-book.suggest.result"));
+      },
+    };
   }
 
-  if (cmd === "theme") {
+  if (command === "theme") {
     const seeds = [...(flags.seed ?? []), ...positionals];
     if (seeds.length === 0) fail("theme requires at least one --seed <color>");
-
     const bookPath = getOne(flags, "book");
     const bookSha256 = getOne(flags, "book-sha256");
     if (bookSha256 !== undefined) {
@@ -264,104 +218,132 @@ async function main() {
         fail(e instanceof Error ? e.message : String(e));
       }
     }
-
     // With --book and no --preset, the extension's parent decides the preset.
     const preset = (getOne(flags, "preset") ?? extension?.extends.preset ?? "shadcn") as ThemePreset;
     if (!VALID_PRESETS.has(preset)) fail(`invalid --preset "${preset}"`);
-
     const mood = (getOne(flags, "mood") ?? "neutral") as Mood;
     if (!VALID_MOODS.has(mood)) fail(`invalid --mood "${mood}"`);
     if ((mood === "freak" || mood === "corporate") && preset !== "shadcn") fail(`--mood ${mood} has rules for --preset shadcn only, not "${preset}"`);
-
     const generator = (getOne(flags, "generator") ?? "oklch") as GeneratorKind;
     if (!VALID_GENERATORS.has(generator)) fail(`invalid --generator "${generator}"`);
-
     const format = (getOne(flags, "format") ?? "css") as RenderOutputFormat;
     if (!VALID_FORMATS.has(format)) fail(`invalid --format "${format}"`);
-
-    const standardRaw = getOne(flags, "standard");
-    if (standardRaw && !VALID_STANDARDS.has(standardRaw as AuditStandard)) {
-      fail(`invalid --standard "${standardRaw}"`);
-    }
-
+    const standard = getOne(flags, "standard");
+    if (standard && !VALID_STANDARDS.has(standard as AuditStandard)) fail(`invalid --standard "${standard}"`);
+    const hex = booleans.has("hex"), native = booleans.has("native"), audit = booleans.has("audit");
+    const out = getOne(flags, "out");
     let built: ReturnType<typeof buildThemeBook>;
     try {
-      built = buildThemeBook({
-        seeds,
-        preset,
-        mood,
-        generator,
-        standard: standardRaw as AuditStandard | undefined,
-        hexOutput: booleans.has("hex"),
-        nativeOutput: booleans.has("native"),
-        extension,
-      });
+      built = buildThemeBook({ seeds, preset, mood, generator, standard: standard as AuditStandard | undefined, hexOutput: hex, nativeOutput: native, extension });
     } catch (e) {
       if (e instanceof ExtensionError) fail(e.message);
       throw e;
     }
-    const rendered = renderThemeOutput(built, format, {
-      hex: booleans.has("hex"),
-      native: booleans.has("native"),
-    });
-
-    const outPath = getOne(flags, "out");
-    if (outPath) {
-      writeFileSync(outPath, rendered, "utf8");
-      console.error(`theme-book: wrote ${format} theme to ${outPath}`);
-    } else {
-      process.stdout.write(rendered);
-    }
-
-    if (booleans.has("audit")) {
-      const stream = outPath ? process.stdout : process.stderr;
-      stream.write("\n" + formatAuditText(built.audit));
-      if (built.audit.exitCode !== 0) {
-        process.exit(built.audit.exitCode);
-      }
-    }
-    return;
+    return {
+      resolved: { seeds, preset, mood, generator, standard: standard ?? null, format, hex, native, audit, out: out ?? null, book: bookPath ?? null, bookSha256: bookSha256 ?? null },
+      inputs: bookPath === undefined ? [] : [{ path: bookPath, role: "book" }],
+      run: (run) => {
+        const rendered = renderThemeOutput(built, format, { hex, native });
+        const record: Record<string, unknown> = { event: "result", format, preset, mood };
+        if (out) {
+          writeFileSync(out, rendered, "utf8");
+          record.path = out;
+        } else {
+          record.text = rendered;
+        }
+        if (audit) record.audit = plain(built.audit);
+        run.result(record, RESULT("theme-book.theme.result"));
+        if (audit && built.audit.exitCode !== 0) run.end(built.audit.exitCode);
+      },
+    };
   }
 
-  if (cmd === "audit") {
-    const filePath = positionals[0];
-    if (!filePath) fail("audit requires a <file.css|file.json> argument");
-    if (!existsSync(filePath)) fail(`file not found: ${filePath}`, 2);
-
-    const standard = (getOne(flags, "standard") ?? "wcag-aa") as AuditStandard;
-    if (!VALID_STANDARDS.has(standard)) fail(`invalid --standard "${standard}"`);
-
-    const outFormat = getOne(flags, "format") ?? "text";
-    if (outFormat !== "text" && outFormat !== "json") fail(`invalid --format "${outFormat}"`);
-
-    const content = readFileSync(filePath, "utf8");
-    let parsedModes;
-    try {
-      parsedModes = parseTokensFromText(content, filePath);
-    } catch (err) {
-      fail(`failed to parse ${filePath}: ${err instanceof Error ? err.message : String(err)}`, 2);
-    }
-
-    const report = evaluateAudit(parsedModes, {
-      standard,
-      withFixes: booleans.has("fix"),
-      strictBorders: booleans.has("strict-borders"),
-      chartsAdvisory: booleans.has("charts-advisory"),
-    });
-
-    if (outFormat === "json") {
-      process.stdout.write(JSON.stringify(report, null, 2) + "\n");
-    } else {
-      process.stdout.write(formatAuditText(report));
-    }
-    if (report.exitCode !== 0) {
-      process.exit(report.exitCode);
-    }
-    return;
+  // audit
+  const filePath = positionals[0];
+  if (!filePath) fail("audit requires a <file.css|file.json> argument");
+  if (positionals.length > 1) fail(`audit takes one file, and was given ${positionals.length}`);
+  if (!existsSync(filePath)) fail(`file not found: ${filePath}`);
+  const standard = (getOne(flags, "standard") ?? "wcag-aa") as AuditStandard;
+  if (!VALID_STANDARDS.has(standard)) fail(`invalid --standard "${standard}"`);
+  const content = readFileSync(filePath, "utf8");
+  let parsedModes: ReturnType<typeof parseTokensFromText>;
+  try {
+    parsedModes = parseTokensFromText(content, filePath);
+  } catch (err) {
+    fail(`failed to parse ${filePath}: ${err instanceof Error ? err.message : String(err)}`);
   }
+  const fix = booleans.has("fix"), strictBorders = booleans.has("strict-borders"), chartsAdvisory = booleans.has("charts-advisory");
+  return {
+    resolved: { file: filePath, standard, fix, strictBorders, chartsAdvisory },
+    inputs: [{ path: filePath, role: "tokens" }],
+    run: (run) => {
+      const report = evaluateAudit(parsedModes, { standard, withFixes: fix, strictBorders, chartsAdvisory });
+      run.result({ event: "result", file: filePath, report: plain(report) }, RESULT("theme-book.audit.report"));
+      if (report.exitCode !== 0) run.end(report.exitCode);
+    },
+  };
 }
 
-main().catch((err) => {
-  console.error(`theme-book: ${err instanceof Error ? err.message : String(err)}`);
-  process.exit(1);
+/** The value as JSON holds it: what a consumer of the line will parse. */
+function plain<T>(value: T): unknown {
+  return JSON.parse(JSON.stringify(value));
+}
+
+const EFFECTS_NONE = { reads: [], writes: [], network: false, idempotent: true };
+
+const tool = defineTool({
+  name: "theme-book",
+  version: pkg.version,
+  commands: {
+    suggest: {
+      intent: "Suggest contrast-checked companion colours for one or more seed colours",
+      effects: EFFECTS_NONE,
+      emits: [{ ...RESULT("theme-book.suggest.result"), schema: SUGGEST_SCHEMA }],
+    },
+    theme: {
+      intent: "Compile a light and dark colour theme from seed colours, optionally audited, inline or to --out",
+      effects: { reads: ["<--book>"], writes: ["<--out>"], network: false, idempotent: true },
+      emits: [{ ...RESULT("theme-book.theme.result"), schema: THEME_SCHEMA }],
+    },
+    audit: {
+      intent: "Audit a CSS or JSON token file's colour contrast against WCAG or APCA",
+      effects: { reads: ["<file>"], writes: [], network: false, idempotent: true },
+      emits: [{ ...RESULT("theme-book.audit.report"), schema: AUDIT_SCHEMA }],
+    },
+  },
+  retention: { count: 50 },
+  human: (line) => {
+    if (line.event !== "result") return null;
+    const id = (line._schema as { id: string }).id;
+    if (id === "theme-book.suggest.result") return formatSuggestText(line.suggestion as SuggestResult);
+    if (id === "theme-book.audit.report") return formatAuditText(line.report as AuditReport);
+    if (id === "theme-book.theme.result") {
+      const head = typeof line.text === "string" ? line.text : `wrote ${String(line.format)} theme to ${String(line.path)}\n`;
+      return line.audit ? head + "\n" + formatAuditText(line.audit as AuditReport) : head;
+    }
+    return null;
+  },
 });
+
+async function cli(): Promise<number> {
+  const argv = process.argv.slice(2);
+  if (argv[0] === "eval") return runEval(argv.slice(1));
+  const args = argv.length === 0 || argv[0] === "help" ? ["--help"] : argv;
+  // `resolved` runs first, before the bootstrap line, so a usage error is a startup failure (exit 3);
+  // `inputs` and the handler reuse that one interpretation.
+  let current: { key: string; value: Interpretation } | undefined;
+  const interpreted = async (rest: string[], command: string): Promise<Interpretation> => {
+    const key = JSON.stringify([command, rest]);
+    if (current?.key !== key) current = { key, value: await interpret(command, rest) };
+    return current.value;
+  };
+  return parleyMain(tool, ["theme-book", ...args], async (run) => {
+    if (!current) throw new Error("the handler ran before its arguments were interpreted");
+    await current.value.run(run);
+  }, {
+    resolved: async (rest, command) => (await interpreted(rest, command)).resolved,
+    inputs: async (rest, command) => (await interpreted(rest, command)).inputs,
+  });
+}
+
+process.exit(await cli());

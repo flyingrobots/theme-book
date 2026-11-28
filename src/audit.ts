@@ -314,7 +314,7 @@ export interface PolarityAdvisory {
 
 export interface AuditReport {
   status: AuditStatus;
-  exitCode: 0 | 1 | 3;
+  exitCode: 0 | 1 | 5;
   standard: AuditStandard;
   strictBorders: boolean;
   /** Chart bars were audited as advisory (`--charts-advisory`, or a hueless derived mood). */
@@ -1139,7 +1139,7 @@ export function evaluateAudit(
 
   // Determine explicit AuditStatus & exitCode
   let status: AuditStatus;
-  let exitCode: 0 | 1 | 3;
+  let exitCode: 0 | 1 | 5;
   if (failed > 0) {
     status = "fail";
     exitCode = 1;
@@ -1149,7 +1149,7 @@ export function evaluateAudit(
     parsedModes.skippedTokens.some((s) => s.reason === "unsupported-conditional-at-rule")
   ) {
     status = "incomplete";
-    exitCode = 3;
+    exitCode = 5;
   } else {
     status = "pass";
     exitCode = 0;

@@ -6,6 +6,30 @@ may change between minor versions.
 
 ## [Unreleased]
 
+### Changed (breaking)
+
+- **The CLI writes [Parley-vous](https://github.com/flyingrobots/parley-vous) JSON Lines by
+  default** (flyingrobots/theme-book#36). `suggest`, `theme` and `audit` are built on the
+  `parley-vous` writer: stdout is a bootstrap line, one result line and `end`, and every line on
+  either stream names its schema in `_schema`. The results are `theme-book.suggest.result`,
+  `theme-book.theme.result` (the rendered theme as `text`, or the `path` written with `--out`,
+  plus the audit with `--audit`) and `theme-book.audit.report`, each at `1.0.0` with its schema
+  under `schemas/`. `--human` prints what 0.5.0 printed; `theme --audit --human` now prints the
+  audit after the theme on stdout instead of on stderr. `--schema` and `<command> --help` print
+  discovery lines. Each run leaves a receipt under `.parley-vous/receipts/` in the working
+  directory.
+- **Exit statuses follow Parley-vous spec §3.4.** A usage error (an unknown option, a missing
+  argument, malformed input, a refused `--book`) is now `3`, not `2`, and writes one
+  `startup.failed` line on stderr; `2` is a reported error and `4` an output failure. An
+  incomplete audit is now `5`, not `3`, in the CLI and in the library's `AuditReport.exitCode`.
+  A failed audit is still `1`.
+- **`--format text|json` is gone from `suggest` and `audit`**: JSON Lines is the default and
+  `--human` gives text. `theme --format` still chooses the theme's format.
+
+### Unchanged
+
+- `eval` hands its streams to your script, so its output is the script's, not Parley-vous lines.
+
 ## [0.5.0] — 2026-11-28
 
 ### Added

@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { evaluateAudit, parseTokensFromText } from "../src/audit";
 import { suggestCompanionColors } from "../src/books";
+import { checkRecord, SCHEMAS } from "parley-vous/write";
 
 const ROOT = resolve(import.meta.dir, "..");
 const CLI = join(ROOT, "bin", "theme-book");
@@ -31,7 +32,19 @@ function cli(args: string[]) {
   }
 }
 
-/** Every non-empty line of a stream, parsed; a line that is not a JSON object fails the test. */
+/** The schema a line declares: the protocol's from the package, theme-book's own from `schemas/`. */
+function schemaFor(id: string, version: string): unknown {
+  if (id.startsWith("theme-book.")) {
+    const schema = JSON.parse(readFileSync(join(ROOT, "schemas", `${id}.schema.json`), "utf8")) as { properties: { _schema: { properties: { version: { const: string } } } } };
+    expect(schema.properties._schema.properties.version.const).toBe(version);
+    return schema;
+  }
+  const found = SCHEMAS.find((s) => s.id === id && s.version === version);
+  expect(found, `${id}@${version} is a schema the package ships`).toBeDefined();
+  return found!.schema;
+}
+
+/** Every non-empty line of a stream, parsed and validated against the schema it declares. */
 function lines(stream: string): Line[] {
   return stream
     .split("\n")
@@ -41,6 +54,8 @@ function lines(stream: string): Line[] {
       expect(typeof v).toBe("object");
       expect(typeof v._schema?.id).toBe("string");
       expect(typeof v._schema?.version).toBe("string");
+      const result = checkRecord(v, schemaFor(v._schema.id, v._schema.version));
+      expect(result.ok ? [] : result.errors, `${v._schema.id} line validates`).toEqual([]);
       return v;
     });
 }
@@ -64,7 +79,7 @@ describe("JSON Lines by default", () => {
     expect(out.at(-1)!.status).toBe(0);
     const result = only(out, "theme-book.suggest.result");
     expect(result._schema.version).toBe("1.0.0");
-    expect(result.suggestion).toEqual(JSON.parse(JSON.stringify(suggestCompanionColors({ seeds: [SEED] }))));
+    expect(result.suggestion).toEqual(JSON.parse(JSON.stringify(suggestCompanionColors({ seeds: [SEED], mood: "neutral", generator: "oklch", count: 8 }))));
   });
 
   test("theme: the result line carries the rendered theme in the requested format", () => {
@@ -151,7 +166,7 @@ describe("discovery", () => {
     expect(ids).toContain("parley-vous.schema");
     const described = lines(r.stdout)
       .filter((l) => l._schema.id === "parley-vous.schema")
-      .map((l) => (l.schema as { id: string }).id);
+      .map((l) => l.id as string);
     for (const id of ["theme-book.suggest.result", "theme-book.theme.result", "theme-book.audit.report"]) {
       expect(described).toContain(id);
     }

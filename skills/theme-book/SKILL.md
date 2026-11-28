@@ -84,20 +84,24 @@ Audits CSS (`@layer base`, `@supports`, `@media (prefers-color-scheme: dark)`, `
 ```bash
 theme-book audit path/to/tokens.css
 theme-book audit path/to/tokens.css --standard wcag-aaa --fix
-theme-book audit path/to/tokens.css --standard apca --fix --strict-borders --format json
+theme-book audit path/to/tokens.css --standard apca --fix --strict-borders --human
 ```
+
+Output is Parley-vous JSON Lines by default: a bootstrap line, one `theme-book.audit.report` result line (`theme-book.suggest.result` for `suggest`, `theme-book.theme.result` for `theme`, whose `text` holds the rendered theme), and `end`. Parse lines, never prose; pass `--human` for prose. `theme-book --schema` prints every schema.
 
 Exit codes:
 - `0` — **pass**: all required checks (`text` and `ui-graphic`) evaluated and passed
 - `1` — **fail**: one or more required checks failed
-- `2` — **invalid**: unknown option or malformed input
-- `3` — **incomplete**: zero failures, but required evidence was unverified (e.g. out-of-sRGB-gamut P3 colors such as stock Tailwind v4 stops, unresolved/cyclic `var()`, unknown translucent backdrop, or unsupported conditional `@media` overrides)
+- `2` — **error**: the command failed and reported a structured error line
+- `3` — **usage**: unknown option or malformed input, one `startup.failed` line on stderr and nothing on stdout
+- `4` — **output**: the output or receipt could not be written
+- `5` — **incomplete**: zero failures, but required evidence was unverified (e.g. out-of-sRGB-gamut P3 colors such as stock Tailwind v4 stops, unresolved/cyclic `var()`, unknown translucent backdrop, or unsupported conditional `@media` overrides)
 
 ### 3. Suggest Companion Colors (`theme-book suggest`)
 
 ```bash
 theme-book suggest --seed "#2563eb" --mood editorial --generator poline
-theme-book suggest --seed "#d97706" --surface "#0f172a" --generator rampensau --count 10 --format json
+theme-book suggest --seed "#d97706" --surface "#0f172a" --generator rampensau --count 10 --human
 ```
 
 ### 4. Run Bespoke Design Book Scripts Privately (`theme-book eval`)
@@ -150,7 +154,7 @@ theme-book theme --book school.book.ts --seed "#0f766e" --mood editorial --stand
 - Rule constructors (`closest`, `nth`, `ref`, `color`, `minContrastWith`, `bestContrastWith`, `mostVivid`, `leastVivid`, `furthestFrom`, `colorMix`, `shade`, `relativeTo`) arrive as `rules`, so the file needs no imports, and it may have none. The hash names the extension module, which may import nothing; an extension that reads files at runtime is outside the contract. theme-book refuses any static import, re-export, `import()`, `require` or `import.meta` with exit `2` before the extension runs. It cannot refuse runtime file reads (`Bun.file`, `fetch`), so never write one.
 - Set every rule inside `apply`, synchronously: an async `apply` is refused, and `set()` throws after `apply` returns. Keep top-level code to the `export default`, because it runs before the header is checked.
 - An error from the extension's own code (a throw in `apply`, a rule that fails to resolve) exits `2` naming the extension and its path.
-- To replay a theme exactly, run the recipe `command` from `--format json`. It carries `--book-sha256 <hex>`, which refuses the extension if its bytes changed. A bare `--book` does not verify anything.
+- To replay a theme exactly, run the recipe `command` from `--format json` (in the result line's `text`). It carries `--book-sha256 <hex>`, which refuses the extension if its bytes changed. A bare `--book` does not verify anything.
 - Keep a site's extension with that site's private theme material, not in a non-AGPL repository's published code.
 - When theme-book bumps a preset's rules version, re-check the extension against the new rules and update its `extends.version`.
 

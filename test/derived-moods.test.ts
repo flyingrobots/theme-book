@@ -228,7 +228,7 @@ describe("derived moods", () => {
   test("suggest refuses the derived moods, which only theme builds", () => {
     for (const mood of ["corporate", "freak"]) {
       const r = Bun.spawnSync(["./bin/theme-book", "suggest", "--seed", "#2563eb", "--mood", mood], { stdout: "pipe", stderr: "pipe" });
-      expect([mood, r.exitCode]).toEqual([mood, 2]);
+      expect([mood, r.exitCode]).toEqual([mood, 3]); // a usage error, before the bootstrap line
     }
   }, 30_000);
 

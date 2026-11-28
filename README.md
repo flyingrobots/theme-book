@@ -86,10 +86,10 @@ _Listing 1. Installing. The command lands in `~/.local/bin/theme-book`, its runt
 Listing 2 builds a shadcn theme from one blue, with the contrast audit on.
 
 ```bash
-theme-book theme --seed "#2563eb" --preset shadcn --mood corporate --audit --hex
+theme-book theme --seed "#2563eb" --preset shadcn --mood corporate --audit --hex --human
 ```
 
-_Listing 2. A first theme from one seed._
+_Listing 2. A first theme from one seed. Without `--human`, theme-book writes [Parley-vous](https://github.com/flyingrobots/parley-vous) JSON Lines for a program to parse: the theme is the `text` of its `theme-book.theme.result` line._
 
 ```text
 /* theme-book v0.5.0 · design-book v0.26.0+main.2d80b33 · audit=pass (wcag-aa) */
@@ -196,7 +196,7 @@ Yes. `--preset shadcn` emits exactly the token set `shadcn init` writes, as `:ro
 <details>
 <summary><strong>Can it check a theme I already have?</strong></summary>
 
-Yes: `theme-book audit path/to/tokens.css`. It reads CSS (including `@layer`, `@media (prefers-color-scheme: dark)`, `.dark` and `var()` aliases), theme-book JSON and W3C Design Tokens JSON, measures every pair at full precision, and exits `1` on a failure, `3` when a required pair could not be measured. `--fix` proposes repairs. See [contrast auditing](docs/topics/contrast-auditing/README.md).
+Yes: `theme-book audit path/to/tokens.css`. It reads CSS (including `@layer`, `@media (prefers-color-scheme: dark)`, `.dark` and `var()` aliases), theme-book JSON and W3C Design Tokens JSON, measures every pair at full precision, and exits `1` on a failure, `5` when a required pair could not be measured. `--fix` proposes repairs. See [contrast auditing](docs/topics/contrast-auditing/README.md).
 
 </details>
 
@@ -217,7 +217,7 @@ All three, with `--standard`. The `high-contrast` mood builds for AAA; `corporat
 <details>
 <summary><strong>Is it deterministic?</strong></summary>
 
-Yes. The same seeds and options give the same theme. Every CSS file starts with the command that made it, and `--format json` records the full recipe (tool version, design-book version, seeds, preset, mood, generator, standard and any extension's hash).
+Yes. The same seeds and options give the same theme. Every CSS file starts with the command that made it, and `--format json` records the full recipe in the result line's `text` (tool version, design-book version, seeds, preset, mood, generator, standard and any extension's hash).
 
 </details>
 

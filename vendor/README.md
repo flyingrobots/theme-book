@@ -23,3 +23,22 @@ npm pack --pack-destination <theme-book>/vendor
 _Listing 1. Building and packing a design-book commit for this directory._
 
 Then point `package.json` at the new file, run `bun install`, and delete the old tarball. When design-book publishes a release that contains the commit, return to the npm version and delete this directory.
+
+## parley-vous
+
+`parley-vous-0.1.0+bd010b4.tgz` is `npm pack` of `packages/parley-vous` in [`flyingrobots/parley-vous`](https://github.com/flyingrobots/parley-vous) at commit `bd010b4`, the head of flyingrobots/parley-vous#234, with `+bd010b4` added to its version. It is the Parley-vous writer theme-book's CLI is built on (`src/parley.ts`). It is vendored because `parley-vous` is not on npm yet (flyingrobots/parley-vous#224 publishes it). `bun.lock` pins the tarball by its sha512.
+
+parley-vous is Apache-2.0; its licence and notice ship inside the tarball.
+
+To pack another commit:
+
+```bash
+git clone https://github.com/flyingrobots/parley-vous.git && cd parley-vous/packages/parley-vous
+git checkout <sha>
+npm pkg set version=<base>+<sha>
+npm pack --pack-destination <theme-book>/vendor
+```
+
+_Listing 2. Packing a parley-vous commit for this directory._
+
+Then point `package.json` at the new file, run `bun install`, and delete the old tarball. When `parley-vous` is published, return to the npm version.

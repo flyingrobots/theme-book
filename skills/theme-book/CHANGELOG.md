@@ -11,6 +11,14 @@ Versions track the tool's releases.
 
 ## [Unreleased]
 
+### Changed
+
+- The CLI's output is Parley-vous JSON Lines by default; the skill says to parse the result line
+  (`theme-book.audit.report`, `theme-book.suggest.result`, `theme-book.theme.result`) and to pass
+  `--human` for prose. The exit codes it lists are 0 pass, 1 fail, 2 error, 3 usage, 4 output and
+  5 incomplete (an incomplete audit was 3, a usage error 2). The examples that used `--format json`
+  on `audit` and `suggest` use `--human`.
+
 ## [0.5.0] — 2026-11-28
 
 ### Added
