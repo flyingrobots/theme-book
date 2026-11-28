@@ -20,7 +20,7 @@
   "dependencies": {
     "culori": "^4.0.2",
     "design-book": "file:./vendor/design-book-0.26.0+main.2d80b33.tgz",
-    "parley-vous": "file:./vendor/parley-vous-0.1.0+bd010b4.tgz",
+    "parley-vous": "file:./vendor/parley-vous-0.1.0+main.bea0dde.tgz",
     "poline": "^0.13.1",
     "rampensau": "^2.4.0"
   },
