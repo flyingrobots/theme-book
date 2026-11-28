@@ -19,4 +19,5 @@ jobs:
       - name: CLI smoke check
         run: |
           ./bin/theme-book theme --seed "#2563eb" --preset shadcn --mood high-contrast --audit > /dev/null
-          ./bin/theme-book suggest --seed "#2563eb" --generator poline --count 10 --format json > /dev/null
+          ./bin/theme-book suggest --seed "#2563eb" --generator poline --count 10 > /dev/null
+          ./bin/theme-book suggest --seed "#2563eb" --generator poline --count 10 --human > /dev/null
