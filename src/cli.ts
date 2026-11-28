@@ -374,8 +374,17 @@ const tool = defineTool({
     },
   },
   retention: { count: 50 },
+  // --human is 0.5.0's prose byte for byte: the renderer's text is written as it is
+  // (flyingrobots/parley-vous#235), so it answers for every line a run can write.
+  humanVerbatim: true,
   human: (line) => {
-    if (line.event !== "result") return null;
+    // 0.5.0 said nothing on starting or ending; a failure shows in its own error line or in the
+    // audit's [FAIL], and the exit status. The receipt is not named (documented in the CLI reference).
+    if (line.event === "run" || line.event === "end") return "";
+    // 0.5.0's diagnostics were "theme-book: <message>" on stderr.
+    if (line.event === "error") return `theme-book: ${String(line.problem)}\n`;
+    if (line.event === "warning") return `theme-book: warning: ${String(line.problem)}\n`;
+    if (line.event !== "result") return null; // discovery lines: the writer's default rendering
     const id = (line._schema as { id: string }).id;
     if (id === "theme-book.suggest.result") return formatSuggestText(line.suggestion as SuggestResult);
     if (id === "theme-book.audit.report") return formatAuditText(line.report as AuditReport);
