@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, writeSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { ExtensionError, loadBookExtension, type BookExtension } from "./extension";
@@ -20,7 +20,7 @@ import {
   renderThemeOutput,
   type RenderOutputFormat,
 } from "./render";
-import type { GeneratorKind, Mood } from "./palette";
+import { parseToOklch, type GeneratorKind, type Mood } from "./palette";
 import type { SuggestResult } from "./books";
 import { defineTool, main as parleyMain, type Run } from "./parley";
 import pkg from "../package.json" with { type: "json" };
@@ -39,6 +39,45 @@ class UsageError extends Error {}
 
 function fail(msg: string): never {
   throw new UsageError(msg);
+}
+
+/** A colour flag's value, refused before the bootstrap line when culori cannot read it. */
+function readableColour(flag: string, value: string): string {
+  try {
+    parseToOklch(value);
+  } catch {
+    fail(`--${flag} ${JSON.stringify(value)} is not a CSS colour culori can read`);
+  }
+  return value;
+}
+
+/**
+ * Writes all of `text` to a file descriptor, waiting out a full pipe. `--human` prose that 0.5.0
+ * put on stderr goes this way: the writer chooses one stream per record, and theme's one result
+ * record is on stdout. Returns false when the descriptor cannot be written.
+ */
+function writeAll(fd: number, text: string): boolean {
+  const buf = Buffer.from(text, "utf8");
+  const pause = new Int32Array(new SharedArrayBuffer(4));
+  let off = 0;
+  while (off < buf.length) {
+    try {
+      off += writeSync(fd, buf, off, buf.length - off);
+    } catch (e) {
+      if (typeof e === "object" && e !== null && "code" in e && e.code === "EAGAIN") {
+        Atomics.wait(pause, 0, 0, 1);
+        continue;
+      }
+      return false;
+    }
+  }
+  return true;
+}
+
+/** Whether the writer will render prose: `--human` or `--humanize` before the first `--`, its own rule. */
+function humanRequested(argv: readonly string[]): boolean {
+  const dash = argv.indexOf("--");
+  return (dash === -1 ? argv : argv.slice(0, dash)).some((a) => a === "--human" || a === "--humanize");
 }
 
 function evalUsage(): string {
@@ -170,13 +209,13 @@ interface Interpretation {
 
 const RESULT = (id: string) => ({ id, version: "1.0.0" });
 
-async function interpret(command: string, args: string[]): Promise<Interpretation> {
+async function interpret(command: string, args: string[], human: boolean): Promise<Interpretation> {
   const schema = COMMAND_SCHEMAS[command];
   if (!schema) fail(`unknown command "${command}"`);
   const { positionals, flags, booleans } = parseFlags(args, schema);
 
   if (command === "suggest") {
-    const seeds = [...(flags.seed ?? []), ...positionals];
+    const seeds = [...(flags.seed ?? []), ...positionals].map((s) => readableColour("seed", s));
     if (seeds.length === 0) fail("suggest requires at least one --seed <color>");
     const mood = (getOne(flags, "mood") ?? "neutral") as Mood;
     if (!VALID_MOODS.has(mood)) fail(`invalid --mood "${mood}"`);
@@ -189,7 +228,8 @@ async function interpret(command: string, args: string[]): Promise<Interpretatio
     if (polarity && polarity !== "light" && polarity !== "dark") fail(`invalid --polarity "${polarity}" (expected light or dark)`);
     const count = Number(getOne(flags, "count") ?? "8");
     if (!Number.isFinite(count) || count < 1) fail("invalid --count");
-    const surface = getOne(flags, "surface");
+    const surfaceFlag = getOne(flags, "surface");
+    const surface = surfaceFlag === undefined ? undefined : readableColour("surface", surfaceFlag);
     return {
       resolved: { seeds, surface: surface ?? null, polarity: polarity ?? null, mood, generator, count },
       inputs: [],
@@ -201,7 +241,7 @@ async function interpret(command: string, args: string[]): Promise<Interpretatio
   }
 
   if (command === "theme") {
-    const seeds = [...(flags.seed ?? []), ...positionals];
+    const seeds = [...(flags.seed ?? []), ...positionals].map((s) => readableColour("seed", s));
     if (seeds.length === 0) fail("theme requires at least one --seed <color>");
     const bookPath = getOne(flags, "book");
     const bookSha256 = getOne(flags, "book-sha256");
@@ -232,28 +272,50 @@ async function interpret(command: string, args: string[]): Promise<Interpretatio
     if (standard && !VALID_STANDARDS.has(standard as AuditStandard)) fail(`invalid --standard "${standard}"`);
     const hex = booleans.has("hex"), native = booleans.has("native"), audit = booleans.has("audit");
     const out = getOne(flags, "out");
-    let built: ReturnType<typeof buildThemeBook>;
+    // The theme is built here, before the bootstrap line, so that an extension's failure is a
+    // usage error (exit 3). Every other input was checked above, so any other throw is the
+    // engine's defect: it is held and rethrown in the handler, after the bootstrap line, where the
+    // writer reports it as uncaught.exception (exit 2) rather than as the caller's mistake.
+    let built: ReturnType<typeof buildThemeBook> | undefined;
+    let crash: unknown;
     try {
       built = buildThemeBook({ seeds, preset, mood, generator, standard: standard as AuditStandard | undefined, hexOutput: hex, nativeOutput: native, extension });
     } catch (e) {
       if (e instanceof ExtensionError) fail(e.message);
-      throw e;
+      crash = e;
     }
     return {
       resolved: { seeds, preset, mood, generator, standard: standard ?? null, format, hex, native, audit, out: out ?? null, book: bookPath ?? null, bookSha256: bookSha256 ?? null },
       inputs: bookPath === undefined ? [] : [{ path: bookPath, role: "book" }],
       run: (run) => {
+        if (built === undefined) throw crash;
         const rendered = renderThemeOutput(built, format, { hex, native });
         const record: Record<string, unknown> = { event: "result", format, preset, mood };
-        if (out) {
-          writeFileSync(out, rendered, "utf8");
+        // With --human, theme keeps 0.5.0's streams: the theme on stdout, and on stderr the note
+        // naming the --out file, or the audit when the theme is on stdout.
+        let stderrOk = true;
+        // A dry run writes nothing: the theme it would have written travels as `text`.
+        if (out && !run.dryRun) {
+          try {
+            writeFileSync(out, rendered, "utf8");
+          } catch (e) {
+            run.error({
+              code: "out.unwritable",
+              problem: `cannot write the theme to ${out}: ${e instanceof Error ? e.message : String(e)}`,
+              remedy: "pass an --out path in a directory that exists and that you can write",
+            });
+            return;
+          }
           record.path = out;
+          if (human) stderrOk = writeAll(2, `theme-book: wrote ${format} theme to ${out}\n`);
         } else {
           record.text = rendered;
         }
         if (audit) record.audit = plain(built.audit);
         run.result(record, RESULT("theme-book.theme.result"));
-        if (audit && built.audit.exitCode !== 0) run.end(built.audit.exitCode);
+        if (human && audit && record.text !== undefined) stderrOk = writeAll(2, "\n" + formatAuditText(built.audit)) && stderrOk;
+        if (!stderrOk) run.end(4); // stderr could not be written: an output failure (spec §3.4)
+        else if (audit && built.audit.exitCode !== 0) run.end(built.audit.exitCode);
       },
     };
   }
@@ -318,8 +380,10 @@ const tool = defineTool({
     if (id === "theme-book.suggest.result") return formatSuggestText(line.suggestion as SuggestResult);
     if (id === "theme-book.audit.report") return formatAuditText(line.report as AuditReport);
     if (id === "theme-book.theme.result") {
-      const head = typeof line.text === "string" ? line.text : `wrote ${String(line.format)} theme to ${String(line.path)}\n`;
-      return line.audit ? head + "\n" + formatAuditText(line.audit as AuditReport) : head;
+      // As 0.5.0 printed it: the theme alone when it is on stdout (the handler writes the audit
+      // to stderr), and with --out the audit, or nothing (the handler writes the note to stderr).
+      if (typeof line.text === "string") return line.text;
+      return line.audit ? "\n" + formatAuditText(line.audit as AuditReport) : "";
     }
     return null;
   },
@@ -329,12 +393,13 @@ async function cli(): Promise<number> {
   const argv = process.argv.slice(2);
   if (argv[0] === "eval") return runEval(argv.slice(1));
   const args = argv.length === 0 || argv[0] === "help" ? ["--help"] : argv;
+  const human = humanRequested(args);
   // `resolved` runs first, before the bootstrap line, so a usage error is a startup failure (exit 3);
   // `inputs` and the handler reuse that one interpretation.
   let current: { key: string; value: Interpretation } | undefined;
   const interpreted = async (rest: string[], command: string): Promise<Interpretation> => {
     const key = JSON.stringify([command, rest]);
-    if (current?.key !== key) current = { key, value: await interpret(command, rest) };
+    if (current?.key !== key) current = { key, value: await interpret(command, rest, human) };
     return current.value;
   };
   return parleyMain(tool, ["theme-book", ...args], async (run) => {
