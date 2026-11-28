@@ -1,0 +1,1 @@
+theme-book: extension stale@1.0.0 (<cwd>/stale.book.ts) extends shadcn@0.9.0, but this theme-book's shadcn rules are 1.1.0; update the extension to name shadcn@1.1.0

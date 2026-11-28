@@ -1,0 +1,1 @@
+theme-book: failed to parse bad.json: JSON Parse error: Unexpected EOF

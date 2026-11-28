@@ -1,0 +1,1 @@
+theme-book: --book-sha256 must be 64 hex digits, got "xyz"

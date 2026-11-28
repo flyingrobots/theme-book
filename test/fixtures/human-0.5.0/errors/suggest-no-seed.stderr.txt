@@ -1,0 +1,1 @@
+theme-book: suggest requires at least one --seed <color>

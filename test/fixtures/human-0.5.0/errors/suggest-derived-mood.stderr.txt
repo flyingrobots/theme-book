@@ -1,0 +1,1 @@
+theme-book: --mood freak builds a whole shadcn theme from a palette; use `theme-book theme --preset shadcn --mood freak`, not suggest
