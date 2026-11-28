@@ -236,7 +236,23 @@ describe("--human gives back the 0.5.0 prose", () => {
     expect(pass.stdout).toBe(fixture("audit.txt"));
     const failed = cli(["audit", join(FIX, "audit-fail.css"), "--human"]);
     expect(failed.status).toBe(1);
-    expect(failed.stdout).toStartWith(fixture("audit-fail.txt"));
+    expect(failed.stdout).toBe(fixture("audit-fail.txt"));
+  });
+
+  test("audit, incomplete: exit 5 and exactly the 0.5.0 text", () => {
+    const r = cli(["audit", join(FIX, "audit-incomplete.css"), "--human"]);
+    expect(r.status).toBe(5);
+    expect(r.stdout).toBe(fixture("audit-incomplete.txt"));
+    expect(r.stderr).toBe("");
+  });
+
+  test("every theme format prints exactly the text its result line carries, with no newline added", () => {
+    for (const args of [["--format", "w3-tokens"], ["--format", "svg"], ["--format", "json"], ["--native"], ["--hex"]]) {
+      const json = only(lines(cli(["theme", "--seed", SEED, ...args]).stdout), "theme-book.theme.result");
+      const human = cli(["theme", "--seed", SEED, ...args, "--human"]);
+      expect([args.join(" "), human.status]).toEqual([args.join(" "), 0]);
+      expect(human.stdout).toBe(json.text as string);
+    }
   });
 });
 
@@ -272,9 +288,8 @@ describe("theme --human keeps 0.5.0's streams: the theme on stdout, the rest on 
       const r = cliIn(cwd, ["theme", "--seed", SEED, "--out", "o.css", "--human"]);
       expect(r.status).toBe(0);
       expect(r.stderr).toBe("theme-book: wrote css theme to o.css\n");
-      // 0.5.0 printed nothing on stdout. The writer still turns the renderer's "" into one "\n"
-      // (F-2, flyingrobots/parley-vous#235); after the re-vendor this becomes toBe("").
-      expect(r.stdout).toBe("\n");
+      // 0.5.0 printed nothing on stdout (humanVerbatim, flyingrobots/parley-vous#235).
+      expect(r.stdout).toBe("");
       expect(readFileSync(join(cwd, "o.css"), "utf8")).toBe(themeGolden());
     });
   });
@@ -322,7 +337,7 @@ describe("exit statuses match the documented table (F-6)", () => {
     try {
       const r = inTempDir((cwd) => Bun.spawnSync([CLI, "theme", "--seed", SEED, "--audit", "--human"], { cwd, stdout: "pipe", stderr: readOnly }));
       expect(r.exitCode).toBe(4);
-      expect(r.stdout.toString()).toStartWith(themeGolden());
+      expect(r.stdout.toString()).toBe(themeGolden());
     } finally {
       closeSync(readOnly);
     }
