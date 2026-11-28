@@ -9,6 +9,7 @@ import { join, resolve } from "node:path";
 import { evaluateAudit, parseTokensFromText } from "../src/audit";
 import { suggestCompanionColors } from "../src/books";
 import { checkRecord, SCHEMAS } from "parley-vous/write";
+import pkg from "../package.json" with { type: "json" };
 
 const ROOT = resolve(import.meta.dir, "..");
 const CLI = join(ROOT, "bin", "theme-book");
@@ -68,6 +69,18 @@ function only(ls: Line[], id: string): Line {
 
 const fixture = (name: string) => readFileSync(join(FIX, name), "utf8");
 
+/**
+ * The 0.5.0 theme golden, as this version prints it. The golden's second line names the version
+ * that wrote it (`theme-book v0.5.0`); a release bumps that and nothing else, so the expected text
+ * swaps in package.json's version on that one line and every other byte is compared as 0.5.0 wrote it.
+ */
+function themeGolden(): string {
+  const golden = fixture("theme.css");
+  const stamp = "/* theme-book v0.5.0 · ";
+  expect(golden.split("\n")[1]!.startsWith(stamp), "the golden's version line is where themeGolden expects it").toBe(true);
+  return golden.replace(stamp, `/* theme-book v${pkg.version} · `);
+}
+
 describe("JSON Lines by default", () => {
   test("suggest: bootstrap, one theme-book.suggest.result carrying the library's answer, end 0", () => {
     const r = cli(["suggest", "--seed", SEED]);
@@ -88,7 +101,7 @@ describe("JSON Lines by default", () => {
     const result = only(lines(r.stdout), "theme-book.theme.result");
     expect(result._schema.version).toBe("1.0.0");
     expect(result.format).toBe("css");
-    expect(result.text).toBe(fixture("theme.css"));
+    expect(result.text).toBe(themeGolden());
     expect(result.path).toBeUndefined();
   });
 
@@ -98,7 +111,7 @@ describe("JSON Lines by default", () => {
       const path = join(dir, "tokens.css");
       const r = cli(["theme", "--seed", SEED, "--out", path]);
       expect(r.status).toBe(0);
-      expect(readFileSync(path, "utf8")).toBe(fixture("theme.css"));
+      expect(readFileSync(path, "utf8")).toBe(themeGolden());
       const result = only(lines(r.stdout), "theme-book.theme.result");
       expect(result.path).toBe(path);
       expect(result.text).toBeUndefined();
@@ -200,7 +213,7 @@ describe("--human gives back the 0.5.0 prose", () => {
   test("theme", () => {
     const r = cli(["theme", "--seed", SEED, "--human"]);
     expect(r.status).toBe(0);
-    expect(r.stdout).toBe(fixture("theme.css"));
+    expect(r.stdout).toBe(themeGolden());
   });
 
   test("audit, passing and failing", () => {
