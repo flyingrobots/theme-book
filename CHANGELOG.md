@@ -21,6 +21,7 @@ may change between minor versions.
 - **Remap exit statuses.** `3` now means a usage error, where it meant an incomplete audit. An unchanged 0.5.0 script that still passes `--format json` to `audit` gets `3` because the option is gone, not because the audit was incomplete. An incomplete audit is `5`. A closed pipe (`theme-book … | head`) is now `4` where it was `0`, which fails a `set -o pipefail` script.
 - **`1` now means only a failed audit.** 0.5.0 also exited `1` for an unreadable color, an `--out` it could not write and a crash inside theme-book. An unreadable color is now `3`; an unwritable `--out` or a crash is `2`.
 - **Pass `audit` one file.** A script that passed several and relied on the first being audited now gets `3`.
+- **Match diagnostics by their `code`, not their wording.** In default mode an error is a `parley-vous.error` or `parley-vous.startup.failed` line, and its `problem` text is not 0.5.0's message: a bad colour reads `the arguments could not be interpreted: Invalid CSS color: "x"`, and an unwritable `--out` gives the system's own error message under the code `out.unwritable`. Under `--human` the messages are 0.5.0's.
 
 ### Unchanged
 

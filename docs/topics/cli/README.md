@@ -207,7 +207,7 @@ These decisions are why a classic theme's colors can be traced to a rule and rep
 | (usage) | Caught before the bootstrap line, with one `startup.failed` line on stderr (under `--human`, 0.5.0's `theme-book: <message>`) and nothing on stdout: an unknown option, a missing argument, malformed input (an unreadable color, a missing or unparseable file, more than one audit file), a `--book` extension that is refused, throws or whose rules fail to resolve, or no writable place for the receipt | `3` |
 | (output) | stdout, stderr or the receipt could not be written, such as a closed pipe (`theme-book … \| head`), which 0.5.0 ignored | `4` |
 
-_Table 6. Exit statuses. An exit of `5` is never a pass: it means a required check could not be made. Before 0.6.0 it was `3`, and a usage error was `2`._
+_Table 6. Exit statuses. An exit of `5` is never a pass: it means a required check could not be made. Before 0.6.0 it was `3`, a usage error was `2`, and an unreadable color, an unwritable `--out` and a crash were `1`._
 
 Table 7 states how the audit measures.
 
