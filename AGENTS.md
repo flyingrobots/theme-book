@@ -6,11 +6,13 @@ The general rules — the documentation standard, the delivery loop, the issue t
 ## The local gate
 
 ```bash
+bun run typecheck
 bun test
 ```
 
-There is no separate typecheck or lint step. CI runs the same suite (`.github/workflows/ci.yml`,
-job `test`).
+CI runs the same two (`.github/workflows/ci.yml`, job `test`). There is no lint step. The
+typecheck reads `parley-vous`'s TypeScript source, which imports with `.ts` extensions, so
+`tsconfig.json` sets `allowImportingTsExtensions` (valid because nothing is emitted).
 
 For a change to theme output or the audit, also check a real theme:
 
