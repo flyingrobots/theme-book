@@ -2,14 +2,18 @@
  * The CLI's output contract (flyingrobots/theme-book#36): Parley-vous JSON Lines by default,
  * `--human` for the 0.5.0 prose, exit statuses per Parley-vous spec §3.4.
  */
-import { describe, expect, test } from "bun:test";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { describe, expect, setDefaultTimeout, test } from "bun:test";
+import { closeSync, existsSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { evaluateAudit, parseTokensFromText } from "../src/audit";
 import { suggestCompanionColors } from "../src/books";
 import { checkRecord, SCHEMAS } from "parley-vous/write";
 import pkg from "../package.json" with { type: "json" };
+
+// Every test here spawns the CLI at least once: a cold start is about a second, and several under
+// load, so bun's default of 5 s per test timed out on a loaded machine (2 of 28 shuffled runs).
+setDefaultTimeout(30_000);
 
 const ROOT = resolve(import.meta.dir, "..");
 const CLI = join(ROOT, "bin", "theme-book");
@@ -310,6 +314,18 @@ describe("exit statuses match the documented table (F-6)", () => {
       const err = only(lines(r.stderr), "parley-vous.error");
       expect(err.code).toBe("out.unwritable");
     });
+  });
+
+  test("theme --human: a stderr that cannot be written is an output failure, exit 4", () => {
+    // stderr is a descriptor opened read-only, so the audit's write to it fails (EBADF).
+    const readOnly = openSync(join(FIX, "theme.css"), "r");
+    try {
+      const r = inTempDir((cwd) => Bun.spawnSync([CLI, "theme", "--seed", SEED, "--audit", "--human"], { cwd, stdout: "pipe", stderr: readOnly }));
+      expect(r.exitCode).toBe(4);
+      expect(r.stdout.toString()).toStartWith(themeGolden());
+    } finally {
+      closeSync(readOnly);
+    }
   });
 
   test("theme: a crash while building the theme is the tool's error, exit 2, not a usage error", () => {
