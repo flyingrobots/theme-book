@@ -23,6 +23,7 @@ import {
 import { parseToOklch, type GeneratorKind, type Mood } from "./palette";
 import type { SuggestResult } from "./books";
 import { defineTool, main as parleyMain, type Run } from "./parley";
+import { splitLikeWriter } from "./writer-argv";
 import pkg from "../package.json" with { type: "json" };
 import SUGGEST_SCHEMA from "../schemas/theme-book.suggest.result.schema.json" with { type: "json" };
 import THEME_SCHEMA from "../schemas/theme-book.theme.result.schema.json" with { type: "json" };
@@ -41,12 +42,15 @@ function fail(msg: string): never {
   throw new UsageError(msg);
 }
 
-/** A colour flag's value, refused before the bootstrap line when culori cannot read it. */
-function readableColour(flag: string, value: string): string {
+/**
+ * A colour, refused before the bootstrap line when culori cannot read it, with the parser's own
+ * message (`Invalid CSS color: "<value>"`), which is what 0.5.0 printed.
+ */
+function readableColour(value: string): string {
   try {
     parseToOklch(value);
-  } catch {
-    fail(`--${flag} ${JSON.stringify(value)} is not a CSS colour culori can read`);
+  } catch (e) {
+    fail(e instanceof Error ? e.message : String(e));
   }
   return value;
 }
@@ -72,12 +76,6 @@ function writeAll(fd: number, text: string): boolean {
     }
   }
   return true;
-}
-
-/** Whether the writer will render prose: `--human` or `--humanize` before the first `--`, its own rule. */
-function humanRequested(argv: readonly string[]): boolean {
-  const dash = argv.indexOf("--");
-  return (dash === -1 ? argv : argv.slice(0, dash)).some((a) => a === "--human" || a === "--humanize");
 }
 
 function evalUsage(): string {
@@ -214,8 +212,10 @@ async function interpret(command: string, args: string[], human: boolean): Promi
   if (!schema) fail(`unknown command "${command}"`);
   const { positionals, flags, booleans } = parseFlags(args, schema);
 
+  // Every check runs in 0.5.0's order, so a line with several mistakes is refused for the one 0.5.0
+  // named: the colours, which 0.5.0 met only when it built, come last.
   if (command === "suggest") {
-    const seeds = [...(flags.seed ?? []), ...positionals].map((s) => readableColour("seed", s));
+    const seeds = [...(flags.seed ?? []), ...positionals];
     if (seeds.length === 0) fail("suggest requires at least one --seed <color>");
     const mood = (getOne(flags, "mood") ?? "neutral") as Mood;
     if (!VALID_MOODS.has(mood)) fail(`invalid --mood "${mood}"`);
@@ -228,8 +228,10 @@ async function interpret(command: string, args: string[], human: boolean): Promi
     if (polarity && polarity !== "light" && polarity !== "dark") fail(`invalid --polarity "${polarity}" (expected light or dark)`);
     const count = Number(getOne(flags, "count") ?? "8");
     if (!Number.isFinite(count) || count < 1) fail("invalid --count");
+    seeds.forEach(readableColour);
+    // An empty --surface is no surface, as 0.5.0 took it.
     const surfaceFlag = getOne(flags, "surface");
-    const surface = surfaceFlag === undefined ? undefined : readableColour("surface", surfaceFlag);
+    const surface = surfaceFlag === undefined || surfaceFlag === "" ? undefined : readableColour(surfaceFlag);
     return {
       resolved: { seeds, surface: surface ?? null, polarity: polarity ?? null, mood, generator, count },
       inputs: [],
@@ -241,7 +243,7 @@ async function interpret(command: string, args: string[], human: boolean): Promi
   }
 
   if (command === "theme") {
-    const seeds = [...(flags.seed ?? []), ...positionals].map((s) => readableColour("seed", s));
+    const seeds = [...(flags.seed ?? []), ...positionals];
     if (seeds.length === 0) fail("theme requires at least one --seed <color>");
     const bookPath = getOne(flags, "book");
     const bookSha256 = getOne(flags, "book-sha256");
@@ -270,6 +272,7 @@ async function interpret(command: string, args: string[], human: boolean): Promi
     if (!VALID_FORMATS.has(format)) fail(`invalid --format "${format}"`);
     const standard = getOne(flags, "standard");
     if (standard && !VALID_STANDARDS.has(standard as AuditStandard)) fail(`invalid --standard "${standard}"`);
+    seeds.forEach(readableColour);
     const hex = booleans.has("hex"), native = booleans.has("native"), audit = booleans.has("audit");
     const out = getOne(flags, "out");
     // The theme is built here, before the bootstrap line, so that an extension's failure is a
@@ -301,7 +304,8 @@ async function interpret(command: string, args: string[], human: boolean): Promi
           } catch (e) {
             run.error({
               code: "out.unwritable",
-              problem: `cannot write the theme to ${out}: ${e instanceof Error ? e.message : String(e)}`,
+              // The error's own message, which names the path: under --human, 0.5.0's line.
+              problem: e instanceof Error ? e.message : String(e),
               remedy: "pass an --out path in a directory that exists and that you can write",
             });
             return;
@@ -353,6 +357,9 @@ function plain<T>(value: T): unknown {
 
 const EFFECTS_NONE = { reads: [], writes: [], network: false, idempotent: true };
 
+/** The writer's prefix on an uncaught exception's problem (parley-vous src/write/tool.ts, `reportUncaught`). */
+const UNCAUGHT_PREFIX = /^uncaught [^\s:]*(?: during discovery)?: /;
+
 const tool = defineTool({
   name: "theme-book",
   version: pkg.version,
@@ -375,15 +382,24 @@ const tool = defineTool({
   },
   retention: { count: 50 },
   // --human is 0.5.0's prose byte for byte: the renderer's text is written as it is
-  // (flyingrobots/parley-vous#235), so it answers for every line a run can write.
+  // (flyingrobots/parley-vous#235), so it answers for every line a run can write after the
+  // bootstrap line. A usage error never reaches the writer under --human: cli() refuses it first.
   humanVerbatim: true,
   human: (line) => {
     // 0.5.0 said nothing on starting or ending; a failure shows in its own error line or in the
     // audit's [FAIL], and the exit status. The receipt is not named (documented in the CLI reference).
     if (line.event === "run" || line.event === "end") return "";
-    // 0.5.0's diagnostics were "theme-book: <message>" on stderr.
-    if (line.event === "error") return `theme-book: ${String(line.problem)}\n`;
-    if (line.event === "warning") return `theme-book: warning: ${String(line.problem)}\n`;
+    // Every warning is the writer's own (theme-book raises none), such as a relocated receipt;
+    // 0.5.0 had no receipt and printed nothing of the kind.
+    if (line.event === "warning") return "";
+    if (line.event === "error") {
+      // An output failure, such as a closed pipe: 0.5.0 printed nothing, and the exit status (4) says it.
+      if (line.code === "sink.write_failed" || line.code === "sink.sidecar_failed") return "";
+      // 0.5.0's diagnostics were "theme-book: <message>" on stderr. A crash is the writer's
+      // "uncaught <Name>: <message>", of which 0.5.0 printed the message alone.
+      const problem = String(line.problem);
+      return `theme-book: ${line.code === "uncaught.exception" ? problem.replace(UNCAUGHT_PREFIX, "") : problem}\n`;
+    }
     if (line.event !== "result") return null; // discovery lines: the writer's default rendering
     const id = (line._schema as { id: string }).id;
     if (id === "theme-book.suggest.result") return formatSuggestText(line.suggestion as SuggestResult);
@@ -402,7 +418,8 @@ async function cli(): Promise<number> {
   const argv = process.argv.slice(2);
   if (argv[0] === "eval") return runEval(argv.slice(1));
   const args = argv.length === 0 || argv[0] === "help" ? ["--help"] : argv;
-  const human = humanRequested(args);
+  const split = splitLikeWriter(args, Object.keys(COMMAND_SCHEMAS));
+  const human = split.human;
   // `resolved` runs first, before the bootstrap line, so a usage error is a startup failure (exit 3);
   // `inputs` and the handler reuse that one interpretation.
   let current: { key: string; value: Interpretation } | undefined;
@@ -411,6 +428,25 @@ async function cli(): Promise<number> {
     if (current?.key !== key) current = { key, value: await interpret(command, rest, human) };
     return current.value;
   };
+  // Under --human a usage error prints 0.5.0's "theme-book: <message>", so the arguments are
+  // interpreted here, before the writer, which would print its own startup line and may already
+  // have made .parley-vous/. The writer's split is used, so its `resolved` call below finds this
+  // interpretation and nothing runs twice. A --book extension therefore runs before the writer's
+  // console capture starts (docs/topics/cli, Table 3). Exit 3 whether or not stderr takes the line.
+  if (human && !split.discovery) {
+    if (split.command === undefined && split.unknown !== undefined) {
+      writeAll(2, `theme-book: unknown command "${split.unknown}". Run "theme-book --help" for usage.\n`);
+      return 3;
+    }
+    if (split.command !== undefined) {
+      try {
+        await interpreted([...split.rest], split.command);
+      } catch (e) {
+        writeAll(2, `theme-book: ${e instanceof Error ? e.message : String(e)}\n`);
+        return 3;
+      }
+    }
+  }
   return parleyMain(tool, ["theme-book", ...args], async (run) => {
     if (!current) throw new Error("the handler ran before its arguments were interpreted");
     await current.value.run(run);

@@ -18,7 +18,30 @@ export interface WriterArgv {
   readonly rest: readonly string[];
 }
 
-/** Not implemented yet: the red commit's stub. */
-export function splitLikeWriter(_args: readonly string[], _commands: readonly string[]): WriterArgv {
-  throw new Error("not implemented");
+/** The writer's own flags (parley-vous src/write/tool.ts, `OWN_FLAGS`). */
+const OWN_FLAGS = new Set(["--human", "--humanize", "--dry-run", "--schema", "--help", "-h"]);
+
+/**
+ * Splits `args` (the command line after the program's name) as the writer's `main` does: its own
+ * flags count only before the first `--`, which is removed; once they are set aside, the first
+ * remaining argument before that `--` is the command if it names one (or the only command, when
+ * the tool has one), and everything else, in order, is the tool's.
+ */
+export function splitLikeWriter(args: readonly string[], commands: readonly string[]): WriterArgv {
+  const dash = args.indexOf("--");
+  const own = dash === -1 ? args : args.slice(0, dash);
+  const after = dash === -1 ? [] : args.slice(dash + 1);
+  const human = own.some((a) => a === "--human" || a === "--humanize");
+  const discovery = own.some((a) => a === "--schema" || a === "--help" || a === "-h");
+  const left = own.filter((a) => !OWN_FLAGS.has(a));
+  const first = left[0];
+  const named = first !== undefined && commands.includes(first);
+  const command = named ? first : commands.length === 1 ? commands[0] : undefined;
+  return {
+    human,
+    discovery,
+    command,
+    unknown: command === undefined ? first : undefined,
+    rest: [...(named ? left.slice(1) : left), ...after],
+  };
 }
