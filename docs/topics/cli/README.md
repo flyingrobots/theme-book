@@ -32,11 +32,11 @@ theme-book has four subcommands. `theme` builds themes, `audit` checks existing 
 | `suggest` | Generates gamut-safe candidate pools and runs design-book selectors (`mostVivid`, `closest`, `furthestFrom`, `leastVivid`, `bestContrastWith`, `minContrastWith`, `colorMix`, `shade`) against a target surface. |
 | `eval` | Runs a TypeScript file (or stdin, with `-`) from any directory with `design-book`, `poline`, `rampensau` and `culori` resolved from `~/.theme-book/node_modules/`, keeping the target repository free of AGPL runtime dependencies. |
 
-_Table 1. The four subcommands. `theme-book <command> --help` describes each one's options and messages as JSON Lines._
+_Table 1. The four subcommands. `theme-book <command> --help` prints, as JSON Lines, each command's intent, effects and the schemas of its messages, but not its options; [Options](#options) lists them._
 
 ## Output: Parley-vous JSON Lines
 
-`theme`, `audit` and `suggest` write [Parley-vous](https://github.com/flyingrobots/parley-vous) JSON Lines on stdout and stderr: one JSON object per line, each naming its schema in `_schema`. Add `--human` (or `--humanize`) for prose, which is what 0.5.0 printed. Nothing else switches the format; a terminal does not.
+`theme`, `audit` and `suggest` write [Parley-vous](https://github.com/flyingrobots/parley-vous) JSON Lines on stdout and stderr: one JSON object per line, each naming its schema in `_schema`. Add `--human` (or `--humanize`) for prose, which is what 0.5.0 printed, on the streams 0.5.0 used: `theme` puts the theme on stdout, and the `--audit` report on stderr, or with `--out` the note `theme-book: wrote <format> theme to <path>` on stderr and the report on stdout. Nothing else switches the format; a terminal does not.
 
 A run's stdout is a bootstrap line (`parley-vous.run.bootstrap`), the command's one result line, and an `end` line carrying the exit status. Table 2 names each command's result.
 
@@ -48,7 +48,9 @@ A run's stdout is a bootstrap line (`parley-vous.run.bootstrap`), the command's 
 
 _Table 2. Each command's result message. The schemas are in [`schemas/`](../../../schemas/); `theme-book --schema` prints them._
 
-Each run also leaves a receipt, the same lines plus what it decided, under `.parley-vous/receipts/` in the working directory (git-ignored by a `.gitignore` the writer creates there). A usage error is caught before the bootstrap line: it writes one `startup.failed` line on stderr, nothing on stdout and no receipt.
+Each run also leaves a receipt under `.parley-vous/receipts/` in the working directory: the same lines plus what the run decided, including its arguments and the full result (a `theme` receipt holds the whole rendered theme). The writer creates `.parley-vous/.gitignore` holding `*`, so git ignores the directory, and it keeps the newest 50 theme-book receipts there. If the working directory cannot be written, the receipt goes to `$XDG_STATE_HOME/parley-vous/<digest>/receipts/` (`~/.local/state` when `XDG_STATE_HOME` is unset or not absolute) without a warning. If `.parley-vous/.gitignore` already exists without a line `*` (or with a negation that can re-include `receipts/`), the writer leaves it alone, the receipt goes to the state directory, and a `receipt.relocated` warning line appears on stderr. The bootstrap line's `paths.receipt` says where. If neither place can be written, every command except `eval` refuses to run: exit `3`, with one `startup.receipt_unwritable` line on stderr. 0.5.0 needed no writable directory. A usage error writes one `startup.failed` line on stderr and nothing on stdout; it leaves no receipt, though `.parley-vous/` may already have been created.
+
+`--dry-run` writes no declared output: `theme --out <path>` then carries the theme as the result line's `text` instead of writing the file, and the bootstrap line says `"dry_run": true`. The receipt is still written.
 
 `eval` is the exception. It hands its streams to your script, so what it prints is the script's own output.
 
@@ -146,7 +148,7 @@ theme-book theme --book school.book.ts --seed "#0f766e" --mood editorial --stand
 
 _Listing 7. Building with the extension. Under `editorial` it passes WCAG AAA (observed with v0.5.0: 36 passed, 0 failed, 6 advisory)._
 
-The `corporate` and `freak` moods build only the `seeds` and `palette` helper scopes, and their `dark` does not extend `light`, so this extension, which refers to `neutrals`, exits `2` under them, naming the extension and the unresolved rule. Table 3 lists the contract an extension runs under.
+The `corporate` and `freak` moods build only the `seeds` and `palette` helper scopes, and their `dark` does not extend `light`, so this extension, which refers to `neutrals`, exits `3` under them, naming the extension and the unresolved rule. Table 3 lists the contract an extension runs under.
 
 | Rule | What it means |
 | --- | --- |
@@ -157,7 +159,8 @@ The `corporate` and `freak` moods build only the `seeds` and `palette` helper sc
 | Replay verifies the hash | `--book-sha256 <hex>` refuses an extension whose SHA-256 differs (exit `3`) before importing it. The recipe command includes it, so replaying the command refuses a rewritten extension. Without the flag, `--book` loads whatever the file holds and records its hash. |
 | Top-level code runs first | Loading a module runs its top-level code, so an extension's top-level code runs before its header (name, versions, `apply`) is checked. Keep everything inside `apply`. |
 | `apply` is synchronous | An `apply` that returns a promise is refused (exit `3`), and `set()` throws once `apply` has returned. |
-| Errors name the extension | An error thrown by `apply`, or by resolving the rules it set, exits `2` with the extension's name, version and path. |
+| Errors name the extension | An error thrown by `apply`, or by resolving the rules it set, exits `3` with the extension's name, version and path. The theme is built before the bootstrap line, so this is a usage error. |
+| Streams are theme-book's | An extension's `console` output is captured into the receipt, but a direct `process.stdout.write` or `process.stderr.write` reaches the stream ahead of the bootstrap line and breaks it; never write to the streams from an extension. |
 | The parent decides the preset | Without `--preset`, the extension's parent decides the preset. |
 
 _Table 3. The contract an extension runs under. Each rule keeps an extension from running against rules, or code, it was not written for._
@@ -199,9 +202,9 @@ These decisions are why a classic theme's colors can be traced to a rule and rep
 | `pass` | Every applicable required check (`text` and `ui-graphic`) was evaluated at full precision and passed | `0` |
 | `fail` | One or more required checks failed (incomplete coverage, if any, is also reported) | `1` |
 | `incomplete` | No known required failures, but required evidence could not be verified (an unresolved or cyclic `var()`, an out-of-sRGB-gamut color, an unknown translucent backdrop, an unsupported conditional `@media` override, or no required pairs) | `5` |
-| (error) | The command failed and reported a structured error | `2` |
-| (usage) | Unknown option, missing argument, malformed input or a refused `--book`, caught before the bootstrap line | `3` |
-| (output) | The output or the receipt could not be written | `4` |
+| (error) | The command failed after its bootstrap line and reported a structured `error` line, such as an `--out` path that cannot be written (`out.unwritable`), or a crash inside theme-book itself (`uncaught.exception`) | `2` |
+| (usage) | Caught before the bootstrap line, with one `startup.failed` line on stderr and nothing on stdout: an unknown option, a missing argument, malformed input (an unreadable color, a missing or unparseable file, more than one audit file), a `--book` extension that is refused, throws or whose rules fail to resolve, or no writable place for the receipt | `3` |
+| (output) | stdout, stderr or the receipt could not be written, such as a closed pipe (`theme-book … \| head`), which 0.5.0 ignored | `4` |
 
 _Table 6. Exit statuses. An exit of `5` is never a pass: it means a required check could not be made. Before 0.6.0 it was `3`, and a usage error was `2`._
 
@@ -217,3 +220,33 @@ Table 7 states how the audit measures.
 _Table 7. How the audit measures. None of these rounds a near miss into a pass._
 
 The audit fails closed: it passes only what it measured, at full precision, against the threshold you asked for.
+
+## Options
+
+Each command takes the options in Table 8, and every command but `eval` also takes the writer's own `--human` (or `--humanize`), `--dry-run`, `--schema` and `--help`. A value option takes its value as the next argument or after `=` (`--seed=#2563eb`); given twice, the last one wins, except `--seed`, which repeats.
+
+| Command | Option | Values | What it does |
+| --- | --- | --- | --- |
+| `theme`, `suggest` | `--seed <color>` | any CSS color culori reads; repeatable | The palette to build from, primary first. An unreadable color is a usage error (exit `3`). Bare arguments are seeds too. |
+| `theme`, `suggest` | `--mood` | `neutral` (default), `muted`, `vivid`, `editorial`, `high-contrast`; `theme` also takes `corporate` and `freak` | The mood's rules for chroma, contrast and tints. `suggest` refuses `corporate` and `freak` (exit `3`). |
+| `theme`, `suggest` | `--generator` | `oklch` (default), `poline`, `rampensau` | The candidate and chart palette generator. |
+| `theme` | `--preset` | `shadcn` (default, or the `--book` extension's parent), `semantic`, `slide-deck` | The token set to build. |
+| `theme`, `audit` | `--standard` | `wcag-aa`, `wcag-aaa`, `apca` | The contrast standard. `theme` defaults to `wcag-aaa` under `high-contrast` and `wcag-aa` otherwise; `audit` defaults to `wcag-aa`. |
+| `theme` | `--format` | `css` (default), `json`, `w3-tokens`, `svg` | The rendered theme's format. |
+| `theme` | `--hex` | flag | Emit hex instead of `oklch()`. |
+| `theme` | `--native` | flag | Emit design-book's native CSS, with `var()` references and `color-mix()`, instead of resolved colors. |
+| `theme` | `--audit` | flag | Audit the built theme; the result line carries the report, and a failing or incomplete audit sets the exit status (`1`, `5`). |
+| `theme` | `--out <path>` | a file path | Write the theme to the file; the result line carries the `path` instead of the `text`. A path that cannot be written is an `out.unwritable` error (exit `2`). |
+| `theme` | `--book <path>` | a book extension module | Change the preset's rules; see [Extend a preset with your own rules](#extend-a-preset-with-your-own-rules). |
+| `theme` | `--book-sha256 <hex>` | 64 hex digits; needs `--book` | Refuse the extension unless its SHA-256 matches. |
+| `suggest` | `--surface <color>` | any CSS color culori reads | The surface the suggestions must read on. Without it, the palette's lightest neutral, or its darkest with `--polarity dark`. |
+| `suggest` | `--polarity` | `light`, `dark` | Which default surface to suggest for when `--surface` is not given. The surface's own lightness decides the reported polarity. |
+| `suggest` | `--count <n>` | a number, at least `1`; default `8` | How many suggestions to return. |
+| `audit` | `<file>` | one CSS, theme-book JSON or W3C DTCG JSON file | The token file to audit. More than one is a usage error (exit `3`). |
+| `audit` | `--fix` | flag | Propose pair-local repairs, each verified against the standard. |
+| `audit` | `--strict-borders` | flag | Require `border`, `input` and `sidebar-border` contrast instead of reporting it as advisory. |
+| `audit` | `--charts-advisory` | flag | Report chart bars against the page without requiring them. |
+
+_Table 8. Every option, by command. `theme-book <command> --help` does not list them, so this table is the reference for options._
+
+An unknown option, or a value outside the ones listed, is a usage error: exit `3` before the bootstrap line.

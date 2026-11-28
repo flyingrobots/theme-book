@@ -8,23 +8,18 @@ may change between minor versions.
 
 ### Changed (breaking)
 
-- **The CLI writes [Parley-vous](https://github.com/flyingrobots/parley-vous) JSON Lines by
-  default** (flyingrobots/theme-book#36). `suggest`, `theme` and `audit` are built on the
-  `parley-vous` writer: stdout is a bootstrap line, one result line and `end`, and every line on
-  either stream names its schema in `_schema`. The results are `theme-book.suggest.result`,
-  `theme-book.theme.result` (the rendered theme as `text`, or the `path` written with `--out`,
-  plus the audit with `--audit`) and `theme-book.audit.report`, each at `1.0.0` with its schema
-  under `schemas/`. `--human` prints what 0.5.0 printed; `theme --audit --human` now prints the
-  audit after the theme on stdout instead of on stderr. `--schema` and `<command> --help` print
-  discovery lines. Each run leaves a receipt under `.parley-vous/receipts/` in the working
-  directory.
-- **Exit statuses follow Parley-vous spec §3.4.** A usage error (an unknown option, a missing
-  argument, malformed input, a refused `--book`) is now `3`, not `2`, and writes one
-  `startup.failed` line on stderr; `2` is a reported error and `4` an output failure. An
-  incomplete audit is now `5`, not `3`, in the CLI and in the library's `AuditReport.exitCode`.
-  A failed audit is still `1`.
-- **`--format text|json` is gone from `suggest` and `audit`**: JSON Lines is the default and
-  `--human` gives text. `theme --format` still chooses the theme's format.
+- **The CLI writes [Parley-vous](https://github.com/flyingrobots/parley-vous) JSON Lines by default** (flyingrobots/theme-book#36). `suggest`, `theme` and `audit` are built on the `parley-vous` writer: stdout is a bootstrap line, one result line and `end`, and every line on either stream names its schema in `_schema`. The results are `theme-book.suggest.result`, `theme-book.theme.result` (the rendered theme as `text`, or the `path` written with `--out`, plus the audit with `--audit`) and `theme-book.audit.report`, each at `1.0.0` with its schema under `schemas/`. `--human` prints what 0.5.0 printed, on the streams 0.5.0 used: `theme` keeps the theme on stdout and puts the `--audit` report, or with `--out` the `theme-book: wrote …` note, on stderr. `--schema` and `<command> --help` print discovery lines. `--help` no longer prints the 0.5.0 usage text; the options are listed in the CLI reference (`docs/topics/cli/README.md`). Each run leaves a receipt under `.parley-vous/receipts/` in the working directory (git-ignored, newest 50 kept), or under `$XDG_STATE_HOME/parley-vous/` (default `~/.local/state`) when the working directory cannot be written. With neither writable, every command but `eval` exits `3`.
+- **Exit statuses follow Parley-vous spec §3.4.** A usage error (an unknown option, a missing argument, malformed input such as an unreadable color under any command, or a `--book` extension that is refused, throws in `apply` or whose rules fail to resolve) is now `3`, not `2`, and writes one `startup.failed` line on stderr. `2` is a reported error: an `--out` path that cannot be written (`out.unwritable`), or a crash inside theme-book (`uncaught.exception`). `4` is an output failure. An incomplete audit is now `5`, not `3`, in the CLI and in the library's `AuditReport.exitCode`. A failed audit is still `1`.
+- **`--format text|json` is gone from `suggest` and `audit`**: JSON Lines is the default and `--human` gives text. `theme --format` still chooses the theme's format.
+- **`audit` takes one file.** 0.5.0 audited the first of several files and ignored the rest; more than one is now a usage error (exit `3`).
+- **`--dry-run`** (a Parley-vous flag every command accepts) writes no declared output: `theme --out` returns the theme as `text` instead of writing the file. The receipt is still written.
+
+### Migrating from 0.5.0
+
+- **Write a theme to a file with `--out <path>`, not by redirecting stdout.** `theme-book theme … > tokens.css` now writes JSON Lines into `tokens.css` and exits `0`. Redirecting `--human` output still gives the theme, but a run that fails after it starts ends stdout with an `end:` line.
+- **Parse the result line, not the whole stream.** For example, `theme-book audit tokens.css | jq -c 'select(._schema.id == "theme-book.audit.report") | .report.status'`.
+- **Remap exit statuses.** `3` now means a usage error, where it meant an incomplete audit. An unchanged 0.5.0 script that still passes `--format json` to `audit` gets `3` because the option is gone, not because the audit was incomplete. An incomplete audit is `5`. A closed pipe (`theme-book … | head`) is now `4` where it was `0`, which fails a `set -o pipefail` script.
+- **Pass `audit` one file.** A script that passed several and relied on the first being audited now gets `3`.
 
 ### Unchanged
 

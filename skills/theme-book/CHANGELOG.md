@@ -18,6 +18,9 @@ Versions track the tool's releases.
   `--human` for prose. The exit codes it lists are 0 pass, 1 fail, 2 error, 3 usage, 4 output and
   5 incomplete (an incomplete audit was 3, a usage error 2). The examples that used `--format json`
   on `audit` and `suggest` use `--human`.
+- An extension that is refused, throws in `apply` or whose rules fail to resolve now exits `3`, as do `suggest --mood corporate|freak`, a derived mood under another preset and an unreadable color under any command; each was `2`. `--audit` exits `0`, `1` or `5`, not `3`.
+- The skill says every run leaves a git-ignored receipt under `.parley-vous/`, never to commit it, where it goes in a read-only working directory, and that with no writable place every command but `eval` exits `3`.
+- The skill says `--help` lists no options and points to the CLI reference, and names `suggest`'s `--surface`, `--polarity` and `--count`.
 
 ## [0.5.0] — 2026-11-28
 

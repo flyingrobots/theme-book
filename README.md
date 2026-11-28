@@ -89,7 +89,7 @@ Listing 2 builds a shadcn theme from one blue, with the contrast audit on.
 theme-book theme --seed "#2563eb" --preset shadcn --mood corporate --audit --hex --human
 ```
 
-_Listing 2. A first theme from one seed. Without `--human`, theme-book writes [Parley-vous](https://github.com/flyingrobots/parley-vous) JSON Lines for a program to parse: the theme is the `text` of its `theme-book.theme.result` line._
+_Listing 2. A first theme from one seed. Without `--human`, theme-book writes [Parley-vous](https://github.com/flyingrobots/parley-vous) JSON Lines for a program to parse: the theme is the `text` of its `theme-book.theme.result` line. To save the theme, pass `--out <path>`: redirecting stdout without `--human` saves JSON Lines, not CSS._
 
 ```text
 /* theme-book v0.5.0 · design-book v0.26.0+main.2d80b33 · audit=pass (wcag-aa) */
@@ -182,7 +182,7 @@ These are the questions people ask first. Each answer was checked against theme-
 
 Yes. Write a book extension: a small TypeScript file that names a preset and its rules version, and overrides some of its rules with design-book expressions. Pass it with `--book`. theme-book refuses an extension written for a different rules version, loads only the exact bytes it hashed, and audits the result like any preset. The [CLI reference](docs/topics/cli/README.md#extend-a-preset-with-your-own-rules) has an example and the full contract.
 
-Two limits apply to the `corporate` and `freak` moods. An extension sees only their `seeds` and `palette` scopes, so one written against a classic mood's pools exits `2` under them. And the fitted move (`s`, `b`, `k`) is not yet an option you can set.
+Two limits apply to the `corporate` and `freak` moods. An extension sees only their `seeds` and `palette` scopes, so one written against a classic mood's pools exits `3` under them. And the fitted move (`s`, `b`, `k`) is not yet an option you can set.
 
 </details>
 
@@ -242,7 +242,14 @@ Yes. `skills/theme-book/` teaches a coding agent to generate themes with theme-b
 
 </details>
 
-When an answer here and the reference disagree, the reference and `theme-book --help` are right, and this FAQ is the bug.
+<details>
+<summary><strong>What is <code>.parley-vous/</code>?</strong></summary>
+
+Each run's receipt: the lines it printed and what it decided, git-ignored by the directory's own `.gitignore`, with the newest 50 kept. In a working directory that cannot be written, the receipt goes to `$XDG_STATE_HOME/parley-vous/` (`~/.local/state` by default) instead, and with no writable place at all every command but `eval` refuses to run (exit `3`). See [receipts](docs/topics/cli/README.md#output-parley-vous-json-lines).
+
+</details>
+
+When an answer here and the [CLI reference](docs/topics/cli/README.md) disagree, the reference is right, and this FAQ is the bug.
 
 ## Documentation
 

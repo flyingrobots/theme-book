@@ -10,7 +10,7 @@ Evidence lives in `test/theme-book.test.ts` unless stated otherwise.
 | --- | --- |
 | CA-1 | Pairs are evaluated at full floating-point precision, without pre-comparison rounding |
 | CA-2 | The requested standard determines the exit code |
-| CA-3 | Colors that cannot be verified are reported, and yield exit `3` rather than a pass |
+| CA-3 | Colors that cannot be verified are reported, and yield exit `5` rather than a pass |
 | CA-4 | A WCAG-passing text pair that APCA rates below fluent reading is reported as an advisory |
 | CA-5 | The advisory never changes the exit code |
 | CA-6 | Auditing under `--standard apca` raises no polarity advisory |
@@ -25,12 +25,10 @@ Evidence lives in `test/theme-book.test.ts` unless stated otherwise.
 | CA-6a | `--standard apca` raises none | `polarityAdvisories` is `[]` | `polarity advisory > auditing under apca raises no advisory, because apca already is the standard` | implemented |
 | CA-4b | A pair well above the threshold is not flagged | `polarityAdvisories` is `[]` for black on white | `polarity advisory > a pair comfortably above the fluent-reading threshold is not flagged` | implemented |
 | CA-7a | An unsolvable pair reports `no-solution` rather than a bogus value | fix status is `no-solution` with a stated reason | — | **gap** |
-| CA-3a | An out-of-gamut color yields exit `3`, not `0` | `status === "incomplete"`, `exitCode === 3` | — | **gap** |
+| CA-3a | An out-of-gamut color yields exit `5`, not `0` | `status === "incomplete"`, `exitCode === 5` | `theme-book Commit 1: audit integrity, precision, alpha, parser & CLI > out-of-sRGB-gamut color is marked unverified (incomplete, exit 5) rather than silently clamped` | implemented |
 
 ## Known gaps
 
-- **CA-7a, CA-3a have no automated evidence.** Both behaviors were observed by hand while
-  auditing the `flyingrobots` monochrome tokens — `destructive` reported `no-solution` at AAA, and
-  three out-of-sRGB values reported as unverified — but neither is pinned by a test.
+- **CA-7a has no automated evidence.** It was observed by hand while auditing the `flyingrobots` monochrome tokens (`destructive` reported `no-solution` at AAA), but no test pins it. CA-3a, observed the same way, is now pinned by the test it names.
 - **`--fix` has no write path**, so there is no case covering a file being modified. See the
   known gaps in the [topic reference](README.md).

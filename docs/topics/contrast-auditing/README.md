@@ -14,7 +14,7 @@ classic shadcn bare HSL, post-merge `var()`), `theme-book` JSON, and W3C DTCG JS
 ```bash
 theme-book audit path/to/tokens.css
 theme-book audit path/to/tokens.css --standard wcag-aaa
-theme-book audit path/to/tokens.css --standard apca --strict-borders --format json
+theme-book audit path/to/tokens.css --standard apca --strict-borders
 ```
 
 ## Which standard to ask for
@@ -65,13 +65,15 @@ In JSON output the advisories are the `polarityAdvisories` array.
 | --- | --- |
 | `0` | pass — every required check evaluated and passed |
 | `1` | fail — one or more required checks failed |
-| `2` | invalid — unknown option or malformed input |
-| `3` | incomplete — zero failures, but required evidence was unverified |
+| `2` | error — the command failed and reported a structured error |
+| `3` | usage — unknown option, missing argument or malformed input, caught before the bootstrap line |
+| `4` | output — stdout, stderr or the receipt could not be written |
+| `5` | incomplete — zero failures, but required evidence was unverified |
 
-Exit `3` is not a pass. It means something could not be checked: a color outside the sRGB gamut,
+Exit `5` is not a pass. It means something could not be checked: a color outside the sRGB gamut,
 an unresolved or cyclic `var()`, an unknown translucent backdrop, or an unsupported conditional
 at-rule. **A color outside sRGB is a real defect** — a browser silently clips it to something
-duller and hue-shifted — so treat `3` as work, not noise.
+duller and hue-shifted — so treat `5` as work, not noise.
 
 ## Known gaps
 
