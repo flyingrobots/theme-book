@@ -3,7 +3,7 @@
  * `--human` for the 0.5.0 prose, exit statuses per Parley-vous spec §3.4.
  */
 import { describe, expect, test } from "bun:test";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { evaluateAudit, parseTokensFromText } from "../src/audit";
@@ -22,15 +22,25 @@ interface Line {
   [key: string]: unknown;
 }
 
-/** Runs the CLI in a fresh working directory, so its receipts land outside the repository. */
-function cli(args: string[]) {
+/** Runs the CLI in `cwd`. */
+function cliIn(cwd: string, args: string[], command: string[] = [CLI]) {
+  const r = Bun.spawnSync([...command, ...args], { cwd, stdout: "pipe", stderr: "pipe" });
+  return { status: r.exitCode, stdout: r.stdout.toString(), stderr: r.stderr.toString(), cwd };
+}
+
+/** Runs `body` in a fresh working directory, so the receipts and files it makes land outside the repository. */
+function inTempDir<T>(body: (cwd: string) => T): T {
   const cwd = mkdtempSync(join(tmpdir(), "theme-book-cli-"));
   try {
-    const r = Bun.spawnSync([CLI, ...args], { cwd, stdout: "pipe", stderr: "pipe" });
-    return { status: r.exitCode, stdout: r.stdout.toString(), stderr: r.stderr.toString(), cwd };
+    return body(cwd);
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }
+}
+
+/** Runs the CLI in a fresh working directory. */
+function cli(args: string[]) {
+  return inTempDir((cwd) => cliIn(cwd, args));
 }
 
 /** The schema a line declares: the protocol's from the package, theme-book's own from `schemas/`. */
@@ -223,5 +233,93 @@ describe("--human gives back the 0.5.0 prose", () => {
     const failed = cli(["audit", join(FIX, "audit-fail.css"), "--human"]);
     expect(failed.status).toBe(1);
     expect(failed.stdout).toStartWith(fixture("audit-fail.txt"));
+  });
+});
+
+describe("--dry-run writes no declared output (F-1, Baker Street theme-book#37)", () => {
+  test("theme --out --dry-run leaves an existing file's bytes alone and carries the theme as text", () => {
+    inTempDir((cwd) => {
+      const kept = "/* the user's own tokens */\n";
+      writeFileSync(join(cwd, "keep.css"), kept, "utf8");
+      const r = cliIn(cwd, ["theme", "--seed", "#333", "--out", "keep.css", "--dry-run"]);
+      expect(r.status).toBe(0);
+      // Oracle: the Parley-vous `--dry-run` flag performs no declared write; `--out` is theme's declared write.
+      expect(readFileSync(join(cwd, "keep.css"), "utf8")).toBe(kept);
+      const out = lines(r.stdout);
+      lines(r.stderr);
+      expect(out[0]!.dry_run).toBe(true);
+      const result = only(out, "theme-book.theme.result");
+      expect(typeof result.text).toBe("string");
+      expect(result.path).toBeUndefined();
+    });
+  });
+});
+
+describe("theme --human keeps 0.5.0's streams: the theme on stdout, the rest on stderr (F-3)", () => {
+  test("--audit: the theme alone on stdout, the audit on stderr", () => {
+    const r = cli(["theme", "--seed", SEED, "--audit", "--human"]);
+    expect(r.status).toBe(0);
+    expect(r.stdout).toBe(themeGolden());
+    expect(r.stderr).toBe(fixture("theme-audit.stderr.txt"));
+  });
+
+  test("--out: the note on stderr with its theme-book: prefix, and no theme on stdout", () => {
+    inTempDir((cwd) => {
+      const r = cliIn(cwd, ["theme", "--seed", SEED, "--out", "o.css", "--human"]);
+      expect(r.status).toBe(0);
+      expect(r.stderr).toBe("theme-book: wrote css theme to o.css\n");
+      // 0.5.0 printed nothing on stdout. The writer still turns the renderer's "" into one "\n"
+      // (F-2, flyingrobots/parley-vous#235); after the re-vendor this becomes toBe("").
+      expect(r.stdout).toBe("\n");
+      expect(readFileSync(join(cwd, "o.css"), "utf8")).toBe(themeGolden());
+    });
+  });
+
+  test("--out --audit: the audit on stdout, where 0.5.0 put it once the theme had gone to the file", () => {
+    inTempDir((cwd) => {
+      const r = cliIn(cwd, ["theme", "--seed", SEED, "--out", "o.css", "--audit", "--human"]);
+      expect(r.status).toBe(0);
+      // Oracle: 0.5.0's src/cli.ts wrote "\n" + the audit to stdout when --out took the theme.
+      expect(r.stdout).toBe(fixture("theme-audit.stderr.txt"));
+      expect(r.stderr).toBe("theme-book: wrote css theme to o.css\n");
+    });
+  });
+});
+
+describe("exit statuses match the documented table (F-6)", () => {
+  test("suggest: an unreadable --seed is a usage error, exit 3 before the bootstrap line", () => {
+    const r = cli(["suggest", "--seed", "notacolor"]);
+    expect(r.status).toBe(3);
+    expect(r.stdout).toBe("");
+    expect(lines(r.stderr).map((l) => l._schema.id)).toEqual(["parley-vous.startup.failed"]);
+  });
+
+  test("suggest: an unreadable --surface is a usage error too", () => {
+    const r = cli(["suggest", "--seed", "#333", "--surface", "notacolor"]);
+    expect(r.status).toBe(3);
+    expect(r.stdout).toBe("");
+    expect(lines(r.stderr).map((l) => l._schema.id)).toEqual(["parley-vous.startup.failed"]);
+  });
+
+  test("theme: an --out that cannot be written is a structured out.unwritable error, exit 2, with no result line", () => {
+    inTempDir((cwd) => {
+      const r = cliIn(cwd, ["theme", "--seed", SEED, "--out", join("no-such-dir", "x.css")]);
+      expect(r.status).toBe(2);
+      const out = lines(r.stdout);
+      expect(out.map((l) => l._schema.id)).toEqual(["parley-vous.run.bootstrap", "parley-vous.end"]);
+      const err = only(lines(r.stderr), "parley-vous.error");
+      expect(err.code).toBe("out.unwritable");
+    });
+  });
+
+  test("theme: a crash while building the theme is the tool's error, exit 2, not a usage error", () => {
+    // Fault injection: the preload replaces buildThemeBook with one that throws a plain Error.
+    const preload = join(ROOT, "test", "fixtures", "crash-build.ts");
+    const r = inTempDir((cwd) => cliIn(cwd, ["theme", "--seed", SEED], ["bun", "--preload", preload, join(ROOT, "src", "cli.ts")]));
+    expect(r.status).toBe(2);
+    expect(lines(r.stdout)[0]!._schema.id).toBe("parley-vous.run.bootstrap");
+    const err = only(lines(r.stderr), "parley-vous.error");
+    expect(err.code).toBe("uncaught.exception");
+    expect(String(err.problem)).toContain("injected engine defect");
   });
 });
