@@ -87,7 +87,7 @@ theme-book audit path/to/tokens.css --standard wcag-aaa --fix
 theme-book audit path/to/tokens.css --standard apca --fix --strict-borders --human
 ```
 
-Output is Parley-vous JSON Lines by default: a bootstrap line, one `theme-book.audit.report` result line (`theme-book.suggest.result` for `suggest`, `theme-book.theme.result` for `theme`, whose `text` holds the rendered theme), and `end`. Parse lines, never prose; pass `--human` for prose. `theme-book --schema` prints every schema. `--help` lists no options: the options are in `docs/topics/cli` in the theme-book repository (`suggest` also takes `--surface <color>`, `--polarity light|dark` for the default surface, and `--count <n>`).
+Output is Parley-vous JSON Lines by default: a bootstrap line, one `theme-book.audit.report` result line (`theme-book.suggest.result` for `suggest`, `theme-book.theme.result` for `theme`, whose `text` holds the rendered theme), and `end`. Parse lines, never prose; pass `--human` for prose. To write a theme into a file, pass `--out <path>`; never redirect stdout. Without `--human`, `theme-book theme … > tokens.css` writes JSON Lines into the file and still exits `0`. `theme-book --schema` prints every schema. `--help` lists no options: the options are in `docs/topics/cli` in the theme-book repository (`suggest` also takes `--surface <color>`, `--polarity light|dark` for the default surface, and `--count <n>`).
 
 Every run leaves a git-ignored receipt under `.parley-vous/` in the working directory, including inside a target repository. Leave it untracked; never commit it or treat it as a change you made. In a read-only working directory the receipt goes to `$XDG_STATE_HOME/parley-vous/` (default `~/.local/state` when `XDG_STATE_HOME` is unset or not absolute); with no writable place at all, every command but `eval` exits `3`.
 
@@ -95,7 +95,7 @@ Exit codes:
 - `0` — **pass**: all required checks (`text` and `ui-graphic`) evaluated and passed
 - `1` — **fail**: one or more required checks failed
 - `2` — **error**: the command failed and reported a structured `error` line (for example, an unwritable `--out`, code `out.unwritable`)
-- `3` — **usage**: caught before any output: an unknown option, malformed input (an unreadable color included), more than one audit file, a refused or failing `--book` extension, or no writable place for the receipt; one `startup.failed` line on stderr and nothing on stdout
+- `3` — **usage**: caught before any output: an unknown option, malformed input (an unreadable color included), more than one audit file, a refused or failing `--book` extension, or no writable place for the receipt; one `startup.failed` line on stderr and nothing on stdout (under `--human`, 0.5.0's `theme-book: <message>` line)
 - `4` — **output**: stdout, stderr or the receipt could not be written (a closed pipe included)
 - `5` — **incomplete**: zero failures, but required evidence was unverified (e.g. out-of-sRGB-gamut P3 colors such as stock Tailwind v4 stops, unresolved/cyclic `var()`, unknown translucent backdrop, or unsupported conditional `@media` overrides)
 
