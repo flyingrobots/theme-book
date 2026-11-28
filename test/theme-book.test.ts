@@ -218,7 +218,11 @@ describe("theme-book Commit 1: audit integrity, precision, alpha, parser & CLI",
   });
 
   test("CLI rejects unknown flags with exit 3 (a usage error before the bootstrap line) and eval - cleans up its temp directory", () => {
+    // The CLI runs in a temp directory, so no receipt lands in the repository.
+    const cwd = mkdtempSync(join(tmpdir(), "theme-book-cli-"));
+    tempDirs.push(cwd);
     const bad = Bun.spawnSync([CLI_BIN, "theme", "--seed", "#2563eb", "--bogus-flag"], {
+      cwd,
       stdout: "pipe",
       stderr: "pipe",
     });
@@ -230,6 +234,7 @@ describe("theme-book Commit 1: audit integrity, precision, alpha, parser & CLI",
 
     const before = new Set(readdirSync(tmpdir()).filter((f) => f.startsWith("theme-book-eval-")));
     const ev = Bun.spawnSync([CLI_BIN, "eval", "-"], {
+      cwd,
       stdin: Buffer.from(
         'import { DesignBook, color } from "design-book"; const b = new DesignBook("t"); b.addScope("p").set("c", color("#111111")); console.log(b.resolve("p.c"));\n',
       ),
@@ -442,7 +447,7 @@ describe("theme-book Commit 2: generator charts, exact seeds, AA/AAA/APCA matrix
     expect(linkTarget.startsWith("/")).toBe(true);
     expect(existsSync(join(root, "rel-install", ".theme-book-install"))).toBe(true);
     const smoke = Bun.spawnSync([join(binDir, "theme-book"), "--help"], {
-      cwd: tmpdir(),
+      cwd: root,
       stdout: "pipe",
       stderr: "pipe",
     });
@@ -527,16 +532,17 @@ describe("theme-book Commit 3: full rule provenance, reproducible recipe & deter
 });
 
 describe("derived moods: the build's audit verdict agrees with theme-book audit", () => {
+  // The themes are written here, and the CLI runs here, so its receipts land outside the repository.
   const dir = mkdtempSync(join(tmpdir(), "theme-book-derived-audit-"));
   const build = (seeds: string[]) => {
     const out = join(dir, `${seeds.join("-").replace(/#/g, "")}.css`);
     const args = [CLI_BIN, "theme", ...seeds.flatMap((s) => ["--seed", s]), "--preset", "shadcn", "--mood", "corporate", "--audit", "--out", out];
-    const r = Bun.spawnSync(args, { stdout: "pipe", stderr: "pipe" });
+    const r = Bun.spawnSync(args, { cwd: dir, stdout: "pipe", stderr: "pipe" });
     expect(r.exitCode).toBe(0);
     return out;
   };
   const audit = (file: string, ...extra: string[]) =>
-    Bun.spawnSync([CLI_BIN, "audit", file, "--standard", "wcag-aa", ...extra], { stdout: "pipe", stderr: "pipe" }).exitCode;
+    Bun.spawnSync([CLI_BIN, "audit", file, "--standard", "wcag-aa", ...extra], { cwd: dir, stdout: "pipe", stderr: "pipe" }).exitCode;
 
   test("a palette with hue passes the standalone audit as built", () => {
     expect(audit(build(["#2563eb"]))).toBe(0);

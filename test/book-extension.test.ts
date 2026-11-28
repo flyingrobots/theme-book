@@ -11,6 +11,7 @@ const recorded = JSON.parse(readFileSync(join(import.meta.dir, "fixtures", "pres
   string,
   { version: string; fingerprint: string }
 >;
+// Extensions are written here, and the CLI runs here, so its receipts land outside the repository.
 const dir = mkdtempSync(join(tmpdir(), "theme-book-ext-"));
 const CLI = resolve(import.meta.dir, "..", "bin", "theme-book");
 
@@ -121,20 +122,20 @@ const themeJson = (r: { stdout: Buffer }) => {
 };
 
 test("the CLI builds with --book, and refuses a stale parent with exit 3", async () => {
-  const ok = Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", "--preset", "shadcn", "--mood", "editorial", "--standard", "wcag-aaa", "--format", "json", "--book", school()]);
+  const ok = Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", "--preset", "shadcn", "--mood", "editorial", "--standard", "wcag-aaa", "--format", "json", "--book", school()], { cwd: dir });
   expect(ok.exitCode).toBe(0);
   expect(themeJson(ok).recipe.book.extension.name).toBe("school");
 
-  const stale = Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", "--preset", "shadcn", "--book", school("0.0.1")]);
+  const stale = Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", "--preset", "shadcn", "--book", school("0.0.1")], { cwd: dir });
   expect(stale.exitCode).toBe(3);
   expect(problem(stale)).toMatch(/extends shadcn@0\.0\.1, but this theme-book's shadcn rules are/);
 }, 30_000); // spawns the CLI twice
 
 test("the CLI refuses an empty --book and a leading-zero version with exit 3", () => {
-  const empty = Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", "--book="]);
+  const empty = Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", "--book="], { cwd: dir });
   expect([empty.exitCode, problem(empty)]).toEqual([3, expect.stringMatching(/--book requires a file path/)]);
   const zero = extension("leading-zero", { name: "x", version: "01.0.0", extends: { preset: "shadcn", version: PRESET_RULES_VERSION.shadcn } }, "");
-  const bad = Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", "--book", zero]);
+  const bad = Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", "--book", zero], { cwd: dir });
   expect([bad.exitCode, problem(bad)]).toEqual([3, expect.stringMatching(/version "01\.0\.0" must be semver/)]);
 }, 30_000); // spawns the CLI
 
@@ -206,7 +207,7 @@ test("a type-only import is allowed, since it is erased and loads nothing", asyn
 
 test("the CLI refuses an extension that imports, with exit 3", () => {
   const path = module("cli-import", `import "design-book";\nexport default { ${HEADER}, apply() {} };\n`);
-  const r = Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", "--book", path]);
+  const r = Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", "--book", path], { cwd: dir });
   expect([r.exitCode, problem(r)]).toEqual([3, expect.stringMatching(/must import nothing, but imports "design-book"/)]);
 }, 30_000); // spawns the CLI
 
@@ -215,7 +216,7 @@ test("an async apply is refused, in the library and the CLI with exit 3", async 
   expect(() => build({ extension: undefined })).not.toThrow();
   const loaded = await loadBookExtension(path);
   expect(() => build({ extension: loaded })).toThrow(/x@1\.0\.0 .*apply must return nothing; it returned a promise/);
-  const r = Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", "--book", path]);
+  const r = Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", "--book", path], { cwd: dir });
   expect([r.exitCode, problem(r)]).toEqual([3, expect.stringMatching(/apply must return nothing; it returned a promise/)]);
 }, 30_000); // spawns the CLI
 
@@ -235,7 +236,7 @@ test.each([
   const path = module(`errors-${name.replace(/\W+/g, "-")}`, `export default { ${HEADER}, ${apply} };\n`);
   const loaded = await loadBookExtension(path);
   expect(() => build({ extension: loaded })).toThrow(ExtensionError);
-  const r = Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", "--book", path]);
+  const r = Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", "--book", path], { cwd: dir });
   const stderr = problem(r);
   expect([r.exitCode, stderr.includes(`extension x@1.0.0 (${path})`)]).toEqual([3, true]);
   expect(stderr).toMatch(message);
@@ -244,7 +245,7 @@ test.each([
 test("--book-sha256 accepts the extension's hash and refuses any other before running it, with exit 3", () => {
   const path = school();
   const sha = new Bun.CryptoHasher("sha256").update(readFileSync(path)).digest("hex");
-  const run = (...args: string[]) => Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", ...args]);
+  const run = (...args: string[]) => Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", ...args], { cwd: dir });
   expect(run("--book", path, "--book-sha256", sha).exitCode).toBe(0);
   expect(run("--book", path, "--book-sha256", sha.toUpperCase()).exitCode).toBe(0);
   const wrong = run("--book", path, "--book-sha256", "0".repeat(64));
@@ -262,10 +263,10 @@ test("--book-sha256 accepts the extension's hash and refuses any other before ru
 test("the recipe command records --book-sha256, so replaying it refuses a rewritten extension", () => {
   const header = { name: "replayed", version: "1.0.0", extends: { preset: "shadcn", version: PRESET_RULES_VERSION.shadcn } };
   const path = extension("replayed", header, LIGHTER_DARK);
-  const first = Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", "--format", "json", "--book", path]);
+  const first = Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", "--format", "json", "--book", path], { cwd: dir });
   const recipe = themeJson(first).recipe as { command: string; book: { extension: { sha256: string } } };
   expect(recipe.command).toContain(` --book-sha256 ${recipe.book.extension.sha256} --book `);
-  const replay = () => Bun.spawnSync(["sh", "-c", recipe.command.replace(/^theme-book /, `${JSON.stringify(CLI)} `)]);
+  const replay = () => Bun.spawnSync(["sh", "-c", recipe.command.replace(/^theme-book /, `${JSON.stringify(CLI)} `)], { cwd: dir });
   expect(replay().exitCode).toBe(0);
   extension("replayed", header, LIGHTER_DARK.replace("0.145", "0.3"));
   const stale = replay();
@@ -278,7 +279,7 @@ test("an apply whose return value throws when inspected exits 3 naming the exten
   const loaded = await loadBookExtension(path);
   expect(() => build({ extension: loaded })).toThrow(ExtensionError);
   expect(() => build({ extension: loaded })).toThrow(/apply returned a value that threw when inspected: boom/);
-  const r = Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", "--book", path]);
+  const r = Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", "--book", path], { cwd: dir });
   const stderr = problem(r);
   expect([r.exitCode, stderr.includes(`extension x@1.0.0 (${path})`)]).toEqual([3, true]);
   expect(stderr).toMatch(/apply returned a value that threw when inspected: boom/);
