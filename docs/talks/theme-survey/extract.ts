@@ -208,6 +208,8 @@ writeFileSync(join(import.meta.dir, "deck-data.json"), JSON.stringify({
   sampleNote: "A 20-line TypeScript sample, tokenized by hand into TextMate scopes under source.ts; real tokenization adds meta scopes.",
   categories: Object.keys(CATEGORY_SCOPE), accents: ACCENTS, categoryScope: CATEGORY_SCOPE,
   sample: SAMPLE.map((line) => line.map(([text, cat]) => [text, cat])),
+  // Radix Colors' light-to-dark move per step, as the survey measured it (the moves slide).
+  radixSteps: JSON.parse(await Bun.file(join(ROOT, "scripts/benchmark/survey/data/summary.json")).text()).radix.steps,
   themes, average, tree: { dark: tree(themes.filter((t) => t.polarity === "dark")), light: tree(themes.filter((t) => t.polarity === "light")) },
 }) + "\n");
 console.log(`wrote ${themes.length} themes`);

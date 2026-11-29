@@ -865,6 +865,32 @@
     var lum = function (h) { var c = d3.rgb(h); return 0.2126 * toLin(c.r) + 0.7152 * toLin(c.g) + 0.0722 * toLin(c.b); };
     var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
   }
+  // Moves: Radix Colors' median light-to-dark change per step, coloured by the role class the step plays.
+  var STEP_CLASS = { 1: "surface", 2: "surface", 3: "surface", 4: "surface", 5: "surface", 6: "edge", 7: "edge", 8: "edge", 9: "fill", 10: "fill", 11: "muted ink", 12: "ink" };
+  var STEP_ROLE = { 1: "app background", 2: "subtle background", 3: "component background", 4: "hovered component", 5: "active component", 6: "subtle border", 7: "border", 8: "strong border", 9: "solid fill", 10: "hovered fill", 11: "low-contrast text", 12: "high-contrast text" };
+  VIZ.moves = function (el) {
+    var data = D.radixSteps, w = el.clientWidth || 1100, h = 360, m = { t: 20, r: 20, b: 64, l: 56 };
+    var svg = svgIn(el, w, h);
+    var x = d3.scaleBand(data.map(function (d) { return d.step; }), [m.l, w - m.r]).padding(0.25);
+    var y = d3.scaleLinear([-0.9, 0.7], [h - m.b, m.t]);
+    var classColour = { surface: css("--chart-1"), edge: css("--chart-2"), fill: css("--chart-3"), "muted ink": css("--muted-foreground"), ink: css("--foreground") };
+    svg.append("g").attr("class", "axis").attr("transform", "translate(" + m.l + ",0)").call(d3.axisLeft(y).ticks(8));
+    svg.append("line").attr("x1", m.l).attr("x2", w - m.r).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", css("--foreground"));
+    svg.append("text").attr("x", m.l + 4).attr("y", m.t - 6).text("↑ lighter in dark mode · ↓ darker in dark mode (OKLCH L, light to dark)");
+    var bars = svg.append("g").selectAll("rect").data(data).join("rect")
+      .attr("x", function (d) { return x(d.step); }).attr("width", x.bandwidth())
+      .attr("y", function (d) { return y(Math.max(0, d.dL.median)); }).attr("height", function (d) { return Math.max(2, Math.abs(y(d.dL.median) - y(0))); })
+      .attr("rx", 3).attr("fill", function (d) { return classColour[STEP_CLASS[d.step]]; });
+    svg.append("g").selectAll("line.w").data(data).join("line").attr("x1", function (d) { return x(d.step) + x.bandwidth() / 2; }).attr("x2", function (d) { return x(d.step) + x.bandwidth() / 2; })
+      .attr("y1", function (d) { return y(d.dL.min); }).attr("y2", function (d) { return y(d.dL.max); }).attr("stroke", css("--foreground")).attr("stroke-width", 1.5);
+    svg.append("g").selectAll("text.s").data(data).join("text").attr("x", function (d) { return x(d.step) + x.bandwidth() / 2; }).attr("y", h - m.b + 16).attr("text-anchor", "middle").attr("class", "lbl").text(function (d) { return d.step; });
+    svg.append("g").selectAll("text.c").data(data).join("text").attr("x", function (d) { return x(d.step) + x.bandwidth() / 2; }).attr("y", h - m.b + 32).attr("text-anchor", "middle").text(function (d) { return STEP_CLASS[d.step]; });
+    var fill = data.find(function (d) { return d.step === 9; });
+    if (fill) svg.append("text").attr("class", "lbl").attr("x", x(9) + x.bandwidth() / 2).attr("y", y(0) - 10).attr("text-anchor", "middle").text("identical in " + fill.identical + " of " + fill.of);
+    tips(bars, el, function (d) { return ["Step " + d.step + ": " + STEP_ROLE[d.step], "role class: " + STEP_CLASS[d.step], "median change " + (d.dL.median >= 0 ? "+" : "") + f2(d.dL.median) + " (range " + f2(d.dL.min) + " to " + f2(d.dL.max) + ")", "identical colour in both modes: " + d.identical + " of " + d.of + " scales"]; });
+    if (!reduce() && window.gsap) gsap.from(bars.nodes(), { attr: { y: y(0), height: 0 }, duration: 0.8, ease: "power2.out", stagger: 0.06 });
+  };
+
   // ------------------------------------------------------------------ hall of shame (cards)
   function drawShame() {
     var host = document.getElementById("shame");

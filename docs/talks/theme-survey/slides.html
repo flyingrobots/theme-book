@@ -37,7 +37,7 @@
 <section class="slide section-title" data-label="Part 1">
 <pre class="ascii-bg" aria-hidden="true"></pre>
 <div class="wrap hero">
-  <div class="eyebrow r"><span class="badge">Part 1 of 3</span></div>
+  <div class="eyebrow r"><span class="badge">Part 1 of 4</span></div>
   <h1 class="r">What the Marketplace converged on</h1>
   <ol class="partlist r"><li>The average theme</li><li>The whole field</li><li>How we measured</li><li>Lightness, surfaces and contrast</li><li>Where the colour goes</li><li>Families, and dark to light</li></ol>
 </div>
@@ -181,7 +181,7 @@
 <section class="slide section-title" data-label="Part 2">
 <pre class="ascii-bg" aria-hidden="true"></pre>
 <div class="wrap hero">
-  <div class="eyebrow r"><span class="badge">Part 2 of 3</span></div>
+  <div class="eyebrow r"><span class="badge">Part 2 of 4</span></div>
   <h1 class="r">Is my theme good?</h1>
   <ol class="partlist r"><li>Where is my theme?</li><li>The hall of shame</li><li>Light against dark</li><li>Colour vision</li><li>Hidden gems</li></ol>
 </div>
@@ -264,7 +264,7 @@
 <section class="slide section-title" data-label="Part 3">
 <pre class="ascii-bg" aria-hidden="true"></pre>
 <div class="wrap hero">
-  <div class="eyebrow r"><span class="badge">Part 3 of 3</span></div>
+  <div class="eyebrow r"><span class="badge">Part 3 of 4</span></div>
   <h1 class="r">The specimen book</h1>
   <ol class="partlist r"><li>The polar atlas</li><li>The install sunburst</li><li>Barcodes</li><li>Ghost code</li><li>The explorer</li></ol>
 </div>
@@ -317,6 +317,82 @@
 </div>
 </section>
 
+<!-- ================================================================ Part 4 -->
+<section class="slide section-title" data-label="Part 4">
+<pre class="ascii-bg" aria-hidden="true"></pre>
+<div class="wrap hero">
+  <div class="eyebrow r"><span class="badge">Part 4 of 4</span></div>
+  <h1 class="r">What this means for theme-book</h1>
+  <ol class="partlist r"><li>The theme model, declared</li><li>Moves: each class crosses modes its own way</li><li>Floors, hierarchy, distinctness</li><li>One declaration, evaluated in design-book</li></ol>
+</div>
+</section>
+
+<section class="slide" data-label="The theme model">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">Model</span> Declared, not implied</div>
+  <h2 class="r">Every role does one kind of job, and its class decides how it behaves</h2>
+  <div class="dt r"><table class="datatable">
+    <thead><tr><th>Role class</th><th>theme-book roles</th><th>Its job</th><th>Moves between modes</th></tr></thead>
+    <tbody>
+      <tr><td><b>Surface</b></td><td><code>tb.page</code>, <code>tb.raised</code>, <code>tb.overlay</code>, <code>tb.subtle</code>, <code>tb.highlight</code>, <code>tb.side</code>…</td><td>What ink sits on</td><td>Takes the other end of the base ramp</td></tr>
+      <tr><td><b>Ink</b></td><td><code>tb.page.ink</code>, <code>tb.raised.ink</code>, <code>tb.side.ink</code>…</td><td>Text on a surface</td><td>Takes the opposite end from its surface</td></tr>
+      <tr><td><b>Muted ink</b></td><td><code>tb.subtle.ink</code></td><td>Secondary text</td><td>Moves less than ink; stays mid-tone</td></tr>
+      <tr><td><b>Fill</b></td><td><code>tb.action</code>, <code>tb.danger</code>, <code>tb.side.action</code></td><td>A solid colour with meaning</td><td><b>Keeps its colour</b></td></tr>
+      <tr><td><b>Fill ink</b></td><td><code>tb.action.ink</code>, <code>tb.danger.ink</code>…</td><td>Text on a fill</td><td>Re-chosen on its fill</td></tr>
+      <tr><td><b>Edge</b></td><td><code>tb.edge</code>, <code>tb.edge.field</code>, <code>tb.side.edge</code></td><td>Borders</td><td>Part of the way surfaces move</td></tr>
+      <tr><td><b>Focus</b></td><td><code>tb.focus</code>, <code>tb.side.focus</code></td><td>The focus ring</td><td>Follows its fill</td></tr>
+      <tr><td><b>Mark</b></td><td><code>tb.chart.1</code> to <code>tb.chart.5</code></td><td>Chart series</td><td>One shift for the whole class</td></tr>
+    </tbody></table></div>
+  <p class="muted r cap">The full declaration, with each rule's evidence and whether theme-book follows it today: <a href="https://github.com/flyingrobots/theme-book/blob/main/docs/topics/theme-model/README.md">the theme model</a>. The terms are in theme-book's glossary.</p>
+</div>
+</section>
+
+<section class="slide" data-label="Moves">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">Model</span> Evidence for the moves</div>
+  <h2 class="r">Each class crosses modes its own way: surfaces fall, text rises, fills stay put</h2>
+  <div class="r" data-viz="moves"></div>
+  <p class="muted r cap">Radix Colors designs each of its 25 chromatic scales twice, light and dark. Each bar is the median change in OKLCH lightness from light to dark for one of its 12 steps, the whisker its range across the 25 hues, coloured by the role class the step plays. Hover a bar.</p>
+</div>
+</section>
+
+<section class="slide" data-label="Floors and checks">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">Model</span> What every theme must keep</div>
+  <h2 class="r">Floors in both measures, a hierarchy, and colours that stay distinct</h2>
+  <div class="item-group outline r" role="list">
+    <div class="item" role="listitem"><div class="item-content"><div class="item-title">Floors in WCAG 2 <i>and</i> APCA</div><div class="item-desc">Ink, muted ink and fill ink at 4.5:1 and Lc 60; edges, focus and marks at 3:1 and Lc 45. The two measures rank light and dark in opposite orders, so neither alone is enough.</div></div><div class="item-actions"><span class="badge warn">Today: one measure per run</span></div></div>
+    <div class="item-sep" role="separator"></div>
+    <div class="item" role="listitem"><div class="item-content"><div class="item-title">Hierarchy</div><div class="item-desc">Muted ink reads quieter than ink; an edge reads quieter than the ink beside it; fill ink is the most readable colour on its fill.</div></div><div class="item-actions"><span class="badge">Today: fill ink only</span></div></div>
+    <div class="item-sep" role="separator"></div>
+    <div class="item" role="listitem"><div class="item-content"><div class="item-title">Distinctness</div><div class="item-desc">Chart colours stay apart with typical vision and under simulated deuteranopia and protanopia; the destructive hue is reserved.</div></div><div class="item-actions"><span class="badge warn">Today: not checked</span></div></div>
+    <div class="item-sep" role="separator"></div>
+    <div class="item" role="listitem"><div class="item-content"><div class="item-title">Fills keep their colour</div><div class="item-desc">The brand action is the same colour in both modes unless the other mode's floor forbids it; only its ink is re-chosen.</div></div><div class="item-actions"><span class="badge warn">Today: moved with the accents</span></div></div>
+    <div class="item-sep" role="separator"></div>
+    <div class="item" role="listitem"><div class="item-content"><div class="item-title">Profile, not thresholds</div><div class="item-desc">A theme is compared with its own measured character; near-universal rules (a nearly grey page, no pure white or black page) are reported, never failed.</div></div><div class="item-actions"><span class="badge">Today: not measured</span></div></div>
+  </div>
+</div>
+</section>
+
+<section class="slide" data-label="Declared in design-book">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">Model</span> Proposed in ADR 0003</div>
+  <h2 class="r">One declaration builds the theme and checks it</h2>
+  <figure class="diagram r"><pre class="mermaid">flowchart LR
+  decl([theme model declaration]) --&gt; compile[compile into rules]
+  seeds([seeds or a role file]) --&gt; compile
+  compile --&gt; book[design-book book&lt;br/&gt;one rule per role]
+  book --&gt; theme([theme])
+  decl --&gt; audit[audit]
+  theme --&gt; audit
+  audit --&gt; report([floors, hierarchy, distinctness, profile])</pre><figcaption>Figure 1. The model is declared once. design-book builds every role by a rule, so <code>book.inspect()</code> can say why any colour won, and the audit checks the same declaration.</figcaption></figure>
+  <div class="grid2 r">
+    <div class="card"><h3>Today</h3><ul style="margin:0"><li>Classic moods: design-book rules.</li><li>Derived moods: colours computed in TypeScript, written into the book as fixed values.</li><li>The audit: its own pair list.</li></ul></div>
+    <div class="card"><h3>Proposed</h3><ul style="margin:0"><li>Moves, dual floors and distinctness become registered design-book functions.</li><li>The audit reads the declaration.</li><li>Every theme records the model version it was built with.</li></ul></div>
+  </div>
+</div>
+</section>
+
 <section class="slide" data-label="Rubric" data-desc="The 30-second theme rubric">
 <div class="wrap">
   <div class="eyebrow r"><span class="badge ok">Take home</span></div>
@@ -360,6 +436,6 @@
     <div class="card"><h3>What we found</h3><ul style="margin:0"><li>One median palette: slate page, violet keywords, green strings, blue functions.</li><li>Dark themes' comments and line numbers fall below APCA's minimums.</li><li>Most themes merge two syntax colours under deuteranopia.</li></ul></div>
     <div class="card"><h3>What to remember</h3><ul style="margin:0"><li>Read contrast in APCA as well as WCAG.</li><li>Check comments, line numbers and colour vision before you commit to a theme.</li></ul></div>
   </div>
-  <div class="card r"><h3>Next</h3><ul style="margin:0"><li>theme-book will derive light and dark by role (fills keep, text lifts), with floors held in WCAG and APCA.</li></ul></div>
+  <div class="card r"><h3>Next</h3><ul style="margin:0"><li>theme-book declares its theme model once (<a href="https://github.com/flyingrobots/theme-book/blob/main/docs/topics/theme-model/README.md">the theme model</a>) and evaluates it in design-book, as ADR 0003 proposes: moves by role class, floors in WCAG and APCA, hierarchy and distinctness.</li></ul></div>
 </div>
 </section>
