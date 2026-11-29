@@ -350,3 +350,11 @@ describe("the keyword ladder", () => {
     }
   });
 });
+
+describe("what is a colour", () => {
+  test("a font weight of 700 is not a colour, so --h1-weight is unresolved, not unmapped", () => {
+    const { tokenMap, warnings } = ok(map(":root { --bg: #ffffff; --h1-weight: 700; }"));
+    expect(tokenMap.tokens.map((t) => t.name)).toEqual(["--bg"]);
+    expect(codes(warnings, "token.unresolved").map((w) => (w as { token: string }).token)).toEqual(["--h1-weight"]);
+  });
+});

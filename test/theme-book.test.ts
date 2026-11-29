@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { DesignBook, FunctionError, closest, color, ref } from "design-book";
 import { buildThemeBook, suggestCompanionColors, type ThemePreset } from "../src/books";
-import { evaluateAudit, parseTokensFromText, type AuditStandard } from "../src/audit";
+import { evaluateAudit, parseCssColorExact, parseTokensFromText, type AuditStandard } from "../src/audit";
 import { formatOklchCss, oklabDistance, parseToOklch, toSafeHex } from "../src/palette";
 import { renderThemeOutput } from "../src/render";
 import { generateSpecimenSvg } from "../scripts/specimen";
@@ -600,3 +600,14 @@ describe("polarity advisory", () => {
   });
 });
 
+
+describe("the audit's colour parser reads CSS colours only", () => {
+  test("hex digits without a # are not a colour, as CSS reads them (culori alone accepts them)", () => {
+    // Oracle: CSS Color 4 §5.2, a hex colour is written with "#". `--h1-weight: 700` is a font weight.
+    for (const raw of ["700", "600", "220", "fff", "ffffff"]) {
+      const parsed = parseCssColorExact(raw);
+      expect([raw, parsed.ok ? "colour" : parsed.reason]).toEqual([raw, "unparseable-color"]);
+    }
+    expect(parseCssColorExact("#700").ok).toBe(true);
+  });
+});
