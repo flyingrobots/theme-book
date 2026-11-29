@@ -2,11 +2,13 @@
 /**
  * Score light/dark methods against seven famous themes: mean OKLab distance between each method's
  * accents and the official ones (lower is better; under 0.02 is indistinguishable, over 0.1 clearly
- * a different color). `bun scripts/benchmark/score.ts`
+ * a different color). `bun scripts/benchmark/score.ts`; with `--per-direction`, the report of
+ * fit-directions.ts instead: each direction fitted on its own, accents and the page (flyingrobots/theme-book#48).
  */
 import { clampChroma, converter, differenceEuclidean, formatHex, parse } from "culori";
 import { DERIVED_SETTINGS, accentMove } from "../../src/derived";
 import { FAMOUS_THEMES } from "./famous-themes";
+import { renderPerDirection } from "./fit-directions";
 
 const oklch = converter("oklch"), hsl = converter("hsl"), lch = converter("lch"), dE = differenceEuclidean("oklab");
 const hex = (c: any) => formatHex(clampChroma(c, c.mode))!;
@@ -49,7 +51,9 @@ export function leaveOneOut(): number {
   return total / names.length;
 }
 
-if (import.meta.main) {
+if (import.meta.main && process.argv.includes("--per-direction")) {
+  process.stdout.write(renderPerDirection());
+} else if (import.meta.main) {
   console.log("method".padEnd(52), "light→dark", "dark→light");
   for (const [name, m] of Object.entries(METHODS)) {
     console.log(name.padEnd(52), meanDistance(m, true).toFixed(3).padStart(10), meanDistance(m, false).toFixed(3).padStart(10));
