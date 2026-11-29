@@ -348,3 +348,17 @@ test("the recipe keeps a checkout-local symlink in the --book path", () => {
   // Oracle: the path as the checkout names it, written by hand.
   expect(bookWord(recipeOf(r).command)).toBe("books/school.book.ts");
 }, 30_000); // spawns the CLI
+
+test("the recipe resolves an alias of the working directory, such as macOS's /var for /private/var", () => {
+  const root = mkdtempSync(join(tmpdir(), "theme-book-alias-"));
+  const cwd = join(root, "real", "project");
+  mkdirSync(join(cwd, "themes"), { recursive: true });
+  writeFileSync(join(cwd, "themes", "school.book.ts"), readFileSync(school()));
+  symlinkSync(join(root, "real"), join(root, "alias"));
+  // The book named through the alias; the run's working directory is the real one.
+  const given = join(root, "alias", "project", "themes", "school.book.ts");
+  const r = Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", "--format", "json", "--book", given], { cwd });
+  expect(r.exitCode).toBe(0);
+  // Oracle: the path from the working directory to the file, written by hand.
+  expect(bookWord(recipeOf(r).command)).toBe("themes/school.book.ts");
+}, 30_000); // spawns the CLI
