@@ -75,7 +75,7 @@ Each mode gets one check per vision. A check names the closest pair and its dist
 
 Without `--strict-distinctness` a failed check never changes the status or the exit code, and `--human` prints nothing for it, so the 0.5.0 text is unchanged. With the flag, a failed check fails the audit (exit `1`), a chart colour that could not be verified makes it incomplete (exit `5`), and `--human` prints a `Distinctness` section. Many themes theme-book builds today have chart colours that merge under deuteranopia, because its moods give every chart colour the same lightness; that is why the check is not yet required by default.
 
-In JSON output the checks are under `distinctness`. A theme built by `theme-book theme` also reports each mode's closest distance per vision in `chartDiagnostics.<mode>.distinctness`.
+In JSON output the checks are under `distinctness`. A theme built with `theme-book theme --format json`, or with the library's `buildThemeBook`, also reports each mode's closest distance per vision in `chartDiagnostics.<mode>.distinctness`, measured on the chart values it emits.
 
 ## Exit codes
 

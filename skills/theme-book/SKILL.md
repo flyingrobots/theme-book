@@ -85,7 +85,10 @@ Audits CSS (`@layer base`, `@supports`, `@media (prefers-color-scheme: dark)`, `
 theme-book audit path/to/tokens.css
 theme-book audit path/to/tokens.css --standard wcag-aaa --fix
 theme-book audit path/to/tokens.css --standard apca --fix --strict-borders --human
+theme-book audit path/to/tokens.css --strict-distinctness
 ```
+
+The report's `distinctness` checks say whether `chart-1` to `chart-5` stay at least OKLab 0.05 apart with typical vision and with simulated deuteranopia and protanopia (theme model rule D1). They are advisory unless `--strict-distinctness` is given; read them before handing over a theme with charts, because many built themes have chart colours that merge under deuteranopia.
 
 Output is Parley-vous JSON Lines by default: a bootstrap line, one `theme-book.audit.report` result line (`theme-book.suggest.result` for `suggest`, `theme-book.theme.result` for `theme`, whose `text` holds the rendered theme), and `end`. Parse lines, never prose; pass `--human` for prose. To write a theme into a file, pass `--out <path>`; never redirect stdout. Without `--human`, `theme-book theme … > tokens.css` writes JSON Lines into the file and still exits `0`. `theme-book --schema` prints every schema. `--help` lists no options: the options are in `docs/topics/cli` in the theme-book repository (`suggest` also takes `--surface <color>`, `--polarity light|dark` for the default surface, and `--count <n>`).
 

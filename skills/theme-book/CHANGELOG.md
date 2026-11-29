@@ -11,6 +11,10 @@ Versions track the tool's releases.
 
 ## [Unreleased]
 
+### Added
+
+- **Chart distinctness.** The audit guidance names `--strict-distinctness`, which requires theme model rule D1 (chart colours at least OKLab 0.05 apart with typical vision, deuteranopia and protanopia), and says to read the `distinctness` checks before handing over a theme with charts.
+
 ## [0.6.0] — 2026-11-28
 
 ### Changed

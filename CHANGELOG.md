@@ -8,6 +8,7 @@ may change between minor versions.
 
 ### Added
 
+- **The audit checks chart distinctness, theme model rule D1** (flyingrobots/theme-book#3): in each mode, every pair of `chart-1` to `chart-5` must stay at least OKLab 0.05 apart with typical vision and with deuteranopia and protanopia simulated by Machado et al. (2009) at full severity, as culori computes it, clamped to sRGB and rounded to 8 bits per channel (the theme survey's measure). The report's new `distinctness` field holds one check per mode and vision, naming the closest pair and every pair below the floor. It is advisory by default; `audit --strict-distinctness` requires it, so a failed check exits `1` and an unverified chart colour exits `5`, and `--human` then prints a `Distinctness` section (without the flag `--human` prints the 0.5.0 text unchanged). `chartDiagnostics.<mode>.distinctness` gives a built theme's closest distance per vision. Most themes theme-book builds today fail the check under deuteranopia, which is why it is not yet required by default.
 - **Three file formats for reading other people's stylesheets** (flyingrobots/theme-book#44, ADR 0001): `theme-book.dialect`, `theme-book.token-map` and `theme-book.role-file`, each a JSON Schema at `1.0.0` under `schemas/` with a valid example under `schemas/examples/`, described field by field in `docs/topics/stylesheet-formats/README.md`. No command reads or writes them yet; `map`, `import` and `export` will. `--schema` still lists only the messages commands print (flyingrobots/parley-vous#238).
 
 ## [0.6.0] — 2026-11-28
