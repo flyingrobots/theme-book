@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flyingrobots.dev/theme-book/schemas/theme-book.specimen.result/1.0.0",
+  "title": "theme-book.specimen.result",
+  "type": "object",
+  "required": [
+    "event",
+    "t",
+    "seq",
+    "run",
+    "source",
+    "standard",
+    "modes",
+    "audit",
+    "substitutions",
+    "_schema"
+  ],
+  "properties": {
+    "event": {
+      "const": "result"
+    },
+    "t": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "run": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "enum": [
+        "seeds",
+        "file"
+      ],
+      "description": "What the specimen draws: a theme built from --seed, or a token file."
+    },
+    "file": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The token file drawn, when source is file."
+    },
+    "preset": {
+      "enum": [
+        "shadcn",
+        "semantic",
+        "slide-deck"
+      ],
+      "description": "The preset built, when source is seeds."
+    },
+    "mood": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The mood built, when source is seeds."
+    },
+    "generator": {
+      "enum": [
+        "oklch",
+        "poline",
+        "rampensau"
+      ],
+      "description": "The chart generator, when source is seeds."
+    },
+    "standard": {
+      "enum": [
+        "wcag-aa",
+        "wcag-aaa",
+        "apca"
+      ],
+      "description": "The contrast standard the audit pills report."
+    },
+    "modes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "items": {
+        "enum": [
+          "light",
+          "dark"
+        ]
+      },
+      "description": "The modes drawn, one panel each, in the order drawn."
+    },
+    "audit": {
+      "type": "object",
+      "required": [
+        "status",
+        "passed",
+        "failed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "incomplete"
+          ]
+        },
+        "passed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "description": "The audit behind the pills. It never sets the exit status: run audit for that."
+    },
+    "substitutions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "mode",
+          "token",
+          "from"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "enum": [
+              "light",
+              "dark"
+            ]
+          },
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The shadcn token the specimen draws."
+          },
+          "from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The token it was drawn from instead, or null when none fits and the element is drawn as a dashed outline."
+          }
+        }
+      },
+      "description": "Each token the specimen drew from another token, because the theme has none of that name."
+    },
+    "text": {
+      "type": "string",
+      "description": "The SVG, when no --out was given."
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The file the SVG was written to, with --out."
+    },
+    "_schema": {
+      "type": "object",
+      "required": [
+        "id",
+        "version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "const": "theme-book.specimen.result"
+        },
+        "version": {
+          "const": "1.0.0"
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "required": [
+        "text"
+      ],
+      "not": {
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "required": [
+        "path"
+      ],
+      "not": {
+        "required": [
+          "text"
+        ]
+      }
+    }
+  ],
+  "description": "The answer of `theme-book specimen`: the SVG UI specimen, inline or as the path it was written to, with the audit status its pills show and the tokens it drew from others."
+}

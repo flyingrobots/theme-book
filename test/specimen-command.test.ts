@@ -76,13 +76,22 @@ function result(stdout: string): Line {
   return hits[0]!;
 }
 
-/** The SVG a successful run carries. */
-function svgOf(args: string[]): string {
+/** The SVG a successful run carries, from a fresh run. */
+function freshSvg(args: string[]): string {
   const r = cli(args);
   expect([r.status, r.stderr]).toEqual([0, ""]);
   const text = result(r.stdout).text;
   expect(typeof text).toBe("string");
   return text as string;
+}
+
+// Each spawn costs a cold start of a second or more. The command is deterministic (tested below on
+// two fresh runs), so tests that only read the SVG of the same arguments share one run.
+const svgCache = new Map<string, string>();
+function svgOf(args: string[]): string {
+  const key = JSON.stringify(args);
+  if (!svgCache.has(key)) svgCache.set(key, freshSvg(args));
+  return svgCache.get(key)!;
 }
 
 /**
@@ -171,7 +180,7 @@ describe("specimen from seeds", () => {
 
   test("is byte-identical across runs", () => {
     const args = ["specimen", "--seed", SEED, "--mood", "editorial"];
-    expect(svgOf(args)).toBe(svgOf(args));
+    expect(freshSvg(args)).toBe(freshSvg(args));
   });
 
   test("matches the committed golden for --seed #2563eb --mood editorial", () => {

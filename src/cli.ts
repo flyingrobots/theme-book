@@ -24,10 +24,12 @@ import { parseToOklch, type GeneratorKind, type Mood } from "./palette";
 import type { SuggestResult } from "./books";
 import { defineTool, main as parleyMain, type Run } from "./parley";
 import { splitLikeWriter } from "./writer-argv";
+import { humanSpecimen, interpretSpecimen, SPECIMEN_COMMAND, SPECIMEN_FLAGS, SPECIMEN_RESULT } from "./specimen-command";
 import pkg from "../package.json" with { type: "json" };
 import SUGGEST_SCHEMA from "../schemas/theme-book.suggest.result.schema.json" with { type: "json" };
 import THEME_SCHEMA from "../schemas/theme-book.theme.result.schema.json" with { type: "json" };
 import AUDIT_SCHEMA from "../schemas/theme-book.audit.report.schema.json" with { type: "json" };
+import SPECIMEN_SCHEMA from "../schemas/theme-book.specimen.result.schema.json" with { type: "json" };
 
 const VALID_MOODS = new Set<Mood>(["neutral", "muted", "vivid", "editorial", "high-contrast", "freak", "corporate"]);
 const VALID_GENERATORS = new Set<GeneratorKind>(["oklch", "poline", "rampensau"]);
@@ -104,6 +106,7 @@ const COMMAND_SCHEMAS: Record<string, FlagSchema> = {
     valueFlags: new Set(["standard"]),
     boolFlags: new Set(["fix", "strict-borders", "charts-advisory"]),
   },
+  specimen: SPECIMEN_FLAGS,
 };
 
 function parseFlags(
@@ -211,6 +214,7 @@ async function interpret(command: string, args: string[], human: boolean): Promi
   const schema = COMMAND_SCHEMAS[command];
   if (!schema) fail(`unknown command "${command}"`);
   const { positionals, flags, booleans } = parseFlags(args, schema);
+  if (command === "specimen") return interpretSpecimen(positionals, flags);
 
   // Every check runs in 0.5.0's order, so a line with several mistakes is refused for the one 0.5.0
   // named: the colours, which 0.5.0 met only when it built, come last.
@@ -379,6 +383,7 @@ const tool = defineTool({
       effects: { reads: ["<file>"], writes: [], network: false, idempotent: true },
       emits: [{ ...RESULT("theme-book.audit.report"), schema: AUDIT_SCHEMA }],
     },
+    specimen: { ...SPECIMEN_COMMAND, emits: [{ ...SPECIMEN_RESULT, schema: SPECIMEN_SCHEMA }] },
   },
   retention: { count: 50 },
   // --human is 0.5.0's prose byte for byte: the renderer's text is written as it is
@@ -404,6 +409,7 @@ const tool = defineTool({
     const id = (line._schema as { id: string }).id;
     if (id === "theme-book.suggest.result") return formatSuggestText(line.suggestion as SuggestResult);
     if (id === "theme-book.audit.report") return formatAuditText(line.report as AuditReport);
+    if (id === SPECIMEN_RESULT.id) return humanSpecimen(line);
     if (id === "theme-book.theme.result") {
       // As 0.5.0 printed it: the theme alone when it is on stdout (the handler writes the audit
       // to stderr), and with --out the audit, or nothing (the handler writes the note to stderr).
