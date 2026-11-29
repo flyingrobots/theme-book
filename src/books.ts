@@ -35,6 +35,7 @@ import {
 } from "./audit";
 
 import { existsSync, readFileSync } from "node:fs";
+import { closestDistanceByVision, type SrgbColor, type Vision } from "./distinctness";
 import { ExtensionError, RULES, type BookExtension } from "./extension";
 import { DERIVED_VARIANT, derivedShadcnRules, readPalette, type DerivedMood } from "./derived";
 const isDerived = (m: Mood): m is DerivedMood => m in DERIVED_VARIANT;
@@ -124,10 +125,32 @@ export interface BuiltTheme {
   dark: Record<string, TokenProvenance>;
   audit: AuditReport;
   chartDiagnostics: {
-    light: ChartPolarityDiagnostics;
-    dark: ChartPolarityDiagnostics;
+    light: ThemeChartDiagnostics;
+    dark: ThemeChartDiagnostics;
   };
   extras?: Record<string, string>;
+}
+
+/** A built theme's chart diagnostics for one mode. */
+export interface ThemeChartDiagnostics extends ChartPolarityDiagnostics {
+  /**
+   * The closest pairwise OKLab distance of chart-1..5 under each vision (theme model rule D1),
+   * measured on the values the theme emits, as the audit measures them.
+   */
+  distinctness: Record<Vision, number>;
+}
+
+/** The closest distance per vision of a mode's emitted chart colours. */
+function chartDistinctnessOf(serialized: Record<string, string>): Record<Vision, number> {
+  const colors: SrgbColor[] = [];
+  for (let i = 1; i <= 5; i++) {
+    const value = serialized[`chart-${i}`];
+    if (value === undefined) continue;
+    const parsed = parseCssColorExact(value);
+    if (!parsed.ok) throw new Error(`chart-${i} (${value}) did not parse: ${parsed.reason}`);
+    colors.push(parsed.rgb);
+  }
+  return closestDistanceByVision(colors);
 }
 
 function populateScope(book: DesignBook, name: string, entries: Record<string, string>) {
@@ -401,7 +424,6 @@ function chartDiagnosticsOf(
   const chroma = bars.reduce((sum, b) => sum + parseToOklch(b).c, 0) / bars.length;
   return {
     minOklabDist: Number(min.toFixed(4)),
-    distinctness: { typical: 0, deuteranopia: 0, protanopia: 0 },
     effectiveChroma: Number(chroma.toFixed(4)),
     thresholdRatio: 0,
     syntheticCount: syntheticKeys.length,
@@ -912,12 +934,16 @@ export function buildThemeBook(opts: ThemeBuildOptions): BuiltTheme {
     light: lightResolved,
     dark: darkResolved,
     audit,
-    chartDiagnostics: freakSynthetic
-      ? {
-          light: chartDiagnosticsOf(lightResolved, freakSynthetic),
-          dark: chartDiagnosticsOf(darkResolved, freakSynthetic),
-        }
-      : pools.chartDiagnostics,
+    chartDiagnostics: {
+      light: {
+        ...(freakSynthetic ? chartDiagnosticsOf(lightResolved, freakSynthetic) : pools.chartDiagnostics.light),
+        distinctness: chartDistinctnessOf(lightSerialized),
+      },
+      dark: {
+        ...(freakSynthetic ? chartDiagnosticsOf(darkResolved, freakSynthetic) : pools.chartDiagnostics.dark),
+        distinctness: chartDistinctnessOf(darkSerialized),
+      },
+    },
     extras,
   };
 }

@@ -199,7 +199,7 @@ describe("chartDiagnostics reports distinctness per vision", () => {
               const check = checks.find((c) => c.mode === mode && c.vision === vision);
               expect(check, `${seed} ${mood} ${generator} ${mode} ${vision} has a check`).toBeDefined();
               expect(Number.isFinite(diag[vision])).toBe(true);
-              expect(diag[vision], `${seed} ${mood} ${generator} ${mode} ${vision}`).toBeCloseTo(check!.closest.distance, 2);
+              expect(diag[vision], `${seed} ${mood} ${generator} ${mode} ${vision}`).toBeCloseTo(check!.closest.distance, 3);
               witnesses++;
             }
           }

@@ -1,5 +1,13 @@
 import { converter, formatHex, parse } from "culori";
-import { DISTINCTNESS_FLOOR, DISTINCTNESS_SIMULATION, type DistinctPair, type SrgbColor, type Vision } from "./distinctness";
+import {
+  DISTINCTNESS_FLOOR,
+  DISTINCTNESS_SIMULATION,
+  VISIONS,
+  measureDistinctness,
+  type DistinctPair,
+  type SrgbColor,
+  type Vision,
+} from "./distinctness";
 import {
   SRGB_GAMUT_EPSILON,
   formatOklchCss,
@@ -1011,6 +1019,42 @@ function parseMaybeErrorToken(raw: string): ParsedColorResult | { ok: false; raw
   return parseCssColorExact(raw);
 }
 
+/**
+ * Theme model rule D1 per mode and vision. A mode with fewer than two chart colours measured has no
+ * checks: there is no pair to tell apart.
+ */
+function evaluateDistinctness(
+  charts: Record<"light" | "dark", { measured: Array<{ token: string; rgb: SrgbColor }>; unverified: string[] }>,
+  required: boolean,
+): DistinctnessReport {
+  const checks: DistinctnessCheck[] = [];
+  for (const mode of ["light", "dark"] as const) {
+    const { measured, unverified } = charts[mode];
+    for (const vision of VISIONS) {
+      const { closest, belowFloor } = measureDistinctness(measured, vision);
+      if (!closest) continue;
+      checks.push({
+        mode,
+        vision,
+        required,
+        tokens: measured.map((c) => c.token),
+        unverifiedTokens: unverified,
+        closest,
+        belowFloor,
+        pass: belowFloor.length === 0,
+      });
+    }
+  }
+  return {
+    rule: "D1",
+    floor: DISTINCTNESS_FLOOR,
+    simulation: DISTINCTNESS_SIMULATION,
+    required,
+    checks,
+    failed: checks.filter((c) => !c.pass).length,
+  };
+}
+
 export function evaluateAudit(
   parsedModes: TokenMapWithMeta,
   opts: AuditOptions = {},
@@ -1023,6 +1067,11 @@ export function evaluateAudit(
   const rawPairs = inferAuditPairs(parsedModes);
   const pairs: PairAudit[] = [];
   const unverifiedPairs: UnverifiedPair[] = [];
+  // Chart colours as the page shows them (composited when translucent), for distinctness.
+  const charts: Record<"light" | "dark", { measured: Array<{ token: string; rgb: SrgbColor }>; unverified: string[] }> = {
+    light: { measured: [], unverified: [] },
+    dark: { measured: [], unverified: [] },
+  };
   const assumptions = [...parsedModes.assumptions];
 
   if (standard === "apca") {
@@ -1111,6 +1160,8 @@ export function evaluateAudit(
       pairAssumptions.push(`composited ${item.fgToken} (alpha=${fgAlpha}) over ${item.bgToken}`);
     }
 
+    if (isChart) charts[item.mode].measured.push({ token: item.fgToken, rgb: effFg });
+
     const wcagExact = wcagRatioExact(effFg, effBg);
     const apcaExact = apcaContrastExact(effFg, effBg);
     const pass =
@@ -1149,6 +1200,9 @@ export function evaluateAudit(
     pairs.push(entry);
   }
 
+  for (const u of unverifiedPairs) if (/^chart-\d+$/.test(u.fgToken)) charts[u.mode].unverified.push(u.fgToken);
+  const distinctness = evaluateDistinctness(charts, opts.strictDistinctness ?? false);
+
   const requiredPairs = pairs.filter((p) => p.required);
   const advisoryPairs = pairs.filter((p) => !p.required);
   const requiredUnverified = unverifiedPairs.filter((u) => u.required);
@@ -1178,11 +1232,13 @@ export function evaluateAudit(
   // Determine explicit AuditStatus & exitCode
   let status: AuditStatus;
   let exitCode: 0 | 1 | 5;
-  if (failed > 0) {
+  const requiredDistinctness = distinctness.checks.filter((c) => c.required);
+  if (failed > 0 || requiredDistinctness.some((c) => !c.pass)) {
     status = "fail";
     exitCode = 1;
   } else if (
     requiredUnverified.length > 0 ||
+    requiredDistinctness.some((c) => c.unverifiedTokens.length > 0) ||
     requiredPairs.length === 0 ||
     parsedModes.skippedTokens.some((s) => s.reason === "unsupported-conditional-at-rule")
   ) {
@@ -1195,14 +1251,7 @@ export function evaluateAudit(
 
   return {
     polarityAdvisories,
-    distinctness: {
-      rule: "D1",
-      floor: DISTINCTNESS_FLOOR,
-      simulation: DISTINCTNESS_SIMULATION,
-      required: opts.strictDistinctness ?? false,
-      checks: [],
-      failed: 0,
-    },
+    distinctness,
     status,
     exitCode,
     standard,

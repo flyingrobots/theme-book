@@ -102,7 +102,7 @@ const COMMAND_SCHEMAS: Record<string, FlagSchema> = {
   },
   audit: {
     valueFlags: new Set(["standard"]),
-    boolFlags: new Set(["fix", "strict-borders", "charts-advisory"]),
+    boolFlags: new Set(["fix", "strict-borders", "charts-advisory", "strict-distinctness"]),
   },
 };
 
@@ -339,11 +339,12 @@ async function interpret(command: string, args: string[], human: boolean): Promi
     fail(`failed to parse ${filePath}: ${err instanceof Error ? err.message : String(err)}`);
   }
   const fix = booleans.has("fix"), strictBorders = booleans.has("strict-borders"), chartsAdvisory = booleans.has("charts-advisory");
+  const strictDistinctness = booleans.has("strict-distinctness");
   return {
-    resolved: { file: filePath, standard, fix, strictBorders, chartsAdvisory },
+    resolved: { file: filePath, standard, fix, strictBorders, chartsAdvisory, strictDistinctness },
     inputs: [{ path: filePath, role: "tokens" }],
     run: (run) => {
-      const report = evaluateAudit(parsedModes, { standard, withFixes: fix, strictBorders, chartsAdvisory });
+      const report = evaluateAudit(parsedModes, { standard, withFixes: fix, strictBorders, chartsAdvisory, strictDistinctness });
       run.result({ event: "result", file: filePath, report: plain(report) }, RESULT("theme-book.audit.report"));
       if (report.exitCode !== 0) run.end(report.exitCode);
     },

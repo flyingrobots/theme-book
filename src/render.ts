@@ -139,6 +139,29 @@ export function formatAuditText(report: AuditReport): string {
     lines.push("  APCA models readability better, especially for light text on dark backgrounds.");
   }
 
+  // Distinctness prints only when it is required: 0.5.0 printed no such section, and --human keeps
+  // 0.5.0's text for every run 0.5.0 could make (docs/topics/contrast-auditing, Chart distinctness).
+  const distinctness = report.distinctness;
+  if (distinctness.required && distinctness.checks.length > 0) {
+    lines.push("");
+    lines.push(
+      `Distinctness (theme model rule D1: chart colours at least OKLab ${distinctness.floor} apart; colour-vision deficiency simulated with ${distinctness.simulation}):`,
+    );
+    for (const c of distinctness.checks) {
+      const where = `(${c.mode} \u00b7 ${c.vision})`;
+      if (c.pass) {
+        lines.push(`[PASS] ${where} closest: ${c.closest.a} and ${c.closest.b}, OKLab ${c.closest.distance.toFixed(3)} apart`);
+      } else {
+        for (const p of c.belowFloor) {
+          lines.push(`[FAIL] ${where} ${p.a} and ${p.b} are OKLab ${p.distance.toFixed(3)} apart, below ${distinctness.floor}`);
+        }
+      }
+      if (c.unverifiedTokens.length > 0) {
+        lines.push(`[UNVERIFIED] ${where} not measured: ${c.unverifiedTokens.join(", ")}`);
+      }
+    }
+  }
+
   if (report.coverage.assumptions.length > 0) {
     lines.push("");
     lines.push("Assumptions:");
