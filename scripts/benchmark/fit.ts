@@ -1,5 +1,5 @@
 /**
- * The per-theme fit behind docs/topics/derived-moods Table 3: how each famous theme moves its accents
+ * The per-theme fit behind docs/topics/derived-moods Table 4: how each famous theme moves its accents
  * from light to dark, in OKLCH. Run: bun scripts/benchmark/fit.ts
  *
  * Accents are the primary and the five listed accents, paired by position (light[i] -> dark[i]).

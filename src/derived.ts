@@ -88,8 +88,9 @@ const DARK_PAGE_L = 0.24;
 const DARK_INK_L = 0.87;
 const LIGHT_INK_L = 0.3;
 /**
- * From a dark base, the light page (flyingrobots/theme-book#48, Table 8): OKLCH L 0.96, the dark
- * ink's hue at 0.2 times its chroma. Only the lightness is evidence; a grey page fitted as well.
+ * From a dark base, the light page (flyingrobots/theme-book#48; docs/topics/derived-moods, Table 9):
+ * OKLCH L 0.96, the dark ink's hue at 0.2 times its chroma. Only the lightness is evidence; a grey
+ * page fitted as well.
  */
 const LIGHT_PAGE_L = 0.96;
 const LIGHT_PAGE_KC = 0.2;
