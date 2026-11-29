@@ -76,20 +76,21 @@ Distinctness is how far apart a set of colours must stay to be told apart.
 | Rule | Evidence | Today |
 | --- | --- | --- |
 | D1. Chart marks stay at least OKLab 0.05 apart pairwise, with typical vision and simulated deuteranopia and protanopia | 57 of 100 surveyed themes merge two syntax colours under deuteranopia, against 8 with typical vision | No |
-| D2. The destructive fill's hue is reserved: no mark or other fill within 15° of it | 2 surveyed themes give errors and strings hues within 15° | No |
+| D2. The destructive fill's hue is reserved: no mark or other fill within 15° of it | 9 of 99 surveyed themes give errors and strings hues within 15°, counting VS Code's default error colour where a theme sets none | No |
 
 _Table 5. Distinctness rules. Colour-vision deficiency is simulated with Machado et al. (2009) at full severity, as culori implements it._
 
 ## Near-universal rules
 
-Two rules hold in almost every surveyed theme. The model reports a theme that breaks one, and never fails it for that.
+One rule holds in almost every surveyed theme. The model reports a theme that breaks it, and never fails it for that.
 
 | Rule | Evidence | Today |
 | --- | --- | --- |
 | U1. The page is nearly grey: OKLCH chroma 0.055 or less | 94% or more of each surveyed set | No |
-| U2. The page is not pure `#ffffff` or `#000000` | 19 of 50 light themes use pure white, which reading research does not require; 1 of 50 dark themes uses pure black | No |
 
 _Table 6. Near-universal rules, reported as advisories._
+
+A pure white page is not one: 19 of 50 light themes and VS Code's default light theme use `#ffffff`, and the reading research the survey cites favours a bright page. Pure black is rare (1 of 50 dark themes) but has no evidence against it either, so the model says nothing about either.
 
 ## Profile
 
