@@ -1,0 +1,6588 @@
+{
+  "source": "https://github.com/tinted-theming/schemes",
+  "commit": "fde4a9bbdf33e2acdb997b4a4edaaf0cd27ce7de",
+  "license": "MIT",
+  "captured_at": "2026-11-29",
+  "selection": "Every base16 scheme; page base00, ink base05, comment base03, accents base08 to base0E; polarity from the measured page lightness; a scheme whose seven accents are all within OKLab 0.03 of an earlier scheme's of the same polarity is the same family and collapsed into it.",
+  "schemes": [
+    {
+      "file": "base16/0x96f.yaml",
+      "name": "0x96f",
+      "author": "Filip Janevski (https://0x96f.dev/theme)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#262427",
+      "ink": "#fcfcfc",
+      "comment": "#676567",
+      "marks": {
+        "base08": "#ff7272",
+        "base09": "#fc9d6f",
+        "base0A": "#ffca58",
+        "base0B": "#bcdf59",
+        "base0C": "#aee8f4",
+        "base0D": "#49cae4",
+        "base0E": "#a093e2"
+      }
+    },
+    {
+      "file": "base16/3024.yaml",
+      "name": "3024",
+      "author": "Jan T. Sott (http://github.com/idleberg)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#090300",
+      "ink": "#a5a2a2",
+      "comment": "#5c5855",
+      "marks": {
+        "base08": "#db2d20",
+        "base09": "#e8bbd0",
+        "base0A": "#fded02",
+        "base0B": "#01a252",
+        "base0C": "#b5e4f4",
+        "base0D": "#01a0e4",
+        "base0E": "#a16a94"
+      }
+    },
+    {
+      "file": "base16/apathy.yaml",
+      "name": "Apathy",
+      "author": "Jannik Siebert (https://github.com/janniks)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#031a16",
+      "ink": "#81b5ac",
+      "comment": "#2b685e",
+      "marks": {
+        "base08": "#3e9688",
+        "base09": "#3e7996",
+        "base0A": "#3e4c96",
+        "base0B": "#883e96",
+        "base0C": "#963e4c",
+        "base0D": "#96883e",
+        "base0E": "#4c963e"
+      }
+    },
+    {
+      "file": "base16/apprentice.yaml",
+      "name": "Apprentice",
+      "author": "Romain Lafourcade (https://github.com/romainl)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#262626",
+      "ink": "#bcbcbc",
+      "comment": "#444444",
+      "marks": {
+        "base08": "#af5f5f",
+        "base09": "#ff8700",
+        "base0A": "#87875f",
+        "base0B": "#5f875f",
+        "base0C": "#5f8787",
+        "base0D": "#5f87af",
+        "base0E": "#5f5f87"
+      }
+    },
+    {
+      "file": "base16/arroz-con-dulce-dark.yaml",
+      "name": "Arroz con Dulce Dark",
+      "author": "Richard Martinez",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#21140f",
+      "ink": "#f2dfc0",
+      "comment": "#a98568",
+      "marks": {
+        "base08": "#e07a8a",
+        "base09": "#e68a4a",
+        "base0A": "#d9a441",
+        "base0B": "#d47a50",
+        "base0C": "#d98276",
+        "base0D": "#b99ac8",
+        "base0E": "#d58ab4"
+      }
+    },
+    {
+      "file": "base16/arroz-con-dulce.yaml",
+      "name": "Arroz con Dulce",
+      "author": "Richard Martinez",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#fff8e7",
+      "ink": "#4a2c20",
+      "comment": "#c8a77a",
+      "marks": {
+        "base08": "#a11d48",
+        "base09": "#a3470a",
+        "base0A": "#855500",
+        "base0B": "#a2380c",
+        "base0C": "#98263e",
+        "base0D": "#5940a0",
+        "base0E": "#8c1f68"
+      }
+    },
+    {
+      "file": "base16/ascendancy.yaml",
+      "name": "Ascendancy",
+      "author": "EmergentMind (https://github.com/emergentmind/ascendancy-scheme)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#282828",
+      "ink": "#d5c7a1",
+      "comment": "#928374",
+      "marks": {
+        "base08": "#d05000",
+        "base09": "#fe8019",
+        "base0A": "#ffcc1b",
+        "base0B": "#b8bb26",
+        "base0C": "#8f3f71",
+        "base0D": "#458588",
+        "base0E": "#fabd2f"
+      }
+    },
+    {
+      "file": "base16/ashes.yaml",
+      "name": "Ashes",
+      "author": "Jannik Siebert (https://github.com/janniks)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1c2023",
+      "ink": "#c7ccd1",
+      "comment": "#747c84",
+      "marks": {
+        "base08": "#c7ae95",
+        "base09": "#c7c795",
+        "base0A": "#aec795",
+        "base0B": "#95c7ae",
+        "base0C": "#95aec7",
+        "base0D": "#ae95c7",
+        "base0E": "#c795ae"
+      }
+    },
+    {
+      "file": "base16/ataerm.yaml",
+      "name": "Aftertaerm",
+      "author": "Radek Polasek (https://github.com/radekp31), based on Taerminal by cozywigwam",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#26282a",
+      "ink": "#f0f0f0",
+      "comment": "#6f6f6f",
+      "marks": {
+        "base08": "#ff8878",
+        "base09": "#ffb88a",
+        "base0A": "#fffcb7",
+        "base0B": "#b4fb73",
+        "base0C": "#a2e1f8",
+        "base0D": "#8bbce5",
+        "base0E": "#ffb2fe"
+      }
+    },
+    {
+      "file": "base16/atelier-cave-light.yaml",
+      "name": "Atelier Cave Light",
+      "author": "Bram de Haan (http://atelierbramdehaan.nl)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#efecf4",
+      "ink": "#585260",
+      "comment": "#7e7887",
+      "marks": {
+        "base08": "#be4678",
+        "base09": "#aa573c",
+        "base0A": "#a06e3b",
+        "base0B": "#2a9292",
+        "base0C": "#398bc6",
+        "base0D": "#576ddb",
+        "base0E": "#955ae7"
+      }
+    },
+    {
+      "file": "base16/atelier-cave.yaml",
+      "name": "Atelier Cave",
+      "author": "Bram de Haan (http://atelierbramdehaan.nl)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#19171c",
+      "ink": "#8b8792",
+      "comment": "#655f6d",
+      "marks": {
+        "base08": "#be4678",
+        "base09": "#aa573c",
+        "base0A": "#a06e3b",
+        "base0B": "#2a9292",
+        "base0C": "#398bc6",
+        "base0D": "#576ddb",
+        "base0E": "#955ae7"
+      }
+    },
+    {
+      "file": "base16/atelier-dune-light.yaml",
+      "name": "Atelier Dune Light",
+      "author": "Bram de Haan (http://atelierbramdehaan.nl)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#fefbec",
+      "ink": "#6e6b5e",
+      "comment": "#999580",
+      "marks": {
+        "base08": "#d73737",
+        "base09": "#b65611",
+        "base0A": "#ae9513",
+        "base0B": "#60ac39",
+        "base0C": "#1fad83",
+        "base0D": "#6684e1",
+        "base0E": "#b854d4"
+      }
+    },
+    {
+      "file": "base16/atelier-dune.yaml",
+      "name": "Atelier Dune",
+      "author": "Bram de Haan (http://atelierbramdehaan.nl)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#20201d",
+      "ink": "#a6a28c",
+      "comment": "#7d7a68",
+      "marks": {
+        "base08": "#d73737",
+        "base09": "#b65611",
+        "base0A": "#ae9513",
+        "base0B": "#60ac39",
+        "base0C": "#1fad83",
+        "base0D": "#6684e1",
+        "base0E": "#b854d4"
+      }
+    },
+    {
+      "file": "base16/atelier-estuary-light.yaml",
+      "name": "Atelier Estuary Light",
+      "author": "Bram de Haan (http://atelierbramdehaan.nl)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f4f3ec",
+      "ink": "#5f5e4e",
+      "comment": "#878573",
+      "marks": {
+        "base08": "#ba6236",
+        "base09": "#ae7313",
+        "base0A": "#a5980d",
+        "base0B": "#7d9726",
+        "base0C": "#5b9d48",
+        "base0D": "#36a166",
+        "base0E": "#5f9182"
+      }
+    },
+    {
+      "file": "base16/atelier-estuary.yaml",
+      "name": "Atelier Estuary",
+      "author": "Bram de Haan (http://atelierbramdehaan.nl)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#22221b",
+      "ink": "#929181",
+      "comment": "#6c6b5a",
+      "marks": {
+        "base08": "#ba6236",
+        "base09": "#ae7313",
+        "base0A": "#a5980d",
+        "base0B": "#7d9726",
+        "base0C": "#5b9d48",
+        "base0D": "#36a166",
+        "base0E": "#5f9182"
+      }
+    },
+    {
+      "file": "base16/atelier-forest-light.yaml",
+      "name": "Atelier Forest Light",
+      "author": "Bram de Haan (http://atelierbramdehaan.nl)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f1efee",
+      "ink": "#68615e",
+      "comment": "#9c9491",
+      "marks": {
+        "base08": "#f22c40",
+        "base09": "#df5320",
+        "base0A": "#c38418",
+        "base0B": "#7b9726",
+        "base0C": "#3d97b8",
+        "base0D": "#407ee7",
+        "base0E": "#6666ea"
+      }
+    },
+    {
+      "file": "base16/atelier-forest.yaml",
+      "name": "Atelier Forest",
+      "author": "Bram de Haan (http://atelierbramdehaan.nl)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1b1918",
+      "ink": "#a8a19f",
+      "comment": "#766e6b",
+      "marks": {
+        "base08": "#f22c40",
+        "base09": "#df5320",
+        "base0A": "#c38418",
+        "base0B": "#7b9726",
+        "base0C": "#3d97b8",
+        "base0D": "#407ee7",
+        "base0E": "#6666ea"
+      }
+    },
+    {
+      "file": "base16/atelier-heath-light.yaml",
+      "name": "Atelier Heath Light",
+      "author": "Bram de Haan (http://atelierbramdehaan.nl)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f7f3f7",
+      "ink": "#695d69",
+      "comment": "#9e8f9e",
+      "marks": {
+        "base08": "#ca402b",
+        "base09": "#a65926",
+        "base0A": "#bb8a35",
+        "base0B": "#918b3b",
+        "base0C": "#159393",
+        "base0D": "#516aec",
+        "base0E": "#7b59c0"
+      }
+    },
+    {
+      "file": "base16/atelier-heath.yaml",
+      "name": "Atelier Heath",
+      "author": "Bram de Haan (http://atelierbramdehaan.nl)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1b181b",
+      "ink": "#ab9bab",
+      "comment": "#776977",
+      "marks": {
+        "base08": "#ca402b",
+        "base09": "#a65926",
+        "base0A": "#bb8a35",
+        "base0B": "#918b3b",
+        "base0C": "#159393",
+        "base0D": "#516aec",
+        "base0E": "#7b59c0"
+      }
+    },
+    {
+      "file": "base16/atelier-lakeside-light.yaml",
+      "name": "Atelier Lakeside Light",
+      "author": "Bram de Haan (http://atelierbramdehaan.nl)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#ebf8ff",
+      "ink": "#516d7b",
+      "comment": "#7195a8",
+      "marks": {
+        "base08": "#d22d72",
+        "base09": "#935c25",
+        "base0A": "#8a8a0f",
+        "base0B": "#568c3b",
+        "base0C": "#2d8f6f",
+        "base0D": "#257fad",
+        "base0E": "#6b6bb8"
+      }
+    },
+    {
+      "file": "base16/atelier-lakeside.yaml",
+      "name": "Atelier Lakeside",
+      "author": "Bram de Haan (http://atelierbramdehaan.nl)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#161b1d",
+      "ink": "#7ea2b4",
+      "comment": "#5a7b8c",
+      "marks": {
+        "base08": "#d22d72",
+        "base09": "#935c25",
+        "base0A": "#8a8a0f",
+        "base0B": "#568c3b",
+        "base0C": "#2d8f6f",
+        "base0D": "#257fad",
+        "base0E": "#6b6bb8"
+      }
+    },
+    {
+      "file": "base16/atelier-plateau-light.yaml",
+      "name": "Atelier Plateau Light",
+      "author": "Bram de Haan (http://atelierbramdehaan.nl)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f4ecec",
+      "ink": "#585050",
+      "comment": "#7e7777",
+      "marks": {
+        "base08": "#ca4949",
+        "base09": "#b45a3c",
+        "base0A": "#a06e3b",
+        "base0B": "#4b8b8b",
+        "base0C": "#5485b6",
+        "base0D": "#7272ca",
+        "base0E": "#8464c4"
+      }
+    },
+    {
+      "file": "base16/atelier-plateau.yaml",
+      "name": "Atelier Plateau",
+      "author": "Bram de Haan (http://atelierbramdehaan.nl)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1b1818",
+      "ink": "#8a8585",
+      "comment": "#655d5d",
+      "marks": {
+        "base08": "#ca4949",
+        "base09": "#b45a3c",
+        "base0A": "#a06e3b",
+        "base0B": "#4b8b8b",
+        "base0C": "#5485b6",
+        "base0D": "#7272ca",
+        "base0E": "#8464c4"
+      }
+    },
+    {
+      "file": "base16/atelier-savanna-light.yaml",
+      "name": "Atelier Savanna Light",
+      "author": "Bram de Haan (http://atelierbramdehaan.nl)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#ecf4ee",
+      "ink": "#526057",
+      "comment": "#78877d",
+      "marks": {
+        "base08": "#b16139",
+        "base09": "#9f713c",
+        "base0A": "#a07e3b",
+        "base0B": "#489963",
+        "base0C": "#1c9aa0",
+        "base0D": "#478c90",
+        "base0E": "#55859b"
+      }
+    },
+    {
+      "file": "base16/atelier-savanna.yaml",
+      "name": "Atelier Savanna",
+      "author": "Bram de Haan (http://atelierbramdehaan.nl)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#171c19",
+      "ink": "#87928a",
+      "comment": "#5f6d64",
+      "marks": {
+        "base08": "#b16139",
+        "base09": "#9f713c",
+        "base0A": "#a07e3b",
+        "base0B": "#489963",
+        "base0C": "#1c9aa0",
+        "base0D": "#478c90",
+        "base0E": "#55859b"
+      }
+    },
+    {
+      "file": "base16/atelier-seaside-light.yaml",
+      "name": "Atelier Seaside Light",
+      "author": "Bram de Haan (http://atelierbramdehaan.nl)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f4fbf4",
+      "ink": "#5e6e5e",
+      "comment": "#809980",
+      "marks": {
+        "base08": "#e6193c",
+        "base09": "#87711d",
+        "base0A": "#98981b",
+        "base0B": "#29a329",
+        "base0C": "#1999b3",
+        "base0D": "#3d62f5",
+        "base0E": "#ad2bee"
+      }
+    },
+    {
+      "file": "base16/atelier-seaside.yaml",
+      "name": "Atelier Seaside",
+      "author": "Bram de Haan (http://atelierbramdehaan.nl)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#131513",
+      "ink": "#8ca68c",
+      "comment": "#687d68",
+      "marks": {
+        "base08": "#e6193c",
+        "base09": "#87711d",
+        "base0A": "#98981b",
+        "base0B": "#29a329",
+        "base0C": "#1999b3",
+        "base0D": "#3d62f5",
+        "base0E": "#ad2bee"
+      }
+    },
+    {
+      "file": "base16/atelier-sulphurpool-light.yaml",
+      "name": "Atelier Sulphurpool Light",
+      "author": "Bram de Haan (http://atelierbramdehaan.nl)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f5f7ff",
+      "ink": "#5e6687",
+      "comment": "#898ea4",
+      "marks": {
+        "base08": "#c94922",
+        "base09": "#c76b29",
+        "base0A": "#c08b30",
+        "base0B": "#ac9739",
+        "base0C": "#22a2c9",
+        "base0D": "#3d8fd1",
+        "base0E": "#6679cc"
+      }
+    },
+    {
+      "file": "base16/atelier-sulphurpool.yaml",
+      "name": "Atelier Sulphurpool",
+      "author": "Bram de Haan (http://atelierbramdehaan.nl)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#202746",
+      "ink": "#979db4",
+      "comment": "#6b7394",
+      "marks": {
+        "base08": "#c94922",
+        "base09": "#c76b29",
+        "base0A": "#c08b30",
+        "base0B": "#ac9739",
+        "base0C": "#22a2c9",
+        "base0D": "#3d8fd1",
+        "base0E": "#6679cc"
+      }
+    },
+    {
+      "file": "base16/atlas.yaml",
+      "name": "Atlas",
+      "author": "Alex Lende (https://ajlende.com)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#002635",
+      "ink": "#a1a19a",
+      "comment": "#6c8b91",
+      "marks": {
+        "base08": "#ff5a67",
+        "base09": "#f08e48",
+        "base0A": "#ffcc1b",
+        "base0B": "#7fc06e",
+        "base0C": "#5dd7b9",
+        "base0D": "#14747e",
+        "base0E": "#9a70a4"
+      }
+    },
+    {
+      "file": "base16/ayu-dark.yaml",
+      "name": "Ayu Dark",
+      "author": "Tinted Theming (https://github.com/tinted-theming), Ayu Theme (https://github.com/ayu-theme)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#0b0e14",
+      "ink": "#e6e1cf",
+      "comment": "#3e4b59",
+      "marks": {
+        "base08": "#f07178",
+        "base09": "#ff8f40",
+        "base0A": "#ffb454",
+        "base0B": "#aad94c",
+        "base0C": "#95e6cb",
+        "base0D": "#59c2ff",
+        "base0E": "#d2a6ff"
+      }
+    },
+    {
+      "file": "base16/ayu-light.yaml",
+      "name": "Ayu Light",
+      "author": "Tinted Theming (https://github.com/tinted-theming), Ayu Theme (https://github.com/ayu-theme)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f8f9fa",
+      "ink": "#5c6166",
+      "comment": "#a0a6ac",
+      "marks": {
+        "base08": "#f07171",
+        "base09": "#fa8d3e",
+        "base0A": "#f2ae49",
+        "base0B": "#6cbf49",
+        "base0C": "#4cbf99",
+        "base0D": "#399ee6",
+        "base0E": "#a37acc"
+      }
+    },
+    {
+      "file": "base16/ayu-mirage.yaml",
+      "name": "Ayu Mirage",
+      "author": "Tinted Theming (https://github.com/tinted-theming), Ayu Theme (https://github.com/ayu-theme)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1f2430",
+      "ink": "#cccac2",
+      "comment": "#4a5059",
+      "marks": {
+        "base08": "#f28779",
+        "base09": "#ffad66",
+        "base0A": "#ffd173",
+        "base0B": "#d5ff80",
+        "base0C": "#95e6cb",
+        "base0D": "#73d0ff",
+        "base0E": "#d4bfff"
+      }
+    },
+    {
+      "file": "base16/aztec.yaml",
+      "name": "Aztec",
+      "author": "TheNeverMan (github.com/TheNeverMan)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#101600",
+      "ink": "#ffda51",
+      "comment": "#2e2e05",
+      "marks": {
+        "base08": "#ee2e00",
+        "base09": "#ee8800",
+        "base0A": "#eebb00",
+        "base0B": "#63d932",
+        "base0C": "#3d94a5",
+        "base0D": "#5b4a9f",
+        "base0E": "#883e9f"
+      }
+    },
+    {
+      "file": "base16/berlin.yaml",
+      "name": "Berlin",
+      "author": "xscriptor (https://github.com/xscriptor)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#cccccc",
+      "comment": "#333333",
+      "marks": {
+        "base08": "#999999",
+        "base09": "#bbbbbb",
+        "base0A": "#dddddd",
+        "base0B": "#bbbbbb",
+        "base0C": "#cccccc",
+        "base0D": "#888888",
+        "base0E": "#aaaaaa"
+      }
+    },
+    {
+      "file": "base16/bespin.yaml",
+      "name": "Bespin",
+      "author": "Jan T. Sott",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#28211c",
+      "ink": "#8a8986",
+      "comment": "#666666",
+      "marks": {
+        "base08": "#cf6a4c",
+        "base09": "#cf7d34",
+        "base0A": "#f9ee98",
+        "base0B": "#54be0d",
+        "base0C": "#afc4db",
+        "base0D": "#5ea6ea",
+        "base0E": "#9b859d"
+      }
+    },
+    {
+      "file": "base16/black-metal-bathory.yaml",
+      "name": "Black Metal (Bathory)",
+      "author": "metalelf0 (https://github.com/metalelf0)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#c1c1c1",
+      "comment": "#333333",
+      "marks": {
+        "base08": "#5f8787",
+        "base09": "#aaaaaa",
+        "base0A": "#e78a53",
+        "base0B": "#fbcb97",
+        "base0C": "#aaaaaa",
+        "base0D": "#888888",
+        "base0E": "#999999"
+      }
+    },
+    {
+      "file": "base16/black-metal-burzum.yaml",
+      "name": "Black Metal (Burzum)",
+      "author": "metalelf0 (https://github.com/metalelf0)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#c1c1c1",
+      "comment": "#333333",
+      "marks": {
+        "base08": "#5f8787",
+        "base09": "#aaaaaa",
+        "base0A": "#99bbaa",
+        "base0B": "#ddeecc",
+        "base0C": "#aaaaaa",
+        "base0D": "#888888",
+        "base0E": "#999999"
+      }
+    },
+    {
+      "file": "base16/black-metal-dark-funeral.yaml",
+      "name": "Black Metal (Dark Funeral)",
+      "author": "metalelf0 (https://github.com/metalelf0)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#c1c1c1",
+      "comment": "#333333",
+      "marks": {
+        "base08": "#5f8787",
+        "base09": "#aaaaaa",
+        "base0A": "#5f81a5",
+        "base0B": "#d0dfee",
+        "base0C": "#aaaaaa",
+        "base0D": "#888888",
+        "base0E": "#999999"
+      }
+    },
+    {
+      "file": "base16/black-metal-gorgoroth.yaml",
+      "name": "Black Metal (Gorgoroth)",
+      "author": "metalelf0 (https://github.com/metalelf0)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#c1c1c1",
+      "comment": "#333333",
+      "marks": {
+        "base08": "#5f8787",
+        "base09": "#aaaaaa",
+        "base0A": "#8c7f70",
+        "base0B": "#9b8d7f",
+        "base0C": "#aaaaaa",
+        "base0D": "#888888",
+        "base0E": "#999999"
+      }
+    },
+    {
+      "file": "base16/black-metal-immortal.yaml",
+      "name": "Black Metal (Immortal)",
+      "author": "metalelf0 (https://github.com/metalelf0)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#c1c1c1",
+      "comment": "#333333",
+      "marks": {
+        "base08": "#5f8787",
+        "base09": "#aaaaaa",
+        "base0A": "#556677",
+        "base0B": "#7799bb",
+        "base0C": "#aaaaaa",
+        "base0D": "#888888",
+        "base0E": "#999999"
+      }
+    },
+    {
+      "file": "base16/black-metal-khold.yaml",
+      "name": "Black Metal (Khold)",
+      "author": "metalelf0 (https://github.com/metalelf0)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#c1c1c1",
+      "comment": "#333333",
+      "marks": {
+        "base08": "#5f8787",
+        "base09": "#aaaaaa",
+        "base0A": "#974b46",
+        "base0B": "#eceee3",
+        "base0C": "#aaaaaa",
+        "base0D": "#888888",
+        "base0E": "#999999"
+      }
+    },
+    {
+      "file": "base16/black-metal-marduk.yaml",
+      "name": "Black Metal (Marduk)",
+      "author": "metalelf0 (https://github.com/metalelf0)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#c1c1c1",
+      "comment": "#333333",
+      "marks": {
+        "base08": "#5f8787",
+        "base09": "#aaaaaa",
+        "base0A": "#626b67",
+        "base0B": "#a5aaa7",
+        "base0C": "#aaaaaa",
+        "base0D": "#888888",
+        "base0E": "#999999"
+      }
+    },
+    {
+      "file": "base16/black-metal-mayhem.yaml",
+      "name": "Black Metal (Mayhem)",
+      "author": "metalelf0 (https://github.com/metalelf0)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#c1c1c1",
+      "comment": "#333333",
+      "marks": {
+        "base08": "#5f8787",
+        "base09": "#aaaaaa",
+        "base0A": "#eecc6c",
+        "base0B": "#f3ecd4",
+        "base0C": "#aaaaaa",
+        "base0D": "#888888",
+        "base0E": "#999999"
+      }
+    },
+    {
+      "file": "base16/black-metal-nile.yaml",
+      "name": "Black Metal (Nile)",
+      "author": "metalelf0 (https://github.com/metalelf0)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#c1c1c1",
+      "comment": "#333333",
+      "marks": {
+        "base08": "#5f8787",
+        "base09": "#aaaaaa",
+        "base0A": "#777755",
+        "base0B": "#aa9988",
+        "base0C": "#aaaaaa",
+        "base0D": "#888888",
+        "base0E": "#999999"
+      }
+    },
+    {
+      "file": "base16/black-metal-venom.yaml",
+      "name": "Black Metal (Venom)",
+      "author": "metalelf0 (https://github.com/metalelf0)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#c1c1c1",
+      "comment": "#333333",
+      "marks": {
+        "base08": "#5f8787",
+        "base09": "#aaaaaa",
+        "base0A": "#79241f",
+        "base0B": "#f8f7f2",
+        "base0C": "#aaaaaa",
+        "base0D": "#888888",
+        "base0E": "#999999"
+      }
+    },
+    {
+      "file": "base16/black-metal.yaml",
+      "name": "Black Metal",
+      "author": "metalelf0 (https://github.com/metalelf0)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#c1c1c1",
+      "comment": "#333333",
+      "marks": {
+        "base08": "#5f8787",
+        "base09": "#aaaaaa",
+        "base0A": "#a06666",
+        "base0B": "#dd9999",
+        "base0C": "#aaaaaa",
+        "base0D": "#888888",
+        "base0E": "#999999"
+      }
+    },
+    {
+      "file": "base16/blueforest.yaml",
+      "name": "Blue Forest",
+      "author": "alonsodomin (https://github.com/alonsodomin)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#141f2e",
+      "ink": "#ffcc33",
+      "comment": "#a0ffa0",
+      "marks": {
+        "base08": "#fffab1",
+        "base09": "#ff8080",
+        "base0A": "#91ccff",
+        "base0B": "#80ff80",
+        "base0C": "#80ff80",
+        "base0D": "#a2cff5",
+        "base0E": "#0099ff"
+      }
+    },
+    {
+      "file": "base16/blueish.yaml",
+      "name": "Blueish",
+      "author": "Ben Mayoras",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#182430",
+      "ink": "#c8e1f8",
+      "comment": "#616d78",
+      "marks": {
+        "base08": "#4ce587",
+        "base09": "#f6a85c",
+        "base0A": "#f6cd5c",
+        "base0B": "#c3e88d",
+        "base0C": "#5fd1ff",
+        "base0D": "#82aaff",
+        "base0E": "#ff84dd"
+      }
+    },
+    {
+      "file": "base16/bogota.yaml",
+      "name": "Bogota",
+      "author": "xscriptor (https://github.com/xscriptor)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#200b0a",
+      "ink": "#f7f1ff",
+      "comment": "#525053",
+      "marks": {
+        "base08": "#fc618d",
+        "base09": "#fea78b",
+        "base0A": "#ffed89",
+        "base0B": "#7bd88f",
+        "base0C": "#47e6ff",
+        "base0D": "#47e6ff",
+        "base0E": "#ff9999"
+      }
+    },
+    {
+      "file": "base16/boo-shnickle-dark.yaml",
+      "name": "boo-shnickle",
+      "author": "boo-shnickle (@boo_shnickle)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#191914",
+      "ink": "#bdbd97",
+      "comment": "#7c7c63",
+      "marks": {
+        "base08": "#ffbfa5",
+        "base09": "#ffdc99",
+        "base0A": "#fff299",
+        "base0B": "#e7ff99",
+        "base0C": "#bfffc5",
+        "base0D": "#bfbfd9",
+        "base0E": "#f2bfd9"
+      }
+    },
+    {
+      "file": "base16/boo-shnickle-light.yaml",
+      "name": "boo-shnickle-light",
+      "author": "boo-shnickle (@boo_shnickle)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#ffffcc",
+      "ink": "#5b5b49",
+      "comment": "#9c9c7d",
+      "marks": {
+        "base08": "#ffbfa5",
+        "base09": "#ffdc99",
+        "base0A": "#fff299",
+        "base0B": "#e7ff99",
+        "base0C": "#bfffc5",
+        "base0D": "#bfbfd9",
+        "base0E": "#f2bfd9"
+      }
+    },
+    {
+      "file": "base16/bosque.yaml",
+      "name": "Bosque",
+      "author": "Teshre",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#0e1410",
+      "ink": "#cfe5d2",
+      "comment": "#5c6e5e",
+      "marks": {
+        "base08": "#e2706a",
+        "base09": "#7dc97a",
+        "base0A": "#c8b84a",
+        "base0B": "#6fc56e",
+        "base0C": "#5fd0b8",
+        "base0D": "#6dae9e",
+        "base0E": "#b894d0"
+      }
+    },
+    {
+      "file": "base16/brasa.yaml",
+      "name": "Brasa",
+      "author": "Teshre",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1a0f0a",
+      "ink": "#f0d8c0",
+      "comment": "#7a6150",
+      "marks": {
+        "base08": "#f2685a",
+        "base09": "#ff7a4d",
+        "base0A": "#f0b23a",
+        "base0B": "#b8c24a",
+        "base0C": "#6bc8b8",
+        "base0D": "#9aa6e0",
+        "base0E": "#e68aa2"
+      }
+    },
+    {
+      "file": "base16/brewer.yaml",
+      "name": "Brewer",
+      "author": "Timothée Poisot (http://github.com/tpoisot)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#0c0d0e",
+      "ink": "#b7b8b9",
+      "comment": "#737475",
+      "marks": {
+        "base08": "#e31a1c",
+        "base09": "#e6550d",
+        "base0A": "#dca060",
+        "base0B": "#31a354",
+        "base0C": "#80b1d3",
+        "base0D": "#3182bd",
+        "base0E": "#756bb1"
+      }
+    },
+    {
+      "file": "base16/bright.yaml",
+      "name": "Bright",
+      "author": "Chris Kempson (http://chriskempson.com)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#e0e0e0",
+      "comment": "#b0b0b0",
+      "marks": {
+        "base08": "#fb0120",
+        "base09": "#fc6d24",
+        "base0A": "#fda331",
+        "base0B": "#a1c659",
+        "base0C": "#76c7b7",
+        "base0D": "#6fb3d2",
+        "base0E": "#d381c3"
+      }
+    },
+    {
+      "file": "base16/brogrammer.yaml",
+      "name": "Brogrammer",
+      "author": "Vik Ramanujam (http://github.com/piggyslasher)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1f1f1f",
+      "ink": "#4e5ab7",
+      "comment": "#ecba0f",
+      "marks": {
+        "base08": "#d6dbe5",
+        "base09": "#de352e",
+        "base0A": "#1dd361",
+        "base0B": "#f3bd09",
+        "base0C": "#1081d6",
+        "base0D": "#5350b9",
+        "base0E": "#0f7ddb"
+      }
+    },
+    {
+      "file": "base16/brushtrees-dark.yaml",
+      "name": "Brush Trees Dark",
+      "author": "Abraham White <abelincoln.white@gmail.com>",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#485867",
+      "ink": "#b0c5c8",
+      "comment": "#8299a1",
+      "marks": {
+        "base08": "#b38686",
+        "base09": "#d8bba2",
+        "base0A": "#aab386",
+        "base0B": "#87b386",
+        "base0C": "#86b3b3",
+        "base0D": "#868cb3",
+        "base0E": "#b386b2"
+      }
+    },
+    {
+      "file": "base16/brushtrees.yaml",
+      "name": "Brush Trees",
+      "author": "Abraham White <abelincoln.white@gmail.com>",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#e3efef",
+      "ink": "#6d828e",
+      "comment": "#98afb5",
+      "marks": {
+        "base08": "#b38686",
+        "base09": "#d8bba2",
+        "base0A": "#aab386",
+        "base0B": "#87b386",
+        "base0C": "#86b3b3",
+        "base0D": "#868cb3",
+        "base0E": "#b386b2"
+      }
+    },
+    {
+      "file": "base16/cacao.yaml",
+      "name": "Cacao",
+      "author": "Teshre",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#160f0c",
+      "ink": "#e8d6c4",
+      "comment": "#766052",
+      "marks": {
+        "base08": "#e0705c",
+        "base09": "#c77b4a",
+        "base0A": "#e8a84a",
+        "base0B": "#9ac97a",
+        "base0C": "#74c8b0",
+        "base0D": "#a89ad0",
+        "base0E": "#ce8ab0"
+      }
+    },
+    {
+      "file": "base16/carbonfox.yaml",
+      "name": "carbonfox",
+      "author": "EdenEast (https://github.com/EdenEast)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#161616",
+      "ink": "#f2f4f8",
+      "comment": "#484848",
+      "marks": {
+        "base08": "#ee5396",
+        "base09": "#3ddbd9",
+        "base0A": "#08bdba",
+        "base0B": "#25be6a",
+        "base0C": "#33b1ff",
+        "base0D": "#78a9ff",
+        "base0E": "#be95ff"
+      }
+    },
+    {
+      "file": "base16/caroline.yaml",
+      "name": "caroline",
+      "author": "ed (https://codeberg.org/ed)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1c1213",
+      "ink": "#a87569",
+      "comment": "#6d4745",
+      "marks": {
+        "base08": "#c24f57",
+        "base09": "#a63650",
+        "base0A": "#f28171",
+        "base0B": "#806c61",
+        "base0C": "#6b6566",
+        "base0D": "#684c59",
+        "base0E": "#a63650"
+      }
+    },
+    {
+      "file": "base16/catppuccin-frappe.yaml",
+      "name": "Catppuccin Frappe",
+      "author": "https://github.com/catppuccin/catppuccin",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#303446",
+      "ink": "#c6d0f5",
+      "comment": "#51576d",
+      "marks": {
+        "base08": "#e78284",
+        "base09": "#ef9f76",
+        "base0A": "#e5c890",
+        "base0B": "#a6d189",
+        "base0C": "#81c8be",
+        "base0D": "#8caaee",
+        "base0E": "#ca9ee6"
+      }
+    },
+    {
+      "file": "base16/catppuccin-latte.yaml",
+      "name": "Catppuccin Latte",
+      "author": "https://github.com/catppuccin/catppuccin",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#eff1f5",
+      "ink": "#4c4f69",
+      "comment": "#bcc0cc",
+      "marks": {
+        "base08": "#d20f39",
+        "base09": "#fe640b",
+        "base0A": "#df8e1d",
+        "base0B": "#40a02b",
+        "base0C": "#179299",
+        "base0D": "#1e66f5",
+        "base0E": "#8839ef"
+      }
+    },
+    {
+      "file": "base16/catppuccin-macchiato.yaml",
+      "name": "Catppuccin Macchiato",
+      "author": "https://github.com/catppuccin/catppuccin",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#24273a",
+      "ink": "#cad3f5",
+      "comment": "#494d64",
+      "marks": {
+        "base08": "#ed8796",
+        "base09": "#f5a97f",
+        "base0A": "#eed49f",
+        "base0B": "#a6da95",
+        "base0C": "#8bd5ca",
+        "base0D": "#8aadf4",
+        "base0E": "#c6a0f6"
+      }
+    },
+    {
+      "file": "base16/catppuccin-mocha.yaml",
+      "name": "Catppuccin Mocha",
+      "author": "https://github.com/catppuccin/catppuccin",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1e1e2e",
+      "ink": "#cdd6f4",
+      "comment": "#45475a",
+      "marks": {
+        "base08": "#f38ba8",
+        "base09": "#fab387",
+        "base0A": "#f9e2af",
+        "base0B": "#a6e3a1",
+        "base0C": "#94e2d5",
+        "base0D": "#89b4fa",
+        "base0E": "#cba6f7"
+      }
+    },
+    {
+      "file": "base16/cerulean-signal-dark.yaml",
+      "name": "Cerulean Signal Dark",
+      "author": "Aaron Colichia (https://aaron.colichia.org/)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#101722",
+      "ink": "#dce6f2",
+      "comment": "#8fa0b5",
+      "marks": {
+        "base08": "#ff8a9a",
+        "base09": "#f5a35c",
+        "base0A": "#e2c85f",
+        "base0B": "#70e1b0",
+        "base0C": "#58d9df",
+        "base0D": "#7dd3ff",
+        "base0E": "#ff74d4"
+      }
+    },
+    {
+      "file": "base16/cerulean-signal-light.yaml",
+      "name": "Cerulean Signal Light",
+      "author": "Aaron Colichia (https://aaron.colichia.org/)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f7f9fc",
+      "ink": "#232b38",
+      "comment": "#637287",
+      "marks": {
+        "base08": "#b4233d",
+        "base09": "#9a4f00",
+        "base0A": "#6f6300",
+        "base0B": "#17795e",
+        "base0C": "#00727e",
+        "base0D": "#006fa8",
+        "base0E": "#a0007d"
+      }
+    },
+    {
+      "file": "base16/chalk.yaml",
+      "name": "Chalk",
+      "author": "Chris Kempson (http://chriskempson.com)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#151515",
+      "ink": "#d0d0d0",
+      "comment": "#505050",
+      "marks": {
+        "base08": "#fb9fb1",
+        "base09": "#eda987",
+        "base0A": "#ddb26f",
+        "base0B": "#acc267",
+        "base0C": "#12cfc0",
+        "base0D": "#6fc2ef",
+        "base0E": "#e1a3ee"
+      }
+    },
+    {
+      "file": "base16/charcoal-dark.yaml",
+      "name": "Charcoal Dark",
+      "author": "Mubin Muhammad (https://github.com/mubin6th)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#0f0b05",
+      "ink": "#c3a983",
+      "comment": "#57462c",
+      "marks": {
+        "base08": "#a88c62",
+        "base09": "#dec8a7",
+        "base0A": "#dec8a7",
+        "base0B": "#dec8a7",
+        "base0C": "#dec8a7",
+        "base0D": "#c3a983",
+        "base0E": "#a88c62"
+      }
+    },
+    {
+      "file": "base16/charcoal-light.yaml",
+      "name": "Charcoal Light",
+      "author": "Mubin Muhammad (https://github.com/mubin6th)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#cabda0",
+      "ink": "#382e1b",
+      "comment": "#645538",
+      "marks": {
+        "base08": "#382e1b",
+        "base09": "#110e06",
+        "base0A": "#110e06",
+        "base0B": "#110e06",
+        "base0C": "#110e06",
+        "base0D": "#251e0f",
+        "base0E": "#382e1b"
+      }
+    },
+    {
+      "file": "base16/chicago-day.yaml",
+      "name": "Chicago Day",
+      "author": "Wendell, Ryan <ryanjwendell@gmail.com>",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#e8f0ea",
+      "ink": "#364c40",
+      "comment": "#8a9a91",
+      "marks": {
+        "base08": "#c60c30",
+        "base09": "#f9461c",
+        "base0A": "#968400",
+        "base0B": "#009b3a",
+        "base0C": "#00a1de",
+        "base0D": "#522398",
+        "base0E": "#e27ea6"
+      }
+    },
+    {
+      "file": "base16/chicago-night.yaml",
+      "name": "Chicago Night",
+      "author": "Wendell, Ryan <ryanjwendell@gmail.com>",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1e2a24",
+      "ink": "#a7b8af",
+      "comment": "#5f7368",
+      "marks": {
+        "base08": "#c60c30",
+        "base09": "#f9461c",
+        "base0A": "#f9e300",
+        "base0B": "#009b3a",
+        "base0C": "#00a1de",
+        "base0D": "#522398",
+        "base0E": "#e27ea6"
+      }
+    },
+    {
+      "file": "base16/chinoiserie-midnight.yaml",
+      "name": "Chinoiserie Midnight",
+      "author": "Di Wang (https://cs.cmu.edu/~diw3)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1d1d1d",
+      "ink": "#c4cbcf",
+      "comment": "#918072",
+      "marks": {
+        "base08": "#ed5a56",
+        "base09": "#fc8c23",
+        "base0A": "#fbb957",
+        "base0B": "#aeb831",
+        "base0C": "#88b68d",
+        "base0D": "#81a2a2",
+        "base0E": "#cf8997"
+      }
+    },
+    {
+      "file": "base16/chinoiserie-morandi.yaml",
+      "name": "Chinoiserie Morandi",
+      "author": "Di Wang (https://cs.cmu.edu/~diw3)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1d1d1d",
+      "ink": "#c4cbcf",
+      "comment": "#918072",
+      "marks": {
+        "base08": "#c06061",
+        "base09": "#ff937f",
+        "base0A": "#e5bc84",
+        "base0B": "#8ca07b",
+        "base0C": "#5e8c9b",
+        "base0D": "#839ec9",
+        "base0E": "#98a1d8"
+      }
+    },
+    {
+      "file": "base16/chinoiserie-night.yaml",
+      "name": "Chinoiserie Night",
+      "author": "Di Wang (https://cs.cmu.edu/~diw3)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1d1d1d",
+      "ink": "#c4cbcf",
+      "comment": "#918072",
+      "marks": {
+        "base08": "#f07c82",
+        "base09": "#f4a83a",
+        "base0A": "#f4ce69",
+        "base0B": "#b2cf87",
+        "base0C": "#b0d5df",
+        "base0D": "#8fb2c9",
+        "base0E": "#be9db9"
+      }
+    },
+    {
+      "file": "base16/chinoiserie.yaml",
+      "name": "Chinoiserie",
+      "author": "Di Wang (https://cs.cmu.edu/~diw3)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#ffffff",
+      "ink": "#4a4035",
+      "comment": "#80766e",
+      "marks": {
+        "base08": "#c04851",
+        "base09": "#fb8b05",
+        "base0A": "#d6a01d",
+        "base0B": "#428675",
+        "base0C": "#2b73af",
+        "base0D": "#815c94",
+        "base0E": "#c08eaf"
+      }
+    },
+    {
+      "file": "base16/circus.yaml",
+      "name": "Circus",
+      "author": "Stephan Boyer (https://github.com/stepchowfun) and Esther Wang (https://github.com/ewang12)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#191919",
+      "ink": "#a7a7a7",
+      "comment": "#5f5a60",
+      "marks": {
+        "base08": "#dc657d",
+        "base09": "#4bb1a7",
+        "base0A": "#c3ba63",
+        "base0B": "#84b97c",
+        "base0C": "#4bb1a7",
+        "base0D": "#639ee4",
+        "base0E": "#b888e2"
+      }
+    },
+    {
+      "file": "base16/classic-dark.yaml",
+      "name": "Classic Dark",
+      "author": "Jason Heeris (http://heeris.id.au)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#151515",
+      "ink": "#d0d0d0",
+      "comment": "#505050",
+      "marks": {
+        "base08": "#ac4142",
+        "base09": "#d28445",
+        "base0A": "#f4bf75",
+        "base0B": "#90a959",
+        "base0C": "#75b5aa",
+        "base0D": "#6a9fb5",
+        "base0E": "#aa759f"
+      }
+    },
+    {
+      "file": "base16/classic-light.yaml",
+      "name": "Classic Light",
+      "author": "Jason Heeris (http://heeris.id.au)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f5f5f5",
+      "ink": "#303030",
+      "comment": "#b0b0b0",
+      "marks": {
+        "base08": "#ac4142",
+        "base09": "#d28445",
+        "base0A": "#f4bf75",
+        "base0B": "#90a959",
+        "base0C": "#75b5aa",
+        "base0D": "#6a9fb5",
+        "base0E": "#aa759f"
+      }
+    },
+    {
+      "file": "base16/codeschool.yaml",
+      "name": "Codeschool",
+      "author": "blockloop",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#232c31",
+      "ink": "#9ea7a6",
+      "comment": "#3f4944",
+      "marks": {
+        "base08": "#2a5491",
+        "base09": "#43820d",
+        "base0A": "#a03b1e",
+        "base0B": "#237986",
+        "base0C": "#b02f30",
+        "base0D": "#484d79",
+        "base0E": "#c59820"
+      }
+    },
+    {
+      "file": "base16/colors.yaml",
+      "name": "Colors",
+      "author": "mrmrs (http://clrs.cc)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#111111",
+      "ink": "#bbbbbb",
+      "comment": "#777777",
+      "marks": {
+        "base08": "#ff4136",
+        "base09": "#ff851b",
+        "base0A": "#ffdc00",
+        "base0B": "#2ecc40",
+        "base0C": "#7fdbff",
+        "base0D": "#0074d9",
+        "base0E": "#b10dc9"
+      }
+    },
+    {
+      "file": "base16/corduroy-dark.yaml",
+      "name": "Corduroy Dark",
+      "author": "taysatte (https://github.com/taysatte)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#141016",
+      "ink": "#ddd8df",
+      "comment": "#7d7082",
+      "marks": {
+        "base08": "#e8758a",
+        "base09": "#f0a89b",
+        "base0A": "#f0bd9c",
+        "base0B": "#55a0a0",
+        "base0C": "#f0a89b",
+        "base0D": "#dc92a3",
+        "base0E": "#cf98c4"
+      }
+    },
+    {
+      "file": "base16/corduroy.yaml",
+      "name": "Corduroy",
+      "author": "taysatte (https://github.com/taysatte)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1d1920",
+      "ink": "#cdc8d0",
+      "comment": "#6f6373",
+      "marks": {
+        "base08": "#e06278",
+        "base09": "#e99d90",
+        "base0A": "#edb392",
+        "base0B": "#4b8686",
+        "base0C": "#e99d90",
+        "base0D": "#d27f91",
+        "base0E": "#c285b2"
+      }
+    },
+    {
+      "file": "base16/cupcake.yaml",
+      "name": "Cupcake",
+      "author": "Chris Kempson (http://chriskempson.com)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#fbf1f2",
+      "ink": "#8b8198",
+      "comment": "#bfb9c6",
+      "marks": {
+        "base08": "#d57e85",
+        "base09": "#ebb790",
+        "base0A": "#dcb16c",
+        "base0B": "#a3b367",
+        "base0C": "#69a9a7",
+        "base0D": "#7297b9",
+        "base0E": "#bb99b4"
+      }
+    },
+    {
+      "file": "base16/cupertino.yaml",
+      "name": "Cupertino",
+      "author": "Defman21",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#ffffff",
+      "ink": "#404040",
+      "comment": "#808080",
+      "marks": {
+        "base08": "#c41a15",
+        "base09": "#eb8500",
+        "base0A": "#826b28",
+        "base0B": "#007400",
+        "base0C": "#318495",
+        "base0D": "#0000ff",
+        "base0E": "#a90d91"
+      }
+    },
+    {
+      "file": "base16/da-one-black.yaml",
+      "name": "Da One Black",
+      "author": "NNB (https://github.com/NNBnh)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#ffffff",
+      "comment": "#888888",
+      "marks": {
+        "base08": "#fa7883",
+        "base09": "#ffc387",
+        "base0A": "#ff9470",
+        "base0B": "#98c379",
+        "base0C": "#8af5ff",
+        "base0D": "#6bb8ff",
+        "base0E": "#e799ff"
+      }
+    },
+    {
+      "file": "base16/da-one-paper.yaml",
+      "name": "Da One Paper",
+      "author": "NNB (https://github.com/NNBnh)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#faf0dc",
+      "ink": "#181818",
+      "comment": "#585858",
+      "marks": {
+        "base08": "#de5d6e",
+        "base09": "#ff9470",
+        "base0A": "#b3684f",
+        "base0B": "#76a85d",
+        "base0C": "#64b5a7",
+        "base0D": "#5890f8",
+        "base0E": "#c173d1"
+      }
+    },
+    {
+      "file": "base16/danqing-light.yaml",
+      "name": "DanQing Light",
+      "author": "Wenhan Zhu (Cosmos) (zhuwenhan950913@gmail.com)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#fcfefd",
+      "ink": "#5a605d",
+      "comment": "#cad8d2",
+      "marks": {
+        "base08": "#f9906f",
+        "base09": "#b38a61",
+        "base0A": "#f0c239",
+        "base0B": "#8ab361",
+        "base0C": "#30dff3",
+        "base0D": "#b0a4e3",
+        "base0E": "#cca4e3"
+      }
+    },
+    {
+      "file": "base16/danqing.yaml",
+      "name": "DanQing",
+      "author": "Wenhan Zhu (Cosmos) (zhuwenhan950913@gmail.com)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#2d302f",
+      "ink": "#e0f0ef",
+      "comment": "#9da8a3",
+      "marks": {
+        "base08": "#f9906f",
+        "base09": "#b38a61",
+        "base0A": "#f0c239",
+        "base0B": "#8ab361",
+        "base0C": "#30dff3",
+        "base0D": "#b0a4e3",
+        "base0E": "#cca4e3"
+      }
+    },
+    {
+      "file": "base16/darcula.yaml",
+      "name": "Darcula",
+      "author": "jetbrains",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#2b2b2b",
+      "ink": "#a9b7c6",
+      "comment": "#606366",
+      "marks": {
+        "base08": "#4eade5",
+        "base09": "#689757",
+        "base0A": "#bbb529",
+        "base0B": "#6a8759",
+        "base0C": "#629755",
+        "base0D": "#9876aa",
+        "base0E": "#cc7832"
+      }
+    },
+    {
+      "file": "base16/darkmoss.yaml",
+      "name": "darkmoss",
+      "author": "Gabriel Avanzi (https://github.com/avanzzzi)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#171e1f",
+      "ink": "#c7c7a5",
+      "comment": "#555e5f",
+      "marks": {
+        "base08": "#ff4658",
+        "base09": "#e6db74",
+        "base0A": "#fdb11f",
+        "base0B": "#499180",
+        "base0C": "#66d9ef",
+        "base0D": "#498091",
+        "base0E": "#9bc0c8"
+      }
+    },
+    {
+      "file": "base16/darktooth.yaml",
+      "name": "Darktooth",
+      "author": "Jason Milkins (https://github.com/jasonm23)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1d2021",
+      "ink": "#a89984",
+      "comment": "#665c54",
+      "marks": {
+        "base08": "#fb543f",
+        "base09": "#fe8625",
+        "base0A": "#fac03b",
+        "base0B": "#95c085",
+        "base0C": "#8ba59b",
+        "base0D": "#0d6678",
+        "base0E": "#8f4673"
+      }
+    },
+    {
+      "file": "base16/darkviolet.yaml",
+      "name": "Dark Violet",
+      "author": "ruler501 (https://github.com/ruler501/base16-darkviolet)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#b08ae6",
+      "comment": "#593380",
+      "marks": {
+        "base08": "#a82ee6",
+        "base09": "#bb66cc",
+        "base0A": "#f29df2",
+        "base0B": "#4595e6",
+        "base0C": "#40dfff",
+        "base0D": "#4136d9",
+        "base0E": "#7e5ce6"
+      }
+    },
+    {
+      "file": "base16/dawnfox.yaml",
+      "name": "dawnfox",
+      "author": "EdenEast (https://github.com/EdenEast)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#faf4ed",
+      "ink": "#575279",
+      "comment": "#5f5695",
+      "marks": {
+        "base08": "#b4637a",
+        "base09": "#d7827e",
+        "base0A": "#ea9d34",
+        "base0B": "#618774",
+        "base0C": "#56949f",
+        "base0D": "#286983",
+        "base0E": "#907aa9"
+      }
+    },
+    {
+      "file": "base16/dayfox.yaml",
+      "name": "dayfox",
+      "author": "EdenEast (https://github.com/EdenEast)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f6f2ee",
+      "ink": "#3d2b5a",
+      "comment": "#534c45",
+      "marks": {
+        "base08": "#a5222f",
+        "base09": "#955f61",
+        "base0A": "#ac5402",
+        "base0B": "#396847",
+        "base0C": "#287980",
+        "base0D": "#2848a9",
+        "base0E": "#6e33ce"
+      }
+    },
+    {
+      "file": "base16/decaf.yaml",
+      "name": "Decaf",
+      "author": "Alex Mirrington (https://github.com/alexmirrington)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#2d2d2d",
+      "ink": "#cccccc",
+      "comment": "#777777",
+      "marks": {
+        "base08": "#ff7f7b",
+        "base09": "#ffbf70",
+        "base0A": "#ffd67c",
+        "base0B": "#beda78",
+        "base0C": "#bed6ff",
+        "base0D": "#90bee1",
+        "base0E": "#efb3f7"
+      }
+    },
+    {
+      "file": "base16/deep-oceanic-next.yaml",
+      "name": "Deep Oceanic Next",
+      "author": "spearkkk (https://github.com/spearkkk)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#001c1f",
+      "ink": "#d4e1e8",
+      "comment": "#004852",
+      "marks": {
+        "base08": "#d3464d",
+        "base09": "#e37552",
+        "base0A": "#f3b863",
+        "base0B": "#63b784",
+        "base0C": "#4fb7ae",
+        "base0D": "#568ccf",
+        "base0E": "#8b66d6"
+      }
+    },
+    {
+      "file": "base16/default-dark.yaml",
+      "name": "Default Dark",
+      "author": "Chris Kempson (http://chriskempson.com)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#181818",
+      "ink": "#d8d8d8",
+      "comment": "#585858",
+      "marks": {
+        "base08": "#ab4642",
+        "base09": "#dc9656",
+        "base0A": "#f7ca88",
+        "base0B": "#a1b56c",
+        "base0C": "#86c1b9",
+        "base0D": "#7cafc2",
+        "base0E": "#ba8baf"
+      }
+    },
+    {
+      "file": "base16/default-light.yaml",
+      "name": "Default Light",
+      "author": "Chris Kempson (http://chriskempson.com)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f8f8f8",
+      "ink": "#383838",
+      "comment": "#b8b8b8",
+      "marks": {
+        "base08": "#ab4642",
+        "base09": "#dc9656",
+        "base0A": "#f7ca88",
+        "base0B": "#a1b56c",
+        "base0C": "#86c1b9",
+        "base0D": "#7cafc2",
+        "base0E": "#ba8baf"
+      }
+    },
+    {
+      "file": "base16/digital-rain.yaml",
+      "name": "Digital Rain",
+      "author": "Nathan Byrd (https://github.com/cognitivegears)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#00ff00",
+      "comment": "#7c8d7c",
+      "marks": {
+        "base08": "#c85a46",
+        "base09": "#c86428",
+        "base0A": "#a67a50",
+        "base0B": "#64c83c",
+        "base0C": "#468c78",
+        "base0D": "#5482af",
+        "base0E": "#9472b4"
+      }
+    },
+    {
+      "file": "base16/dirtysea.yaml",
+      "name": "dirtysea",
+      "author": "Kahlil (Kal) Hodgson",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#e0e0e0",
+      "ink": "#000000",
+      "comment": "#707070",
+      "marks": {
+        "base08": "#840000",
+        "base09": "#006565",
+        "base0A": "#755b00",
+        "base0B": "#730073",
+        "base0C": "#755b00",
+        "base0D": "#007300",
+        "base0E": "#000090"
+      }
+    },
+    {
+      "file": "base16/dracula.yaml",
+      "name": "Dracula",
+      "author": "clach04 (https://github.com/clach04)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#282a36",
+      "ink": "#f8f8f2",
+      "comment": "#6272a4",
+      "marks": {
+        "base08": "#ff5555",
+        "base09": "#ffb86c",
+        "base0A": "#f1fa8c",
+        "base0B": "#50fa7b",
+        "base0C": "#8be9fd",
+        "base0D": "#bd93f9",
+        "base0E": "#ff79c6"
+      }
+    },
+    {
+      "file": "base16/duskfox.yaml",
+      "name": "duskfox",
+      "author": "EdenEast (https://github.com/EdenEast)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#232136",
+      "ink": "#e0def4",
+      "comment": "#47407d",
+      "marks": {
+        "base08": "#eb6f92",
+        "base09": "#ea9a97",
+        "base0A": "#f6c177",
+        "base0B": "#a3be8c",
+        "base0C": "#9ccfd8",
+        "base0D": "#569fba",
+        "base0E": "#c4a7e7"
+      }
+    },
+    {
+      "file": "base16/edge-dark.yaml",
+      "name": "Edge Dark",
+      "author": "cjayross (https://github.com/cjayross), Tinted Theming (https://github.com/tinted-theming)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#262729",
+      "ink": "#afb2b5",
+      "comment": "#4a4c4f",
+      "marks": {
+        "base08": "#e77171",
+        "base09": "#eba31a",
+        "base0A": "#dbb774",
+        "base0B": "#a1bf78",
+        "base0C": "#5ebaa5",
+        "base0D": "#73b3e7",
+        "base0E": "#d390e7"
+      }
+    },
+    {
+      "file": "base16/edge-light.yaml",
+      "name": "Edge Light",
+      "author": "cjayross (https://github.com/cjayross), Tinted Theming (https://github.com/tinted-theming)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#fafafa",
+      "ink": "#474752",
+      "comment": "#9197a1",
+      "marks": {
+        "base08": "#db7070",
+        "base09": "#eba31a",
+        "base0A": "#ebcc1a",
+        "base0B": "#7c9f4b",
+        "base0C": "#509c93",
+        "base0D": "#6587bf",
+        "base0E": "#b870ce"
+      }
+    },
+    {
+      "file": "base16/eighties.yaml",
+      "name": "Eighties",
+      "author": "Chris Kempson (http://chriskempson.com)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#2d2d2d",
+      "ink": "#d3d0c8",
+      "comment": "#747369",
+      "marks": {
+        "base08": "#f2777a",
+        "base09": "#f99157",
+        "base0A": "#ffcc66",
+        "base0B": "#99cc99",
+        "base0C": "#66cccc",
+        "base0D": "#6699cc",
+        "base0E": "#cc99cc"
+      }
+    },
+    {
+      "file": "base16/eldritch.yaml",
+      "name": "Eldritch",
+      "author": "https://github.com/eldritch-theme",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#212337",
+      "ink": "#ebfafa",
+      "comment": "#7081d0",
+      "marks": {
+        "base08": "#f16c75",
+        "base09": "#f7c67f",
+        "base0A": "#f1fc79",
+        "base0B": "#37f499",
+        "base0C": "#04d1f9",
+        "base0D": "#39ddfd",
+        "base0E": "#a48cf2"
+      }
+    },
+    {
+      "file": "base16/embers-light.yaml",
+      "name": "Embers Light",
+      "author": "Jannik Siebert (https://github.com/janniks)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#dbd6d1",
+      "ink": "#433b32",
+      "comment": "#8a8075",
+      "marks": {
+        "base08": "#826d57",
+        "base09": "#828257",
+        "base0A": "#6d8257",
+        "base0B": "#57826d",
+        "base0C": "#576d82",
+        "base0D": "#6d5782",
+        "base0E": "#82576d"
+      }
+    },
+    {
+      "file": "base16/embers.yaml",
+      "name": "Embers",
+      "author": "Jannik Siebert (https://github.com/janniks)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#16130f",
+      "ink": "#a39a90",
+      "comment": "#5a5047",
+      "marks": {
+        "base08": "#826d57",
+        "base09": "#828257",
+        "base0A": "#6d8257",
+        "base0B": "#57826d",
+        "base0C": "#576d82",
+        "base0D": "#6d5782",
+        "base0E": "#82576d"
+      }
+    },
+    {
+      "file": "base16/emil.yaml",
+      "name": "emil",
+      "author": "limelier",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#efefef",
+      "ink": "#313145",
+      "comment": "#7c7c98",
+      "marks": {
+        "base08": "#f43979",
+        "base09": "#d22a8b",
+        "base0A": "#ff669b",
+        "base0B": "#0073a8",
+        "base0C": "#2155d6",
+        "base0D": "#471397",
+        "base0E": "#6916b6"
+      }
+    },
+    {
+      "file": "base16/equilibrium-dark.yaml",
+      "name": "Equilibrium Dark",
+      "author": "Carlo Abelli",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#0c1118",
+      "ink": "#afaba2",
+      "comment": "#7b776e",
+      "marks": {
+        "base08": "#f04339",
+        "base09": "#df5923",
+        "base0A": "#bb8801",
+        "base0B": "#7f8b00",
+        "base0C": "#00948b",
+        "base0D": "#008dd1",
+        "base0E": "#6a7fd2"
+      }
+    },
+    {
+      "file": "base16/equilibrium-gray-light.yaml",
+      "name": "Equilibrium Gray Light",
+      "author": "Carlo Abelli",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f1f1f1",
+      "ink": "#474747",
+      "comment": "#777777",
+      "marks": {
+        "base08": "#d02023",
+        "base09": "#bf3e05",
+        "base0A": "#9d6f00",
+        "base0B": "#637200",
+        "base0C": "#007a72",
+        "base0D": "#0073b5",
+        "base0E": "#4e66b6"
+      }
+    },
+    {
+      "file": "base16/eris.yaml",
+      "name": "eris",
+      "author": "ed (https://codeberg.org/ed), Tinted Theming (https://github.com/tinted-theming)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#0a0920",
+      "ink": "#606bac",
+      "comment": "#333773",
+      "marks": {
+        "base08": "#f768a3",
+        "base09": "#f78968",
+        "base0A": "#f7d668",
+        "base0B": "#a2faa8",
+        "base0C": "#a2faf0",
+        "base0D": "#258fc4",
+        "base0E": "#c368f7"
+      }
+    },
+    {
+      "file": "base16/espresso.yaml",
+      "name": "Espresso",
+      "author": "Unknown. Maintained by Alex Mirrington (https://github.com/alexmirrington)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#2d2d2d",
+      "ink": "#cccccc",
+      "comment": "#777777",
+      "marks": {
+        "base08": "#d25252",
+        "base09": "#f9a959",
+        "base0A": "#ffc66d",
+        "base0B": "#a5c261",
+        "base0C": "#bed6ff",
+        "base0D": "#6c99bb",
+        "base0E": "#d197d9"
+      }
+    },
+    {
+      "file": "base16/eva-dim.yaml",
+      "name": "Eva Dim",
+      "author": "kjakapat (https://github.com/kjakapat)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#2a3b4d",
+      "ink": "#9fa2a6",
+      "comment": "#55799c",
+      "marks": {
+        "base08": "#c4676c",
+        "base09": "#ff9966",
+        "base0A": "#cfd05d",
+        "base0B": "#5de561",
+        "base0C": "#4b8f77",
+        "base0D": "#1ae1dc",
+        "base0E": "#9c6cd3"
+      }
+    },
+    {
+      "file": "base16/eva.yaml",
+      "name": "Eva",
+      "author": "kjakapat (https://github.com/kjakapat)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#2a3b4d",
+      "ink": "#9fa2a6",
+      "comment": "#55799c",
+      "marks": {
+        "base08": "#c4676c",
+        "base09": "#ff9966",
+        "base0A": "#ffff66",
+        "base0B": "#66ff66",
+        "base0C": "#4b8f77",
+        "base0D": "#15f4ee",
+        "base0E": "#9c6cd3"
+      }
+    },
+    {
+      "file": "base16/evenok-dark.yaml",
+      "name": "Evenok Dark",
+      "author": "Mekeor Melire",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#d0d0d0",
+      "comment": "#505050",
+      "marks": {
+        "base08": "#f5708a",
+        "base09": "#ee8122",
+        "base0A": "#b8a300",
+        "base0B": "#54bc5c",
+        "base0C": "#00bab3",
+        "base0D": "#00aff2",
+        "base0E": "#9095ff"
+      }
+    },
+    {
+      "file": "base16/everforest-dark-hard.yaml",
+      "name": "Everforest Dark Hard",
+      "author": "Sainnhe Park (https://github.com/sainnhe)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#272e33",
+      "ink": "#d3c6aa",
+      "comment": "#859289",
+      "marks": {
+        "base08": "#e67e80",
+        "base09": "#e69875",
+        "base0A": "#dbbc7f",
+        "base0B": "#a7c080",
+        "base0C": "#83c092",
+        "base0D": "#7fbbb3",
+        "base0E": "#d699b6"
+      }
+    },
+    {
+      "file": "base16/everforest-light-hard.yaml",
+      "name": "Everforest Light (Hard)",
+      "author": "Márcio Sobel (https://github.com/marciosobel)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#fffbef",
+      "ink": "#5c6a72",
+      "comment": "#939f91",
+      "marks": {
+        "base08": "#f85552",
+        "base09": "#f57d26",
+        "base0A": "#dfa000",
+        "base0B": "#8da101",
+        "base0C": "#35a77c",
+        "base0D": "#3a94c5",
+        "base0E": "#df69ba"
+      }
+    },
+    {
+      "file": "base16/flat.yaml",
+      "name": "Flat",
+      "author": "Chris Kempson (http://chriskempson.com)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#2c3e50",
+      "ink": "#e0e0e0",
+      "comment": "#95a5a6",
+      "marks": {
+        "base08": "#e74c3c",
+        "base09": "#e67e22",
+        "base0A": "#f1c40f",
+        "base0B": "#2ecc71",
+        "base0C": "#1abc9c",
+        "base0D": "#3498db",
+        "base0E": "#9b59b6"
+      }
+    },
+    {
+      "file": "base16/flexoki-dark.yaml",
+      "name": "Flexoki Dark",
+      "author": "Steph Ango (https://github.com/kepano/flexoki)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#100f0f",
+      "ink": "#cecdc3",
+      "comment": "#575653",
+      "marks": {
+        "base08": "#d14d41",
+        "base09": "#da702c",
+        "base0A": "#d0a215",
+        "base0B": "#879a39",
+        "base0C": "#3aa99f",
+        "base0D": "#4385be",
+        "base0E": "#8b7ec8"
+      }
+    },
+    {
+      "file": "base16/flexoki-light.yaml",
+      "name": "Flexoki Light",
+      "author": "Steph Ango (https://github.com/kepano/flexoki)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#fffcf0",
+      "ink": "#403e3c",
+      "comment": "#cecdc3",
+      "marks": {
+        "base08": "#af3029",
+        "base09": "#bc5215",
+        "base0A": "#ad8301",
+        "base0B": "#66800b",
+        "base0C": "#24837b",
+        "base0D": "#205ea6",
+        "base0E": "#5e409d"
+      }
+    },
+    {
+      "file": "base16/framer.yaml",
+      "name": "Framer",
+      "author": "Framer (Maintained by Jesse Hoyos)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#181818",
+      "ink": "#d0d0d0",
+      "comment": "#747474",
+      "marks": {
+        "base08": "#fd886b",
+        "base09": "#fc4769",
+        "base0A": "#fecb6e",
+        "base0B": "#32ccdc",
+        "base0C": "#acddfd",
+        "base0D": "#20bcfc",
+        "base0E": "#ba8cfc"
+      }
+    },
+    {
+      "file": "base16/fruit-soda.yaml",
+      "name": "Fruit Soda",
+      "author": "jozip",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f1ecf1",
+      "ink": "#515151",
+      "comment": "#b5b4b6",
+      "marks": {
+        "base08": "#fe3e31",
+        "base09": "#fe6d08",
+        "base0A": "#f7e203",
+        "base0B": "#47f74c",
+        "base0C": "#0f9cfd",
+        "base0D": "#2931df",
+        "base0E": "#611fce"
+      }
+    },
+    {
+      "file": "base16/gigavolt.yaml",
+      "name": "Gigavolt",
+      "author": "Aidan Swope (http://github.com/Whillikers)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#202126",
+      "ink": "#e9e7e1",
+      "comment": "#a1d2e6",
+      "marks": {
+        "base08": "#ff661a",
+        "base09": "#19f988",
+        "base0A": "#ffdc2d",
+        "base0B": "#f2e6a9",
+        "base0C": "#fb6acb",
+        "base0D": "#40bfff",
+        "base0E": "#ae94f9"
+      }
+    },
+    {
+      "file": "base16/github-dark-colorblind.yaml",
+      "name": "Github Dark Colorblind",
+      "author": "Tinted Theming (https://github.com/tinted-theming)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#0d1117",
+      "ink": "#d1d7e0",
+      "comment": "#656c76",
+      "marks": {
+        "base08": "#f0883e",
+        "base09": "#ffa657",
+        "base0A": "#d29922",
+        "base0B": "#58a6ff",
+        "base0C": "#39c5cf",
+        "base0D": "#58a6ff",
+        "base0E": "#be8fff"
+      }
+    },
+    {
+      "file": "base16/github-dark-dimmed.yaml",
+      "name": "Github Dark Dimmed",
+      "author": "Tinted Theming (https://github.com/tinted-theming)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#0d1117",
+      "ink": "#d1d7e0",
+      "comment": "#656c76",
+      "marks": {
+        "base08": "#f47067",
+        "base09": "#f69d50",
+        "base0A": "#c69026",
+        "base0B": "#57ab5a",
+        "base0C": "#39c5cf",
+        "base0D": "#539bf5",
+        "base0E": "#b083f0"
+      }
+    },
+    {
+      "file": "base16/github-dark-high-contrast.yaml",
+      "name": "Github Dark High Contrast",
+      "author": "Tinted Theming (https://github.com/tinted-theming)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#0d1117",
+      "ink": "#d1d7e0",
+      "comment": "#656c76",
+      "marks": {
+        "base08": "#ff9492",
+        "base09": "#ffb757",
+        "base0A": "#f0b72f",
+        "base0B": "#28d751",
+        "base0C": "#39c5cf",
+        "base0D": "#71b7ff",
+        "base0E": "#cb9eff"
+      }
+    },
+    {
+      "file": "base16/github-dark.yaml",
+      "name": "Github Dark",
+      "author": "Tinted Theming (https://github.com/tinted-theming)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#0d1117",
+      "ink": "#d1d7e0",
+      "comment": "#656c76",
+      "marks": {
+        "base08": "#ff7b72",
+        "base09": "#ffa657",
+        "base0A": "#d29922",
+        "base0B": "#3fb950",
+        "base0C": "#39c5cf",
+        "base0D": "#58a6ff",
+        "base0E": "#be8fff"
+      }
+    },
+    {
+      "file": "base16/github-light-colorblind.yaml",
+      "name": "Github Light Colorblind",
+      "author": "Tinted Theming (https://github.com/tinted-theming)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#ffffff",
+      "ink": "#454c54",
+      "comment": "#818b98",
+      "marks": {
+        "base08": "#bc4c00",
+        "base09": "#953800",
+        "base0A": "#9a6700",
+        "base0B": "#0550ae",
+        "base0C": "#1b7c83",
+        "base0D": "#0969da",
+        "base0E": "#8250df"
+      }
+    },
+    {
+      "file": "base16/github-light-high-contrast.yaml",
+      "name": "Github Light High Contrast",
+      "author": "Tinted Theming (https://github.com/tinted-theming)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#ffffff",
+      "ink": "#454c54",
+      "comment": "#818b98",
+      "marks": {
+        "base08": "#a0111f",
+        "base09": "#702c00",
+        "base0A": "#603700",
+        "base0B": "#024c1a",
+        "base0C": "#1b7c83",
+        "base0D": "#0349b4",
+        "base0E": "#622cbc"
+      }
+    },
+    {
+      "file": "base16/github.yaml",
+      "name": "Github",
+      "author": "Tinted Theming (https://github.com/tinted-theming)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#ffffff",
+      "ink": "#454c54",
+      "comment": "#818b98",
+      "marks": {
+        "base08": "#cf222e",
+        "base09": "#953800",
+        "base0A": "#9a6700",
+        "base0B": "#116329",
+        "base0C": "#1b7c83",
+        "base0D": "#0969da",
+        "base0E": "#8250df"
+      }
+    },
+    {
+      "file": "base16/google-dark.yaml",
+      "name": "Google Dark",
+      "author": "Seth Wright (http://sethawright.com)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1d1f21",
+      "ink": "#c5c8c6",
+      "comment": "#969896",
+      "marks": {
+        "base08": "#cc342b",
+        "base09": "#f96a38",
+        "base0A": "#fba922",
+        "base0B": "#198844",
+        "base0C": "#3971ed",
+        "base0D": "#3971ed",
+        "base0E": "#a36ac7"
+      }
+    },
+    {
+      "file": "base16/google-light.yaml",
+      "name": "Google Light",
+      "author": "Seth Wright (http://sethawright.com)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#ffffff",
+      "ink": "#373b41",
+      "comment": "#b4b7b4",
+      "marks": {
+        "base08": "#cc342b",
+        "base09": "#f96a38",
+        "base0A": "#fba922",
+        "base0B": "#198844",
+        "base0C": "#3971ed",
+        "base0D": "#3971ed",
+        "base0E": "#a36ac7"
+      }
+    },
+    {
+      "file": "base16/gotham.yaml",
+      "name": "Gotham",
+      "author": "Andrea Leopardi (arranged by Brett Jones)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#0c1014",
+      "ink": "#599cab",
+      "comment": "#0a3749",
+      "marks": {
+        "base08": "#c23127",
+        "base09": "#d26937",
+        "base0A": "#edb443",
+        "base0B": "#33859e",
+        "base0C": "#2aa889",
+        "base0D": "#195466",
+        "base0E": "#888ca6"
+      }
+    },
+    {
+      "file": "base16/grayscale-dark.yaml",
+      "name": "Grayscale Dark",
+      "author": "Alexandre Gavioli (https://github.com/Alexx2/)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#101010",
+      "ink": "#b9b9b9",
+      "comment": "#525252",
+      "marks": {
+        "base08": "#7c7c7c",
+        "base09": "#999999",
+        "base0A": "#a0a0a0",
+        "base0B": "#8e8e8e",
+        "base0C": "#868686",
+        "base0D": "#686868",
+        "base0E": "#747474"
+      }
+    },
+    {
+      "file": "base16/grayscale-light.yaml",
+      "name": "Grayscale Light",
+      "author": "Alexandre Gavioli (https://github.com/Alexx2/)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f7f7f7",
+      "ink": "#464646",
+      "comment": "#ababab",
+      "marks": {
+        "base08": "#7c7c7c",
+        "base09": "#999999",
+        "base0A": "#a0a0a0",
+        "base0B": "#8e8e8e",
+        "base0C": "#868686",
+        "base0D": "#686868",
+        "base0E": "#747474"
+      }
+    },
+    {
+      "file": "base16/greenscreen.yaml",
+      "name": "Green Screen",
+      "author": "Chris Kempson (http://chriskempson.com)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#001100",
+      "ink": "#00bb00",
+      "comment": "#007700",
+      "marks": {
+        "base08": "#007700",
+        "base09": "#009900",
+        "base0A": "#007700",
+        "base0B": "#00bb00",
+        "base0C": "#005500",
+        "base0D": "#009900",
+        "base0E": "#00bb00"
+      }
+    },
+    {
+      "file": "base16/gruber.yaml",
+      "name": "Gruber",
+      "author": "Patel, Nimai <nimai.m.patel@gmail.com>, colors from www.github.com/rexim/gruber-darker-theme",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#181818",
+      "ink": "#f4f4ff",
+      "comment": "#52494e",
+      "marks": {
+        "base08": "#f43841",
+        "base09": "#c73c3f",
+        "base0A": "#ffdd33",
+        "base0B": "#73c936",
+        "base0C": "#95a99f",
+        "base0D": "#96a6c8",
+        "base0E": "#9e95c7"
+      }
+    },
+    {
+      "file": "base16/gruvbox-dark-hard.yaml",
+      "name": "Gruvbox dark, hard",
+      "author": "Dawid Kurek (dawikur@gmail.com), morhetz (https://github.com/morhetz/gruvbox)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1d2021",
+      "ink": "#d5c4a1",
+      "comment": "#665c54",
+      "marks": {
+        "base08": "#fb4934",
+        "base09": "#fe8019",
+        "base0A": "#fabd2f",
+        "base0B": "#b8bb26",
+        "base0C": "#8ec07c",
+        "base0D": "#83a598",
+        "base0E": "#d3869b"
+      }
+    },
+    {
+      "file": "base16/gruvbox-dark-medium-forest.yaml",
+      "name": "Gruvbox Dark Medium (Forest)",
+      "author": "Muhammad Talha (muhammadtalha.quant@gmail.com), morhetz (https://github.com/morhetz/gruvbox)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#282828",
+      "ink": "#d5c4a1",
+      "comment": "#665c50",
+      "marks": {
+        "base08": "#fb4934",
+        "base09": "#fe8019",
+        "base0A": "#fabd2f",
+        "base0B": "#b8bb26",
+        "base0C": "#5f6c1f",
+        "base0D": "#b8bb26",
+        "base0E": "#96bda2"
+      }
+    },
+    {
+      "file": "base16/gruvbox-dark-pale.yaml",
+      "name": "Gruvbox dark, pale",
+      "author": "Dawid Kurek (dawikur@gmail.com), morhetz (https://github.com/morhetz/gruvbox)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#262626",
+      "ink": "#dab997",
+      "comment": "#8a8a8a",
+      "marks": {
+        "base08": "#d75f5f",
+        "base09": "#ff8700",
+        "base0A": "#ffaf00",
+        "base0B": "#afaf00",
+        "base0C": "#85ad85",
+        "base0D": "#83adad",
+        "base0E": "#d485ad"
+      }
+    },
+    {
+      "file": "base16/gruvbox-dark.yaml",
+      "name": "Gruvbox dark",
+      "author": "Tinted Theming (https://github.com/tinted-theming), morhetz (https://github.com/morhetz/gruvbox)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#282828",
+      "ink": "#ebdbb2",
+      "comment": "#665c54",
+      "marks": {
+        "base08": "#cc241d",
+        "base09": "#d65d0e",
+        "base0A": "#d79921",
+        "base0B": "#98971a",
+        "base0C": "#689d6a",
+        "base0D": "#458588",
+        "base0E": "#b16286"
+      }
+    },
+    {
+      "file": "base16/gruvbox-light-hard.yaml",
+      "name": "Gruvbox light, hard",
+      "author": "Dawid Kurek (dawikur@gmail.com), morhetz (https://github.com/morhetz/gruvbox)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f9f5d7",
+      "ink": "#504945",
+      "comment": "#bdae93",
+      "marks": {
+        "base08": "#9d0006",
+        "base09": "#af3a03",
+        "base0A": "#b57614",
+        "base0B": "#79740e",
+        "base0C": "#427b58",
+        "base0D": "#076678",
+        "base0E": "#8f3f71"
+      }
+    },
+    {
+      "file": "base16/gruvbox-light.yaml",
+      "name": "Gruvbox Light",
+      "author": "Tinted Theming (https://github.com/tinted-theming), morhetz (https://github.com/morhetz/gruvbox)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#fbf1c7",
+      "ink": "#3c3836",
+      "comment": "#bdae93",
+      "marks": {
+        "base08": "#cc241d",
+        "base09": "#d65d0e",
+        "base0A": "#d79921",
+        "base0B": "#98971a",
+        "base0C": "#689d6a",
+        "base0D": "#458588",
+        "base0E": "#b16286"
+      }
+    },
+    {
+      "file": "base16/gruvbox-material-dark-hard.yaml",
+      "name": "Gruvbox Material Dark, Hard",
+      "author": "Mayush Kumar (https://github.com/MayushKumar), sainnhe (https://github.com/sainnhe/gruvbox-material-vscode)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#202020",
+      "ink": "#ddc7a1",
+      "comment": "#5a524c",
+      "marks": {
+        "base08": "#ea6962",
+        "base09": "#e78a4e",
+        "base0A": "#d8a657",
+        "base0B": "#a9b665",
+        "base0C": "#89b482",
+        "base0D": "#7daea3",
+        "base0E": "#d3869b"
+      }
+    },
+    {
+      "file": "base16/gruvbox-material-light-hard.yaml",
+      "name": "Gruvbox Material Light, Hard",
+      "author": "Mayush Kumar (https://github.com/MayushKumar), sainnhe (https://github.com/sainnhe/gruvbox-material-vscode)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f9f5d7",
+      "ink": "#654735",
+      "comment": "#a89984",
+      "marks": {
+        "base08": "#c14a4a",
+        "base09": "#c35e0a",
+        "base0A": "#b47109",
+        "base0B": "#6c782e",
+        "base0C": "#4c7a5d",
+        "base0D": "#45707a",
+        "base0E": "#945e80"
+      }
+    },
+    {
+      "file": "base16/hardcore.yaml",
+      "name": "Hardcore",
+      "author": "Chris Caller",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#212121",
+      "ink": "#cdcdcd",
+      "comment": "#4a4a4a",
+      "marks": {
+        "base08": "#f92672",
+        "base09": "#fd971f",
+        "base0A": "#e6db74",
+        "base0B": "#a6e22e",
+        "base0C": "#708387",
+        "base0D": "#66d9ef",
+        "base0E": "#9e6ffe"
+      }
+    },
+    {
+      "file": "base16/hardhacker.yaml",
+      "name": "Hardhacker",
+      "author": "fe2-Nyxar, based on the https://github.com/hardhackerlabs",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#211e2a",
+      "ink": "#e4dee9",
+      "comment": "#6e6780",
+      "marks": {
+        "base08": "#e965a5",
+        "base09": "#f4b870",
+        "base0A": "#ebde76",
+        "base0B": "#b1f2a7",
+        "base0C": "#b3f4f3",
+        "base0D": "#95a6f4",
+        "base0E": "#ff79c6"
+      }
+    },
+    {
+      "file": "base16/harmonic16-dark.yaml",
+      "name": "Harmonic16 Dark",
+      "author": "Jannik Siebert (https://github.com/janniks)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#0b1c2c",
+      "ink": "#cbd6e2",
+      "comment": "#627e99",
+      "marks": {
+        "base08": "#bf8b56",
+        "base09": "#bfbf56",
+        "base0A": "#8bbf56",
+        "base0B": "#56bf8b",
+        "base0C": "#568bbf",
+        "base0D": "#8b56bf",
+        "base0E": "#bf568b"
+      }
+    },
+    {
+      "file": "base16/harmonic16-light.yaml",
+      "name": "Harmonic16 Light",
+      "author": "Jannik Siebert (https://github.com/janniks)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f7f9fb",
+      "ink": "#405c79",
+      "comment": "#aabcce",
+      "marks": {
+        "base08": "#bf8b56",
+        "base09": "#bfbf56",
+        "base0A": "#8bbf56",
+        "base0B": "#56bf8b",
+        "base0C": "#568bbf",
+        "base0D": "#8b56bf",
+        "base0E": "#bf568b"
+      }
+    },
+    {
+      "file": "base16/heetch-light.yaml",
+      "name": "Heetch Light",
+      "author": "Geoffrey Teale (tealeg@gmail.com), Tinted Theming (https://github.com/tinted-theming)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#feffff",
+      "ink": "#5a496e",
+      "comment": "#9c92a8",
+      "marks": {
+        "base08": "#f80059",
+        "base09": "#bd0152",
+        "base0A": "#bd9701",
+        "base0B": "#5bb66a",
+        "base0C": "#47f9f5",
+        "base0D": "#5ba2b6",
+        "base0E": "#8f6c97"
+      }
+    },
+    {
+      "file": "base16/heetch.yaml",
+      "name": "Heetch Dark",
+      "author": "Geoffrey Teale (tealeg@gmail.com)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#190134",
+      "ink": "#bdb6c5",
+      "comment": "#7b6d8b",
+      "marks": {
+        "base08": "#27d9d5",
+        "base09": "#5ba2b6",
+        "base0A": "#8f6c97",
+        "base0B": "#c33678",
+        "base0C": "#f80059",
+        "base0D": "#bd0152",
+        "base0E": "#82034c"
+      }
+    },
+    {
+      "file": "base16/helios.yaml",
+      "name": "Helios",
+      "author": "Alex Meyer (https://github.com/reyemxela)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1d2021",
+      "ink": "#d5d5d5",
+      "comment": "#6f7579",
+      "marks": {
+        "base08": "#d72638",
+        "base09": "#eb8413",
+        "base0A": "#f19d1a",
+        "base0B": "#88b92d",
+        "base0C": "#1ba595",
+        "base0D": "#1e8bac",
+        "base0E": "#be4264"
+      }
+    },
+    {
+      "file": "base16/helsinki.yaml",
+      "name": "Helsinki",
+      "author": "xscriptor (https://github.com/xscriptor)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f8fafe",
+      "ink": "#544d40",
+      "comment": "#b0a999",
+      "marks": {
+        "base08": "#1faa9e",
+        "base09": "#268da6",
+        "base0A": "#2e70ad",
+        "base0B": "#733d9a",
+        "base0C": "#bd4c3d",
+        "base0D": "#b55a0f",
+        "base0E": "#3e9d21"
+      }
+    },
+    {
+      "file": "base16/hopscotch.yaml",
+      "name": "Hopscotch",
+      "author": "Jan T. Sott",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#322931",
+      "ink": "#b9b5b8",
+      "comment": "#797379",
+      "marks": {
+        "base08": "#dd464c",
+        "base09": "#fd8b19",
+        "base0A": "#fdcc59",
+        "base0B": "#8fc13e",
+        "base0C": "#149b93",
+        "base0D": "#1290bf",
+        "base0E": "#c85e7c"
+      }
+    },
+    {
+      "file": "base16/horizon-dark.yaml",
+      "name": "Horizon Dark",
+      "author": "Michaël Ball (http://github.com/michael-ball/)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1c1e26",
+      "ink": "#cbced0",
+      "comment": "#6f6f70",
+      "marks": {
+        "base08": "#e93c58",
+        "base09": "#e58d7d",
+        "base0A": "#efb993",
+        "base0B": "#efaf8e",
+        "base0C": "#24a8b4",
+        "base0D": "#df5273",
+        "base0E": "#b072d1"
+      }
+    },
+    {
+      "file": "base16/horizon-light.yaml",
+      "name": "Horizon Light",
+      "author": "Michaël Ball (http://github.com/michael-ball/)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#fdf0ed",
+      "ink": "#403c3d",
+      "comment": "#bdb3b1",
+      "marks": {
+        "base08": "#f7939b",
+        "base09": "#f6661e",
+        "base0A": "#fbe0d9",
+        "base0B": "#94e1b0",
+        "base0C": "#dc3318",
+        "base0D": "#da103f",
+        "base0E": "#1d8991"
+      }
+    },
+    {
+      "file": "base16/horizon-terminal-dark.yaml",
+      "name": "Horizon Terminal Dark",
+      "author": "Michaël Ball (http://github.com/michael-ball/)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1c1e26",
+      "ink": "#cbced0",
+      "comment": "#6f6f70",
+      "marks": {
+        "base08": "#e95678",
+        "base09": "#fab795",
+        "base0A": "#fac29a",
+        "base0B": "#29d398",
+        "base0C": "#59e1e3",
+        "base0D": "#26bbd9",
+        "base0E": "#ee64ac"
+      }
+    },
+    {
+      "file": "base16/horizon-terminal-light.yaml",
+      "name": "Horizon Terminal Light",
+      "author": "Michaël Ball (http://github.com/michael-ball/)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#fdf0ed",
+      "ink": "#403c3d",
+      "comment": "#bdb3b1",
+      "marks": {
+        "base08": "#e95678",
+        "base09": "#f9cec3",
+        "base0A": "#fadad1",
+        "base0B": "#29d398",
+        "base0C": "#59e1e3",
+        "base0D": "#26bbd9",
+        "base0E": "#ee64ac"
+      }
+    },
+    {
+      "file": "base16/humanoid-dark.yaml",
+      "name": "Humanoid dark",
+      "author": "Thomas (tasmo) Friese",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#232629",
+      "ink": "#f8f8f2",
+      "comment": "#60615d",
+      "marks": {
+        "base08": "#f11235",
+        "base09": "#ff9505",
+        "base0A": "#ffb627",
+        "base0B": "#02d849",
+        "base0C": "#0dd9d6",
+        "base0D": "#00a6fb",
+        "base0E": "#f15ee3"
+      }
+    },
+    {
+      "file": "base16/humanoid-light.yaml",
+      "name": "Humanoid light",
+      "author": "Thomas (tasmo) Friese",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f8f8f2",
+      "ink": "#232629",
+      "comment": "#c0c0bd",
+      "marks": {
+        "base08": "#b0151a",
+        "base09": "#ff3d00",
+        "base0A": "#ffb627",
+        "base0B": "#388e3c",
+        "base0C": "#008e8e",
+        "base0D": "#0082c9",
+        "base0E": "#700f98"
+      }
+    },
+    {
+      "file": "base16/ia-dark.yaml",
+      "name": "iA Dark",
+      "author": "iA Inc. (modified by aramisgithub)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1a1a1a",
+      "ink": "#cccccc",
+      "comment": "#767676",
+      "marks": {
+        "base08": "#d88568",
+        "base09": "#d86868",
+        "base0A": "#b99353",
+        "base0B": "#83a471",
+        "base0C": "#7c9cae",
+        "base0D": "#8eccdd",
+        "base0E": "#b98eb2"
+      }
+    },
+    {
+      "file": "base16/ia-light.yaml",
+      "name": "iA Light",
+      "author": "iA Inc. (modified by aramisgithub)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f6f6f6",
+      "ink": "#181818",
+      "comment": "#898989",
+      "marks": {
+        "base08": "#9c5a02",
+        "base09": "#c43e18",
+        "base0A": "#c48218",
+        "base0B": "#38781c",
+        "base0C": "#2d6bb1",
+        "base0D": "#48bac2",
+        "base0E": "#a94598"
+      }
+    },
+    {
+      "file": "base16/icy.yaml",
+      "name": "Icy Dark",
+      "author": "icyphox (https://icyphox.ga)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#021012",
+      "ink": "#095b67",
+      "comment": "#052e34",
+      "marks": {
+        "base08": "#16c1d9",
+        "base09": "#b3ebf2",
+        "base0A": "#80deea",
+        "base0B": "#4dd0e1",
+        "base0C": "#26c6da",
+        "base0D": "#00bcd4",
+        "base0E": "#00acc1"
+      }
+    },
+    {
+      "file": "base16/irblack.yaml",
+      "name": "IR Black",
+      "author": "Timothée Poisot (http://timotheepoisot.fr)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#b5b3aa",
+      "comment": "#6c6c66",
+      "marks": {
+        "base08": "#ff6c60",
+        "base09": "#e9c062",
+        "base0A": "#ffffb6",
+        "base0B": "#a8ff60",
+        "base0C": "#c6c5fe",
+        "base0D": "#96cbfe",
+        "base0E": "#ff73fd"
+      }
+    },
+    {
+      "file": "base16/isotope.yaml",
+      "name": "Isotope",
+      "author": "Jan T. Sott",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#d0d0d0",
+      "comment": "#808080",
+      "marks": {
+        "base08": "#ff0000",
+        "base09": "#ff9900",
+        "base0A": "#ff0099",
+        "base0B": "#33ff00",
+        "base0C": "#00ffff",
+        "base0D": "#0066ff",
+        "base0E": "#cc00ff"
+      }
+    },
+    {
+      "file": "base16/jabuti.yaml",
+      "name": "Jabuti",
+      "author": "https://github.com/notusknot",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#292a37",
+      "ink": "#c0cbe3",
+      "comment": "#45475d",
+      "marks": {
+        "base08": "#ec6a88",
+        "base09": "#efb993",
+        "base0A": "#e1c697",
+        "base0B": "#3fdaa4",
+        "base0C": "#ff7eb6",
+        "base0D": "#3fc6de",
+        "base0E": "#be95ff"
+      }
+    },
+    {
+      "file": "base16/jellybeans.yaml",
+      "name": "Jellybeans",
+      "author": "FredHappyface (https://github.com/fredHappyface), converted to Base16 by https://github.com/nonetrix",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#121212",
+      "ink": "#d5d5d5",
+      "comment": "#c5c5c5",
+      "marks": {
+        "base08": "#ffa1a1",
+        "base09": "#ffba7b",
+        "base0A": "#ffdca0",
+        "base0B": "#bddeab",
+        "base0C": "#1ab2a8",
+        "base0D": "#b1d8f6",
+        "base0E": "#fbdaff"
+      }
+    },
+    {
+      "file": "base16/kanagawa-dragon.yaml",
+      "name": "Kanagawa Dragon",
+      "author": "Stefan Weigl-Bosker (https://github.com/sweiglbosker), Tommaso Laurenzi (https://github.com/rebelot/kanagawa.nvim)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#181616",
+      "ink": "#c5c9c5",
+      "comment": "#625e5a",
+      "marks": {
+        "base08": "#c4746e",
+        "base09": "#b6927b",
+        "base0A": "#c4b28a",
+        "base0B": "#8a9a7b",
+        "base0C": "#8ea4a2",
+        "base0D": "#8ba4b0",
+        "base0E": "#a292a3"
+      }
+    },
+    {
+      "file": "base16/kanagawa.yaml",
+      "name": "Kanagawa",
+      "author": "Tommaso Laurenzi (https://github.com/rebelot)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1f1f28",
+      "ink": "#dcd7ba",
+      "comment": "#54546d",
+      "marks": {
+        "base08": "#c34043",
+        "base09": "#ffa066",
+        "base0A": "#c0a36e",
+        "base0B": "#76946a",
+        "base0C": "#6a9589",
+        "base0D": "#7e9cd8",
+        "base0E": "#957fb8"
+      }
+    },
+    {
+      "file": "base16/katy.yaml",
+      "name": "Katy",
+      "author": "George Essig (https://github.com/gessig)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#292d3e",
+      "ink": "#959dcb",
+      "comment": "#676e95",
+      "marks": {
+        "base08": "#6e98e1",
+        "base09": "#f78c6c",
+        "base0A": "#e0a557",
+        "base0B": "#78c06e",
+        "base0C": "#83b7e5",
+        "base0D": "#82aaff",
+        "base0E": "#c792ea"
+      }
+    },
+    {
+      "file": "base16/kimber.yaml",
+      "name": "Kimber",
+      "author": "Mishka Nguyen (https://github.com/akhsiM)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#222222",
+      "ink": "#dedee7",
+      "comment": "#644646",
+      "marks": {
+        "base08": "#c88c8c",
+        "base09": "#476c88",
+        "base0A": "#d8b56d",
+        "base0B": "#99c899",
+        "base0C": "#78b4b4",
+        "base0D": "#537c9c",
+        "base0E": "#86cacd"
+      }
+    },
+    {
+      "file": "base16/kissa-latte.yaml",
+      "name": "Kissa Latte",
+      "author": "rwendell (https://github.com/rwendell/kissa)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f5f4f0",
+      "ink": "#1f1c16",
+      "comment": "#91887d",
+      "marks": {
+        "base08": "#9e3e3e",
+        "base09": "#8f5d22",
+        "base0A": "#7d6820",
+        "base0B": "#387050",
+        "base0C": "#287070",
+        "base0D": "#3468a8",
+        "base0E": "#6438a0"
+      }
+    },
+    {
+      "file": "base16/kissa-macchiato.yaml",
+      "name": "Kissa Macchiato",
+      "author": "rwendell (https://github.com/rwendell/kissa)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1f1c16",
+      "ink": "#faf0e6",
+      "comment": "#b8a48c",
+      "marks": {
+        "base08": "#e87777",
+        "base09": "#da9050",
+        "base0A": "#eac67a",
+        "base0B": "#8cb870",
+        "base0C": "#6ab8b0",
+        "base0D": "#7fa8d4",
+        "base0E": "#b094cc"
+      }
+    },
+    {
+      "file": "base16/lahabana.yaml",
+      "name": "Lahabana",
+      "author": "xscriptor (https://github.com/xscriptor)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#19191a",
+      "ink": "#f7f1ff",
+      "comment": "#76747a",
+      "marks": {
+        "base08": "#fc618d",
+        "base09": "#f0b095",
+        "base0A": "#e5ff9d",
+        "base0B": "#7bd88f",
+        "base0C": "#5ad4e6",
+        "base0D": "#fd9353",
+        "base0E": "#948ae3"
+      }
+    },
+    {
+      "file": "base16/lavense.yaml",
+      "name": "Lavense",
+      "author": "Madeline Hashcube <hashcube.dev>",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#4c143e",
+      "ink": "#bca3b2",
+      "comment": "#773764",
+      "marks": {
+        "base08": "#f49ab6",
+        "base09": "#f3a286",
+        "base0A": "#deb250",
+        "base0B": "#80d16e",
+        "base0C": "#54d1bc",
+        "base0D": "#a3b7f3",
+        "base0E": "#d0a4f0"
+      }
+    },
+    {
+      "file": "base16/lichen-chartreuse-dark.yaml",
+      "name": "Lichen Chartreuse Dark",
+      "author": "Aaron Colichia (https://aaron.colichia.org/)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#151613",
+      "ink": "#e0e5da",
+      "comment": "#899282",
+      "marks": {
+        "base08": "#e28b82",
+        "base09": "#d5ad73",
+        "base0A": "#b2d084",
+        "base0B": "#83bda5",
+        "base0C": "#9cc6c9",
+        "base0D": "#78adc4",
+        "base0E": "#bfa6d4"
+      }
+    },
+    {
+      "file": "base16/lichen-chartreuse-light.yaml",
+      "name": "Lichen Chartreuse Light",
+      "author": "Aaron Colichia (https://aaron.colichia.org/)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f5f7f2",
+      "ink": "#2d302b",
+      "comment": "#687161",
+      "marks": {
+        "base08": "#a34740",
+        "base09": "#8b5d27",
+        "base0A": "#506b29",
+        "base0B": "#2f7462",
+        "base0C": "#356569",
+        "base0D": "#356e8a",
+        "base0E": "#6e5689"
+      }
+    },
+    {
+      "file": "base16/lime.yaml",
+      "name": "lime",
+      "author": "limelier",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1a1a2f",
+      "ink": "#818175",
+      "comment": "#313140",
+      "marks": {
+        "base08": "#ff662a",
+        "base09": "#ff773a",
+        "base0A": "#ffd15e",
+        "base0B": "#8cd97c",
+        "base0C": "#4cad83",
+        "base0D": "#2b926f",
+        "base0E": "#1b825f"
+      }
+    },
+    {
+      "file": "base16/linux-vt.yaml",
+      "name": "Linux VT",
+      "author": "j-c-m (https://github.com/j-c-m/)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#aaaaaa",
+      "comment": "#555555",
+      "marks": {
+        "base08": "#aa0000",
+        "base09": "#ff5555",
+        "base0A": "#ffff55",
+        "base0B": "#00aa00",
+        "base0C": "#00aaaa",
+        "base0D": "#5555ff",
+        "base0E": "#ff55ff"
+      }
+    },
+    {
+      "file": "base16/london.yaml",
+      "name": "London",
+      "author": "xscriptor (https://github.com/xscriptor)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#ffffff",
+      "ink": "#333333",
+      "comment": "#333333",
+      "marks": {
+        "base08": "#333333",
+        "base09": "#444444",
+        "base0A": "#555555",
+        "base0B": "#444444",
+        "base0C": "#888888",
+        "base0D": "#666666",
+        "base0E": "#777777"
+      }
+    },
+    {
+      "file": "base16/macintosh.yaml",
+      "name": "Macintosh",
+      "author": "Rebecca Bettencourt (http://www.kreativekorp.com)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#c0c0c0",
+      "comment": "#808080",
+      "marks": {
+        "base08": "#dd0907",
+        "base09": "#ff6403",
+        "base0A": "#fbf305",
+        "base0B": "#1fb714",
+        "base0C": "#02abea",
+        "base0D": "#0000d3",
+        "base0E": "#4700a5"
+      }
+    },
+    {
+      "file": "base16/madrid.yaml",
+      "name": "Madrid",
+      "author": "xscriptor (https://github.com/xscriptor)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#fafafa",
+      "ink": "#1a1a1a",
+      "comment": "#4d4d4d",
+      "marks": {
+        "base08": "#990026",
+        "base09": "#923217",
+        "base0A": "#8a6408",
+        "base0B": "#007a28",
+        "base0C": "#007a9e",
+        "base0D": "#007a9e",
+        "base0E": "#4d2699"
+      }
+    },
+    {
+      "file": "base16/marrakesh.yaml",
+      "name": "Marrakesh",
+      "author": "Alexandre Gavioli (http://github.com/Alexx2/)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#201602",
+      "ink": "#948e48",
+      "comment": "#6c6823",
+      "marks": {
+        "base08": "#c35359",
+        "base09": "#b36144",
+        "base0A": "#a88339",
+        "base0B": "#18974e",
+        "base0C": "#75a738",
+        "base0D": "#477ca1",
+        "base0E": "#8868b3"
+      }
+    },
+    {
+      "file": "base16/materia.yaml",
+      "name": "Materia",
+      "author": "Defman21",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#263238",
+      "ink": "#cdd3de",
+      "comment": "#707880",
+      "marks": {
+        "base08": "#ec5f67",
+        "base09": "#ea9560",
+        "base0A": "#ffcc00",
+        "base0B": "#8bd649",
+        "base0C": "#80cbc4",
+        "base0D": "#89ddff",
+        "base0E": "#82aaff"
+      }
+    },
+    {
+      "file": "base16/material-darker.yaml",
+      "name": "Material Darker",
+      "author": "Nate Peterson",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#212121",
+      "ink": "#eeffff",
+      "comment": "#4a4a4a",
+      "marks": {
+        "base08": "#f07178",
+        "base09": "#f78c6c",
+        "base0A": "#ffcb6b",
+        "base0B": "#c3e88d",
+        "base0C": "#89ddff",
+        "base0D": "#82aaff",
+        "base0E": "#c792ea"
+      }
+    },
+    {
+      "file": "base16/material-lighter.yaml",
+      "name": "Material Lighter",
+      "author": "Nate Peterson",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#fafafa",
+      "ink": "#80cbc4",
+      "comment": "#ccd7da",
+      "marks": {
+        "base08": "#ff5370",
+        "base09": "#f76d47",
+        "base0A": "#ffb62c",
+        "base0B": "#91b859",
+        "base0C": "#39adb5",
+        "base0D": "#6182b8",
+        "base0E": "#7c4dff"
+      }
+    },
+    {
+      "file": "base16/material-vivid.yaml",
+      "name": "Material Vivid",
+      "author": "joshyrobot",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#202124",
+      "ink": "#80868b",
+      "comment": "#44464d",
+      "marks": {
+        "base08": "#f44336",
+        "base09": "#ff9800",
+        "base0A": "#ffeb3b",
+        "base0B": "#00e676",
+        "base0C": "#00bcd4",
+        "base0D": "#2196f3",
+        "base0E": "#673ab7"
+      }
+    },
+    {
+      "file": "base16/measured-dark.yaml",
+      "name": "Measured Dark",
+      "author": "Measured (https://measured.co)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#00211f",
+      "ink": "#dcdcdc",
+      "comment": "#ababab",
+      "marks": {
+        "base08": "#ce7e8e",
+        "base09": "#dca37c",
+        "base0A": "#bfac4e",
+        "base0B": "#56c16f",
+        "base0C": "#62c0be",
+        "base0D": "#88b0da",
+        "base0E": "#b39be0"
+      }
+    },
+    {
+      "file": "base16/measured-light.yaml",
+      "name": "Measured Light",
+      "author": "Measured (https://measured.co)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#fdf9f5",
+      "ink": "#292929",
+      "comment": "#5a5a5a",
+      "marks": {
+        "base08": "#ac1f35",
+        "base09": "#ad5601",
+        "base0A": "#645a00",
+        "base0B": "#0c680c",
+        "base0C": "#01716f",
+        "base0D": "#0158ad",
+        "base0E": "#6645c2"
+      }
+    },
+    {
+      "file": "base16/mellow-purple.yaml",
+      "name": "Mellow Purple",
+      "author": "gidsi",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1e0528",
+      "ink": "#ffeeff",
+      "comment": "#320f55",
+      "marks": {
+        "base08": "#00d9e9",
+        "base09": "#aa00a3",
+        "base0A": "#955ae7",
+        "base0B": "#05cb0d",
+        "base0C": "#b900b1",
+        "base0D": "#550068",
+        "base0E": "#8991bb"
+      }
+    },
+    {
+      "file": "base16/mexico-light.yaml",
+      "name": "Mexico Light",
+      "author": "Sheldon Johnson",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f8f8f8",
+      "ink": "#383838",
+      "comment": "#b8b8b8",
+      "marks": {
+        "base08": "#ab4642",
+        "base09": "#dc9656",
+        "base0A": "#f79a0e",
+        "base0B": "#538947",
+        "base0C": "#4b8093",
+        "base0D": "#7cafc2",
+        "base0E": "#96609e"
+      }
+    },
+    {
+      "file": "base16/mezcal.yaml",
+      "name": "Mezcal",
+      "author": "Teshre",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#13110e",
+      "ink": "#e0d8c8",
+      "comment": "#6e6450",
+      "marks": {
+        "base08": "#da6e54",
+        "base09": "#d9a441",
+        "base0A": "#d9a441",
+        "base0B": "#a8b84a",
+        "base0C": "#6fc8ae",
+        "base0D": "#8aa6c0",
+        "base0E": "#c28aa8"
+      }
+    },
+    {
+      "file": "base16/miami.yaml",
+      "name": "Miami",
+      "author": "xscriptor (https://github.com/xscriptor)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#f7f1ff",
+      "comment": "#69676c",
+      "marks": {
+        "base08": "#ff4c8b",
+        "base09": "#ff926c",
+        "base0A": "#ffd84c",
+        "base0B": "#7fffd4",
+        "base0C": "#47cfff",
+        "base0D": "#00ffa8",
+        "base0E": "#d36cff"
+      }
+    },
+    {
+      "file": "base16/mocha.yaml",
+      "name": "Mocha",
+      "author": "Chris Kempson (http://chriskempson.com)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#3b3228",
+      "ink": "#d0c8c6",
+      "comment": "#7e705a",
+      "marks": {
+        "base08": "#cb6077",
+        "base09": "#d28b71",
+        "base0A": "#f4bc87",
+        "base0B": "#beb55b",
+        "base0C": "#7bbda4",
+        "base0D": "#8ab3b5",
+        "base0E": "#a89bb9"
+      }
+    },
+    {
+      "file": "base16/monokai.yaml",
+      "name": "Monokai",
+      "author": "Wimer Hazenberg (http://www.monokai.nl)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#272822",
+      "ink": "#f8f8f2",
+      "comment": "#75715e",
+      "marks": {
+        "base08": "#f92672",
+        "base09": "#fd971f",
+        "base0A": "#f4bf75",
+        "base0B": "#a6e22e",
+        "base0C": "#a1efe4",
+        "base0D": "#66d9ef",
+        "base0E": "#ae81ff"
+      }
+    },
+    {
+      "file": "base16/moonlight.yaml",
+      "name": "Moonlight",
+      "author": "Jeremy Swinarton (https://github.com/jswinarton)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#212337",
+      "ink": "#a3ace1",
+      "comment": "#748cd6",
+      "marks": {
+        "base08": "#ff5370",
+        "base09": "#f67f81",
+        "base0A": "#ffc777",
+        "base0B": "#2df4c0",
+        "base0C": "#04d1f9",
+        "base0D": "#40ffff",
+        "base0E": "#b994f1"
+      }
+    },
+    {
+      "file": "base16/mountain.yaml",
+      "name": "Mountain",
+      "author": "gnsfujiwara (https://github.com/gnsfujiwara)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#0f0f0f",
+      "ink": "#cacaca",
+      "comment": "#393939",
+      "marks": {
+        "base08": "#ac8a8c",
+        "base09": "#ceb188",
+        "base0A": "#aca98a",
+        "base0B": "#8aac8b",
+        "base0C": "#8aabac",
+        "base0D": "#8f8aac",
+        "base0E": "#ac8aac"
+      }
+    },
+    {
+      "file": "base16/nebula.yaml",
+      "name": "Nebula",
+      "author": "Gabriel Fontes (https://github.com/Misterio77)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#22273b",
+      "ink": "#a4a6a9",
+      "comment": "#6e6f72",
+      "marks": {
+        "base08": "#777abc",
+        "base09": "#94929e",
+        "base0A": "#4f9062",
+        "base0B": "#6562a8",
+        "base0C": "#226f68",
+        "base0D": "#4d6bb6",
+        "base0E": "#716cae"
+      }
+    },
+    {
+      "file": "base16/neovim-dark.yaml",
+      "name": "Neovim Dark",
+      "author": "https://github.com/neovim/neovim/blob/master/src/nvim/highlight_group.c",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#14161b",
+      "ink": "#e0e2ea",
+      "comment": "#9b9ea4",
+      "marks": {
+        "base08": "#ffc0b9",
+        "base09": "#ffa500",
+        "base0A": "#fce094",
+        "base0B": "#b3f6c0",
+        "base0C": "#8cf8f7",
+        "base0D": "#a6dbff",
+        "base0E": "#ffcaff"
+      }
+    },
+    {
+      "file": "base16/neovim-light.yaml",
+      "name": "Neovim Light",
+      "author": "https://github.com/neovim/neovim/blob/master/src/nvim/highlight_group.c",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#e0e2ea",
+      "ink": "#14161b",
+      "comment": "#4f5258",
+      "marks": {
+        "base08": "#590008",
+        "base09": "#8b4513",
+        "base0A": "#6b5300",
+        "base0B": "#005523",
+        "base0C": "#007373",
+        "base0D": "#004c73",
+        "base0E": "#470045"
+      }
+    },
+    {
+      "file": "base16/nightfox.yaml",
+      "name": "nightfox",
+      "author": "EdenEast (https://github.com/EdenEast)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#192330",
+      "ink": "#cdcecf",
+      "comment": "#575860",
+      "marks": {
+        "base08": "#c94f6d",
+        "base09": "#f4a261",
+        "base0A": "#dbc074",
+        "base0B": "#81b29a",
+        "base0C": "#63cdcf",
+        "base0D": "#719cd6",
+        "base0E": "#9d79d6"
+      }
+    },
+    {
+      "file": "base16/noche.yaml",
+      "name": "Noche",
+      "author": "Teshre",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#0c0e16",
+      "ink": "#cbd4ec",
+      "comment": "#5a6178",
+      "marks": {
+        "base08": "#e2727e",
+        "base09": "#82a6e0",
+        "base0A": "#d8c062",
+        "base0B": "#7cc596",
+        "base0C": "#6dd8d0",
+        "base0D": "#7aa0e8",
+        "base0E": "#b79ae0"
+      }
+    },
+    {
+      "file": "base16/nord-light.yaml",
+      "name": "Nord Light",
+      "author": "threddast, based on fuxialexander's doom-nord-light-theme (Doom Emacs)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#e5e9f0",
+      "ink": "#2e3440",
+      "comment": "#aebacf",
+      "marks": {
+        "base08": "#99324b",
+        "base09": "#ac4426",
+        "base0A": "#9a7500",
+        "base0B": "#4f894c",
+        "base0C": "#398eac",
+        "base0D": "#3b6ea8",
+        "base0E": "#97365b"
+      }
+    },
+    {
+      "file": "base16/nord.yaml",
+      "name": "Nord",
+      "author": "arcticicestudio",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#2e3440",
+      "ink": "#e5e9f0",
+      "comment": "#4c566a",
+      "marks": {
+        "base08": "#bf616a",
+        "base09": "#d08770",
+        "base0A": "#ebcb8b",
+        "base0B": "#a3be8c",
+        "base0C": "#88c0d0",
+        "base0D": "#81a1c1",
+        "base0E": "#b48ead"
+      }
+    },
+    {
+      "file": "base16/nova.yaml",
+      "name": "Nova",
+      "author": "George Essig (https://github.com/gessig), Trevor D. Miller (https://trevordmiller.com)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#3c4c55",
+      "ink": "#c5d4dd",
+      "comment": "#899ba6",
+      "marks": {
+        "base08": "#83afe5",
+        "base09": "#7fc1ca",
+        "base0A": "#a8ce93",
+        "base0B": "#7fc1ca",
+        "base0C": "#f2c38f",
+        "base0D": "#83afe5",
+        "base0E": "#9a93e1"
+      }
+    },
+    {
+      "file": "base16/ocean.yaml",
+      "name": "Ocean",
+      "author": "Chris Kempson (http://chriskempson.com)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#2b303b",
+      "ink": "#c0c5ce",
+      "comment": "#65737e",
+      "marks": {
+        "base08": "#bf616a",
+        "base09": "#d08770",
+        "base0A": "#ebcb8b",
+        "base0B": "#a3be8c",
+        "base0C": "#96b5b4",
+        "base0D": "#8fa1b3",
+        "base0E": "#b48ead"
+      }
+    },
+    {
+      "file": "base16/oceanicnext.yaml",
+      "name": "OceanicNext",
+      "author": "https://github.com/voronianski/oceanic-next-color-scheme",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1b2b34",
+      "ink": "#c0c5ce",
+      "comment": "#65737e",
+      "marks": {
+        "base08": "#ec5f67",
+        "base09": "#f99157",
+        "base0A": "#fac863",
+        "base0B": "#99c794",
+        "base0C": "#5fb3b3",
+        "base0D": "#6699cc",
+        "base0E": "#c594c5"
+      }
+    },
+    {
+      "file": "base16/ocote.yaml",
+      "name": "Ocote",
+      "author": "Teshre",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#14100c",
+      "ink": "#e7dcc6",
+      "comment": "#6b6253",
+      "marks": {
+        "base08": "#e8635a",
+        "base09": "#e8843a",
+        "base0A": "#e8b43a",
+        "base0B": "#7dc97a",
+        "base0C": "#6dd8c8",
+        "base0D": "#82a6e0",
+        "base0E": "#c58ae0"
+      }
+    },
+    {
+      "file": "base16/one-light.yaml",
+      "name": "One Light",
+      "author": "Daniel Pfeifer (http://github.com/purpleKarrot)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#fafafa",
+      "ink": "#383a42",
+      "comment": "#a0a1a7",
+      "marks": {
+        "base08": "#ca1243",
+        "base09": "#d75f00",
+        "base0A": "#c18401",
+        "base0B": "#50a14f",
+        "base0C": "#0184bc",
+        "base0D": "#4078f2",
+        "base0E": "#a626a4"
+      }
+    },
+    {
+      "file": "base16/onedark-dark.yaml",
+      "name": "OneDark Dark",
+      "author": "olimorris (https://github.com/olimorris)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#abb2bf",
+      "comment": "#434852",
+      "marks": {
+        "base08": "#ef596f",
+        "base09": "#d19a66",
+        "base0A": "#e5c07b",
+        "base0B": "#89ca78",
+        "base0C": "#2bbac5",
+        "base0D": "#61afef",
+        "base0E": "#d55fde"
+      }
+    },
+    {
+      "file": "base16/onedark.yaml",
+      "name": "OneDark",
+      "author": "Lalit Magant (http://github.com/tilal6991)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#282c34",
+      "ink": "#abb2bf",
+      "comment": "#545862",
+      "marks": {
+        "base08": "#e06c75",
+        "base09": "#d19a66",
+        "base0A": "#e5c07b",
+        "base0B": "#98c379",
+        "base0C": "#56b6c2",
+        "base0D": "#61afef",
+        "base0E": "#c678dd"
+      }
+    },
+    {
+      "file": "base16/oslo.yaml",
+      "name": "Oslo",
+      "author": "xscriptor (https://github.com/xscriptor)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#3f4451",
+      "ink": "#abb2bf",
+      "comment": "#6c727f",
+      "marks": {
+        "base08": "#e05561",
+        "base09": "#d8725a",
+        "base0A": "#d18f52",
+        "base0B": "#8cc265",
+        "base0C": "#42b3c2",
+        "base0D": "#4aa5f0",
+        "base0E": "#c162de"
+      }
+    },
+    {
+      "file": "base16/outrun-dark.yaml",
+      "name": "Outrun Dark",
+      "author": "Hugo Delahousse (http://github.com/hugodelahousse/)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#00002a",
+      "ink": "#d0d0fa",
+      "comment": "#50507a",
+      "marks": {
+        "base08": "#ff4242",
+        "base09": "#fc8d28",
+        "base0A": "#f3e877",
+        "base0B": "#59f176",
+        "base0C": "#0ef0f0",
+        "base0D": "#66b0ff",
+        "base0E": "#f10596"
+      }
+    },
+    {
+      "file": "base16/oxocarbon-dark.yaml",
+      "name": "Oxocarbon Dark",
+      "author": "shaunsingh/IBM, Tinted Theming (https://github.com/tinted-theming)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#161616",
+      "ink": "#f2f4f8",
+      "comment": "#525252",
+      "marks": {
+        "base08": "#ee5396",
+        "base09": "#ff7eb6",
+        "base0A": "#ff6f00",
+        "base0B": "#42be65",
+        "base0C": "#3ddbd9",
+        "base0D": "#33b1ff",
+        "base0E": "#be95ff"
+      }
+    },
+    {
+      "file": "base16/oxocarbon-light.yaml",
+      "name": "Oxocarbon Light",
+      "author": "shaunsingh/IBM, Tinted Theming (https://github.com/tinted-theming)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f2f4f8",
+      "ink": "#525f70",
+      "comment": "#a1acba",
+      "marks": {
+        "base08": "#ff7eb6",
+        "base09": "#ee5396",
+        "base0A": "#ff6f00",
+        "base0B": "#42be65",
+        "base0C": "#673ab7",
+        "base0D": "#0f62fe",
+        "base0E": "#be95ff"
+      }
+    },
+    {
+      "file": "base16/pandora.yaml",
+      "name": "pandora",
+      "author": "Cassandra Fox",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#131213",
+      "ink": "#f15c99",
+      "comment": "#ffbee3",
+      "marks": {
+        "base08": "#b00b69",
+        "base09": "#ff9153",
+        "base0A": "#ffcc00",
+        "base0B": "#9ddf69",
+        "base0C": "#714ca6",
+        "base0D": "#008080",
+        "base0E": "#a24030"
+      }
+    },
+    {
+      "file": "base16/papel.yaml",
+      "name": "Papel",
+      "author": "Teshre",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f5efe2",
+      "ink": "#3a2e20",
+      "comment": "#9a8c76",
+      "marks": {
+        "base08": "#c0392b",
+        "base09": "#c25c1f",
+        "base0A": "#a8761a",
+        "base0B": "#5e7a28",
+        "base0C": "#2a8a7a",
+        "base0D": "#2c6ca0",
+        "base0E": "#9b4d8e"
+      }
+    },
+    {
+      "file": "base16/papercolor-dark.yaml",
+      "name": "PaperColor Dark",
+      "author": "Jon Leopard (http://github.com/jonleopard), Tinted Theming (https://github.com/tinted-theming), based on PaperColor Theme (https://github.com/NLKNguyen/papercolor-theme)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1c1c1c",
+      "ink": "#9e9e9e",
+      "comment": "#585858",
+      "marks": {
+        "base08": "#ff5faf",
+        "base09": "#d7af5f",
+        "base0A": "#ffaf00",
+        "base0B": "#5faf5f",
+        "base0C": "#00afaf",
+        "base0D": "#5fafd7",
+        "base0E": "#af87d7"
+      }
+    },
+    {
+      "file": "base16/papercolor-light.yaml",
+      "name": "PaperColor Light",
+      "author": "Jon Leopard (http://github.com/jonleopard), Tinted Theming (https://github.com/tinted-theming), based on PaperColor Theme (https://github.com/NLKNguyen/papercolor-theme)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#eeeeee",
+      "ink": "#5e5e5e",
+      "comment": "#858585",
+      "marks": {
+        "base08": "#d70000",
+        "base09": "#d75f00",
+        "base0A": "#d75f00",
+        "base0B": "#008700",
+        "base0C": "#0087af",
+        "base0D": "#005f87",
+        "base0E": "#8700af"
+      }
+    },
+    {
+      "file": "base16/paraiso.yaml",
+      "name": "Paraiso",
+      "author": "Jan T. Sott",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#2f1e2e",
+      "ink": "#a39e9b",
+      "comment": "#776e71",
+      "marks": {
+        "base08": "#ef6155",
+        "base09": "#f99b15",
+        "base0A": "#fec418",
+        "base0B": "#48b685",
+        "base0C": "#5bc4bf",
+        "base0D": "#06b6ef",
+        "base0E": "#815ba4"
+      }
+    },
+    {
+      "file": "base16/paris.yaml",
+      "name": "Paris",
+      "author": "xscriptor (https://github.com/xscriptor)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1a0a30",
+      "ink": "#f7f1ff",
+      "comment": "#c4bdff",
+      "marks": {
+        "base08": "#fc618d",
+        "base09": "#fca37a",
+        "base0A": "#fce566",
+        "base0B": "#7bd88f",
+        "base0C": "#a3f3ff",
+        "base0D": "#a3f3ff",
+        "base0E": "#c4bdff"
+      }
+    },
+    {
+      "file": "base16/pasque.yaml",
+      "name": "Pasque",
+      "author": "Gabriel Fontes (https://github.com/Misterio77)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#271c3a",
+      "ink": "#dedcdf",
+      "comment": "#5d5766",
+      "marks": {
+        "base08": "#a92258",
+        "base09": "#918889",
+        "base0A": "#804ead",
+        "base0B": "#c6914b",
+        "base0C": "#7263aa",
+        "base0D": "#8e7dc6",
+        "base0E": "#953b9d"
+      }
+    },
+    {
+      "file": "base16/pastelon-de-amarillos-dark.yaml",
+      "name": "Pastelón de Amarillos Dark",
+      "author": "Richard Martinez (https://sonofmartinus.com)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#180d18",
+      "ink": "#ffe0a3",
+      "comment": "#a0747c",
+      "marks": {
+        "base08": "#ff646a",
+        "base09": "#f99a32",
+        "base0A": "#ffc84a",
+        "base0B": "#3ccb83",
+        "base0C": "#35c4b6",
+        "base0D": "#5a9fe6",
+        "base0E": "#d978cf"
+      }
+    },
+    {
+      "file": "base16/pastelon-de-amarillos.yaml",
+      "name": "Pastelón de Amarillos",
+      "author": "Richard Martinez (https://sonofmartinus.com)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#fff4d6",
+      "ink": "#432c3b",
+      "comment": "#80616b",
+      "marks": {
+        "base08": "#bd3548",
+        "base09": "#ad570f",
+        "base0A": "#946400",
+        "base0B": "#167451",
+        "base0C": "#007270",
+        "base0D": "#1e5da8",
+        "base0E": "#8d3f89"
+      }
+    },
+    {
+      "file": "base16/penumbra-dark-contrast-plus-plus.yaml",
+      "name": "Penumbra Dark Contrast Plus Plus",
+      "author": "Neal McKee (https://github.com/nealmckee/penumbra)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#101317",
+      "ink": "#a9a9a9",
+      "comment": "#575b62",
+      "marks": {
+        "base08": "#e17782",
+        "base09": "#d88f4c",
+        "base0A": "#b4a724",
+        "base0B": "#62b06c",
+        "base0C": "#00a8a4",
+        "base0D": "#009edb",
+        "base0E": "#8a90d4"
+      }
+    },
+    {
+      "file": "base16/penumbra-dark-contrast-plus.yaml",
+      "name": "Penumbra Dark Contrast Plus",
+      "author": "Neal McKee (https://github.com/nealmckee/penumbra)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1d2024",
+      "ink": "#999999",
+      "comment": "#5b5d62",
+      "marks": {
+        "base08": "#cd6b76",
+        "base09": "#c58145",
+        "base0A": "#a39720",
+        "base0B": "#58a061",
+        "base0C": "#009894",
+        "base0D": "#008fc6",
+        "base0E": "#7d82c0"
+      }
+    },
+    {
+      "file": "base16/penumbra-dark.yaml",
+      "name": "Penumbra Dark",
+      "author": "Neal McKee (https://github.com/nealmckee/penumbra)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#2c2e31",
+      "ink": "#8b8b8b",
+      "comment": "#5e6063",
+      "marks": {
+        "base08": "#ba616a",
+        "base09": "#b3763e",
+        "base0A": "#948a1d",
+        "base0B": "#4f9158",
+        "base0C": "#008986",
+        "base0D": "#0081b4",
+        "base0E": "#7176ae"
+      }
+    },
+    {
+      "file": "base16/penumbra-light.yaml",
+      "name": "Penumbra Light",
+      "author": "Neal McKee (https://github.com/nealmckee/penumbra)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#efe8dd",
+      "ink": "#8b8b8b",
+      "comment": "#b4b1ad",
+      "marks": {
+        "base08": "#bb626b",
+        "base09": "#b4763e",
+        "base0A": "#958a1c",
+        "base0B": "#509259",
+        "base0C": "#008a87",
+        "base0D": "#0082b5",
+        "base0E": "#7177b0"
+      }
+    },
+    {
+      "file": "base16/phd.yaml",
+      "name": "PhD",
+      "author": "Hennig Hasemann (http://leetless.de/vim.html)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#061229",
+      "ink": "#b8bbc2",
+      "comment": "#717885",
+      "marks": {
+        "base08": "#d07346",
+        "base09": "#f0a000",
+        "base0A": "#fbd461",
+        "base0B": "#99bf52",
+        "base0C": "#72b9bf",
+        "base0D": "#5299bf",
+        "base0E": "#9989cc"
+      }
+    },
+    {
+      "file": "base16/pico.yaml",
+      "name": "Pico",
+      "author": "PICO-8 (http://www.lexaloffle.com/pico-8.php)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#5f574f",
+      "comment": "#008751",
+      "marks": {
+        "base08": "#ff004d",
+        "base09": "#ffa300",
+        "base0A": "#fff024",
+        "base0B": "#00e756",
+        "base0C": "#29adff",
+        "base0D": "#83769c",
+        "base0E": "#ff77a8"
+      }
+    },
+    {
+      "file": "base16/pinky.yaml",
+      "name": "pinky",
+      "author": "Benjamin (https://github.com/b3nj5m1n)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#171517",
+      "ink": "#f5f5f5",
+      "comment": "#383338",
+      "marks": {
+        "base08": "#ffa600",
+        "base09": "#00ff66",
+        "base0A": "#20df6c",
+        "base0B": "#ff0066",
+        "base0C": "#6600ff",
+        "base0D": "#00ffff",
+        "base0E": "#007fff"
+      }
+    },
+    {
+      "file": "base16/pop.yaml",
+      "name": "Pop",
+      "author": "Chris Kempson (http://chriskempson.com)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#d0d0d0",
+      "comment": "#505050",
+      "marks": {
+        "base08": "#eb008a",
+        "base09": "#f29333",
+        "base0A": "#f8ca12",
+        "base0B": "#37b349",
+        "base0C": "#00aabb",
+        "base0D": "#0e5a94",
+        "base0E": "#b31e8d"
+      }
+    },
+    {
+      "file": "base16/porple.yaml",
+      "name": "Porple",
+      "author": "Niek den Breeje (https://github.com/AuditeMarlow)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#292c36",
+      "ink": "#d8d8d8",
+      "comment": "#65568a",
+      "marks": {
+        "base08": "#f84547",
+        "base09": "#d28e5d",
+        "base0A": "#efa16b",
+        "base0B": "#95c76f",
+        "base0C": "#64878f",
+        "base0D": "#8485ce",
+        "base0E": "#b74989"
+      }
+    },
+    {
+      "file": "base16/praha.yaml",
+      "name": "Praha",
+      "author": "xscriptor (https://github.com/xscriptor)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1a1a1a",
+      "ink": "#ffffff",
+      "comment": "#6272a4",
+      "marks": {
+        "base08": "#ff5555",
+        "base09": "#ff9c7c",
+        "base0A": "#ffe4a3",
+        "base0B": "#b8e6a0",
+        "base0C": "#8be9fd",
+        "base0D": "#bd93f9",
+        "base0E": "#ff9aa2"
+      }
+    },
+    {
+      "file": "base16/precious-dark-eleven.yaml",
+      "name": "Precious Dark Eleven",
+      "author": "4lex4 <4lex49@zoho.com>",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1c1e20",
+      "ink": "#b8b7b6",
+      "comment": "#858585",
+      "marks": {
+        "base08": "#ff8782",
+        "base09": "#ea9755",
+        "base0A": "#d0a543",
+        "base0B": "#95b658",
+        "base0C": "#42bda7",
+        "base0D": "#68b0ee",
+        "base0E": "#b799fe"
+      }
+    },
+    {
+      "file": "base16/precious-light-warm.yaml",
+      "name": "Precious Light Warm",
+      "author": "4lex4 <4lex49@zoho.com>",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#fff5e5",
+      "ink": "#4e5359",
+      "comment": "#7f8080",
+      "marks": {
+        "base08": "#b14745",
+        "base09": "#a25600",
+        "base0A": "#876500",
+        "base0B": "#557300",
+        "base0C": "#0e7767",
+        "base0D": "#246da5",
+        "base0E": "#7a50c6"
+      }
+    },
+    {
+      "file": "base16/primer-dark-dimmed.yaml",
+      "name": "Primer Dark Dimmed",
+      "author": "Jimmy Lin",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1c2128",
+      "ink": "#909dab",
+      "comment": "#545d68",
+      "marks": {
+        "base08": "#f47067",
+        "base09": "#e0823d",
+        "base0A": "#c69026",
+        "base0B": "#57ab5a",
+        "base0C": "#96d0ff",
+        "base0D": "#539bf5",
+        "base0E": "#e275ad"
+      }
+    },
+    {
+      "file": "base16/primer-dark.yaml",
+      "name": "Primer Dark",
+      "author": "Jimmy Lin",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#010409",
+      "ink": "#b1bac4",
+      "comment": "#484f58",
+      "marks": {
+        "base08": "#ff7b72",
+        "base09": "#f0883e",
+        "base0A": "#d29922",
+        "base0B": "#3fb950",
+        "base0C": "#a5d6ff",
+        "base0D": "#58a6ff",
+        "base0E": "#f778ba"
+      }
+    },
+    {
+      "file": "base16/primer-light.yaml",
+      "name": "Primer Light",
+      "author": "Jimmy Lin",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#fafbfc",
+      "ink": "#2f363d",
+      "comment": "#959da5",
+      "marks": {
+        "base08": "#d73a49",
+        "base09": "#f66a0a",
+        "base0A": "#ffd33d",
+        "base0B": "#28a745",
+        "base0C": "#79b8ff",
+        "base0D": "#0366d6",
+        "base0E": "#ea4aaa"
+      }
+    },
+    {
+      "file": "base16/purpledream.yaml",
+      "name": "Purpledream",
+      "author": "malet",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#100510",
+      "ink": "#ddd0dd",
+      "comment": "#605060",
+      "marks": {
+        "base08": "#ff1d0d",
+        "base09": "#ccae14",
+        "base0A": "#f000a0",
+        "base0B": "#14cc64",
+        "base0C": "#0075b0",
+        "base0D": "#00a0f0",
+        "base0E": "#b000d0"
+      }
+    },
+    {
+      "file": "base16/qualia.yaml",
+      "name": "Qualia",
+      "author": "isaacwhanson",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#101010",
+      "ink": "#c0c0c0",
+      "comment": "#454545",
+      "marks": {
+        "base08": "#efa6a2",
+        "base09": "#a3b8ef",
+        "base0A": "#e6a3dc",
+        "base0B": "#80c990",
+        "base0C": "#c8c874",
+        "base0D": "#50cacd",
+        "base0E": "#e0af85"
+      }
+    },
+    {
+      "file": "base16/railscasts.yaml",
+      "name": "Railscasts",
+      "author": "Ryan Bates (http://railscasts.com)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#2b2b2b",
+      "ink": "#e6e1dc",
+      "comment": "#5a647e",
+      "marks": {
+        "base08": "#da4939",
+        "base09": "#cc7833",
+        "base0A": "#ffc66d",
+        "base0B": "#a5c261",
+        "base0C": "#519f50",
+        "base0D": "#6d9cbe",
+        "base0E": "#b6b3eb"
+      }
+    },
+    {
+      "file": "base16/rebecca.yaml",
+      "name": "Rebecca",
+      "author": "Victor Borja (http://github.com/vic) based on Rebecca Theme (http://github.com/vic/rebecca-theme)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#292a44",
+      "ink": "#f1eff8",
+      "comment": "#666699",
+      "marks": {
+        "base08": "#a0a0c5",
+        "base09": "#efe4a1",
+        "base0A": "#ae81ff",
+        "base0B": "#6dfedf",
+        "base0C": "#8eaee0",
+        "base0D": "#2de0a7",
+        "base0E": "#7aa5ff"
+      }
+    },
+    {
+      "file": "base16/rose-pine-dawn.yaml",
+      "name": "Rosé Pine Dawn",
+      "author": "Emilia Dunfelt <edun@dunfelt.se>",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#faf4ed",
+      "ink": "#575279",
+      "comment": "#9893a5",
+      "marks": {
+        "base08": "#b4637a",
+        "base09": "#ea9d34",
+        "base0A": "#d7827e",
+        "base0B": "#286983",
+        "base0C": "#56949f",
+        "base0D": "#907aa9",
+        "base0E": "#ea9d34"
+      }
+    },
+    {
+      "file": "base16/rose-pine-moon.yaml",
+      "name": "Rosé Pine Moon",
+      "author": "Emilia Dunfelt <edun@dunfelt.se>",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#232136",
+      "ink": "#e0def4",
+      "comment": "#6e6a86",
+      "marks": {
+        "base08": "#eb6f92",
+        "base09": "#f6c177",
+        "base0A": "#ea9a97",
+        "base0B": "#3e8fb0",
+        "base0C": "#9ccfd8",
+        "base0D": "#c4a7e7",
+        "base0E": "#f6c177"
+      }
+    },
+    {
+      "file": "base16/rose-pine.yaml",
+      "name": "Rosé Pine",
+      "author": "Emilia Dunfelt <edun@dunfelt.se>",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#191724",
+      "ink": "#e0def4",
+      "comment": "#6e6a86",
+      "marks": {
+        "base08": "#eb6f92",
+        "base09": "#f6c177",
+        "base0A": "#ebbcba",
+        "base0B": "#31748f",
+        "base0C": "#9ccfd8",
+        "base0D": "#c4a7e7",
+        "base0E": "#f6c177"
+      }
+    },
+    {
+      "file": "base16/saga.yaml",
+      "name": "SAGA",
+      "author": "https://github.com/SAGAtheme/SAGA",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#05080a",
+      "ink": "#dce2f7",
+      "comment": "#141f27",
+      "marks": {
+        "base08": "#ffd4e9",
+        "base09": "#fbcbae",
+        "base0A": "#fbebc8",
+        "base0B": "#f7ddff",
+        "base0C": "#c5edc1",
+        "base0D": "#c9fff7",
+        "base0E": "#dcc3f9"
+      }
+    },
+    {
+      "file": "base16/sagelight.yaml",
+      "name": "Sagelight",
+      "author": "Carter Veldhuizen",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f8f8f8",
+      "ink": "#383838",
+      "comment": "#b8b8b8",
+      "marks": {
+        "base08": "#fa8480",
+        "base09": "#ffaa61",
+        "base0A": "#ffdc61",
+        "base0B": "#a0d2c8",
+        "base0C": "#a2d6f5",
+        "base0D": "#a0a7d2",
+        "base0E": "#c8a0d2"
+      }
+    },
+    {
+      "file": "base16/sakura.yaml",
+      "name": "Sakura",
+      "author": "Misterio77 (http://github.com/Misterio77)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#feedf3",
+      "ink": "#564448",
+      "comment": "#755f64",
+      "marks": {
+        "base08": "#df2d52",
+        "base09": "#f6661e",
+        "base0A": "#c29461",
+        "base0B": "#2e916d",
+        "base0C": "#1d8991",
+        "base0D": "#006e93",
+        "base0E": "#5e2180"
+      }
+    },
+    {
+      "file": "base16/sandcastle.yaml",
+      "name": "Sandcastle",
+      "author": "George Essig (https://github.com/gessig)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#282c34",
+      "ink": "#a89984",
+      "comment": "#665c54",
+      "marks": {
+        "base08": "#83a598",
+        "base09": "#a07e3b",
+        "base0A": "#a07e3b",
+        "base0B": "#528b8b",
+        "base0C": "#83a598",
+        "base0D": "#83a598",
+        "base0E": "#d75f5f"
+      }
+    },
+    {
+      "file": "base16/selenized-black.yaml",
+      "name": "selenized-black",
+      "author": "Jan Warchol (https://github.com/jan-warchol/selenized) / adapted to base16 by ali",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#181818",
+      "ink": "#b9b9b9",
+      "comment": "#777777",
+      "marks": {
+        "base08": "#ed4a46",
+        "base09": "#e67f43",
+        "base0A": "#dbb32d",
+        "base0B": "#70b433",
+        "base0C": "#3fc5b7",
+        "base0D": "#368aeb",
+        "base0E": "#a580e2"
+      }
+    },
+    {
+      "file": "base16/selenized-dark.yaml",
+      "name": "selenized-dark",
+      "author": "Jan Warchol (https://github.com/jan-warchol/selenized) / adapted to base16 by ali",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#103c48",
+      "ink": "#adbcbc",
+      "comment": "#72898f",
+      "marks": {
+        "base08": "#fa5750",
+        "base09": "#ed8649",
+        "base0A": "#dbb32d",
+        "base0B": "#75b938",
+        "base0C": "#41c7b9",
+        "base0D": "#4695f7",
+        "base0E": "#af88eb"
+      }
+    },
+    {
+      "file": "base16/selenized-light.yaml",
+      "name": "selenized-light",
+      "author": "Jan Warchol (https://github.com/jan-warchol/selenized) / adapted to base16 by ali",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#fbf3db",
+      "ink": "#53676d",
+      "comment": "#909995",
+      "marks": {
+        "base08": "#cc1729",
+        "base09": "#bc5819",
+        "base0A": "#a78300",
+        "base0B": "#428b00",
+        "base0C": "#00978a",
+        "base0D": "#006dce",
+        "base0E": "#825dc0"
+      }
+    },
+    {
+      "file": "base16/selenized-white.yaml",
+      "name": "selenized-white",
+      "author": "Jan Warchol (https://github.com/jan-warchol/selenized) / adapted to base16 by ali",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#ffffff",
+      "ink": "#474747",
+      "comment": "#878787",
+      "marks": {
+        "base08": "#bf0000",
+        "base09": "#ba3700",
+        "base0A": "#af8500",
+        "base0B": "#008400",
+        "base0C": "#009a8a",
+        "base0D": "#0054cf",
+        "base0E": "#6b40c3"
+      }
+    },
+    {
+      "file": "base16/sequoia-monochrome-dark.yaml",
+      "name": "Sequoia Monochrome Dark",
+      "author": "Micheal Andreuzza (https://michaelandreuzza.com/)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#0f1014",
+      "ink": "#868690",
+      "comment": "#43444d",
+      "marks": {
+        "base08": "#999eb2",
+        "base09": "#999eb2",
+        "base0A": "#d3d5de",
+        "base0B": "#626983",
+        "base0C": "#b6bac8",
+        "base0D": "#7c829d",
+        "base0E": "#d3d5de"
+      }
+    },
+    {
+      "file": "base16/sequoia-monochrome-light.yaml",
+      "name": "Sequoia Monochrome Light",
+      "author": "Micheal Andreuzza (https://michaelandreuzza.com/)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#edeef2",
+      "ink": "#282930",
+      "comment": "#9da2ad",
+      "marks": {
+        "base08": "#525666",
+        "base09": "#525666",
+        "base0A": "#50535e",
+        "base0B": "#2e3038",
+        "base0C": "#454752",
+        "base0D": "#5f6370",
+        "base0E": "#50535e"
+      }
+    },
+    {
+      "file": "base16/sequoia-moonlight-dark.yaml",
+      "name": "Sequoia Moonlight Dark",
+      "author": "Micheal Andreuzza (https://michaelandreuzza.com/)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#0f1014",
+      "ink": "#868690",
+      "comment": "#43444d",
+      "marks": {
+        "base08": "#f58ee0",
+        "base09": "#f58ee0",
+        "base0A": "#9898a6",
+        "base0B": "#8eb6f5",
+        "base0C": "#ffbb88",
+        "base0D": "#c58fff",
+        "base0E": "#9898a6"
+      }
+    },
+    {
+      "file": "base16/sequoia-moonlight-light.yaml",
+      "name": "Sequoia Moonlight Light",
+      "author": "Micheal Andreuzza (https://michaelandreuzza.com/)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#edeef2",
+      "ink": "#282930",
+      "comment": "#565760",
+      "marks": {
+        "base08": "#c94da8",
+        "base09": "#c94da8",
+        "base0A": "#6a6a78",
+        "base0B": "#4a85d4",
+        "base0C": "#d9884a",
+        "base0D": "#9a5fd9",
+        "base0E": "#6a6a78"
+      }
+    },
+    {
+      "file": "base16/sequoia-retro-dark.yaml",
+      "name": "Sequoia Retro Dark",
+      "author": "Micheal Andreuzza (https://michaelandreuzza.com/)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#0f1014",
+      "ink": "#868690",
+      "comment": "#43444d",
+      "marks": {
+        "base08": "#829fa7",
+        "base09": "#829fa7",
+        "base0A": "#da674b",
+        "base0B": "#648f68",
+        "base0C": "#a27e57",
+        "base0D": "#5c87a4",
+        "base0E": "#da674b"
+      }
+    },
+    {
+      "file": "base16/sequoia-retro-light.yaml",
+      "name": "Sequoia Retro Light",
+      "author": "Micheal Andreuzza (https://michaelandreuzza.com/)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#edeef2",
+      "ink": "#282930",
+      "comment": "#565760",
+      "marks": {
+        "base08": "#5f7982",
+        "base09": "#5f7982",
+        "base0A": "#bf5238",
+        "base0B": "#4a704e",
+        "base0C": "#8a6539",
+        "base0D": "#456a82",
+        "base0E": "#bf5238"
+      }
+    },
+    {
+      "file": "base16/serendipity-midnight.yaml",
+      "name": "Serendipity Midnight",
+      "author": "Micheal Andreuzza (https://michaelandreuzza.com/)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#151726",
+      "ink": "#dee0ef",
+      "comment": "#6b6d7c",
+      "marks": {
+        "base08": "#ee8679",
+        "base09": "#ee8679",
+        "base0A": "#a78bfa",
+        "base0B": "#5ba2d0",
+        "base0C": "#f8d2c9",
+        "base0D": "#94b8ff",
+        "base0E": "#a78bfa"
+      }
+    },
+    {
+      "file": "base16/serendipity-morning.yaml",
+      "name": "Serendipity Morning",
+      "author": "Micheal Andreuzza (https://michaelandreuzza.com/)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f6f7fb",
+      "ink": "#3f4363",
+      "comment": "#6d7296",
+      "marks": {
+        "base08": "#c25a4d",
+        "base09": "#c25a4d",
+        "base0A": "#785fd0",
+        "base0B": "#2f7aab",
+        "base0C": "#e58678",
+        "base0D": "#6288d8",
+        "base0E": "#785fd0"
+      }
+    },
+    {
+      "file": "base16/serendipity-sunset.yaml",
+      "name": "Serendipity Sunset",
+      "author": "Micheal Andreuzza (https://michaelandreuzza.com/)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#202231",
+      "ink": "#dee0ef",
+      "comment": "#8d8f9e",
+      "marks": {
+        "base08": "#d1918f",
+        "base09": "#d1918f",
+        "base0A": "#a392dc",
+        "base0B": "#709bbd",
+        "base0C": "#d6b4b4",
+        "base0D": "#a0b6e8",
+        "base0E": "#a392dc"
+      }
+    },
+    {
+      "file": "base16/seti.yaml",
+      "name": "Seti UI",
+      "author": "",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#151718",
+      "ink": "#d6d6d6",
+      "comment": "#41535b",
+      "marks": {
+        "base08": "#cd3f45",
+        "base09": "#db7b55",
+        "base0A": "#e6cd69",
+        "base0B": "#9fca56",
+        "base0C": "#55dbbe",
+        "base0D": "#55b5db",
+        "base0E": "#a074c4"
+      }
+    },
+    {
+      "file": "base16/shades-of-purple.yaml",
+      "name": "Shades of Purple",
+      "author": "Iolar Demartini Junior (http://github.com/demartini), based on Shades of Purple Theme (https://github.com/ahmadawais/shades-of-purple-vscode)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1e1e3f",
+      "ink": "#c7c7c7",
+      "comment": "#808080",
+      "marks": {
+        "base08": "#d90429",
+        "base09": "#f92a1c",
+        "base0A": "#ffe700",
+        "base0B": "#3ad900",
+        "base0C": "#00c5c7",
+        "base0D": "#6943ff",
+        "base0E": "#ff2c70"
+      }
+    },
+    {
+      "file": "base16/shadesmear-dark.yaml",
+      "name": "ShadeSmear Dark",
+      "author": "Kyle Giammarco (http://kyle.giammar.co)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#232323",
+      "ink": "#dbdbdb",
+      "comment": "#c0c0c0",
+      "marks": {
+        "base08": "#cc5450",
+        "base09": "#a64270",
+        "base0A": "#307878",
+        "base0B": "#71983b",
+        "base0C": "#c57d42",
+        "base0D": "#376388",
+        "base0E": "#d7ab54"
+      }
+    },
+    {
+      "file": "base16/shadesmear-light.yaml",
+      "name": "ShadeSmear Light",
+      "author": "Kyle Giammarco (http://kyle.giammar.co)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#dbdbdb",
+      "ink": "#232323",
+      "comment": "#4e4e4e",
+      "marks": {
+        "base08": "#cc5450",
+        "base09": "#a64270",
+        "base0A": "#307878",
+        "base0B": "#71983b",
+        "base0C": "#c57d42",
+        "base0D": "#376388",
+        "base0E": "#d7ab54"
+      }
+    },
+    {
+      "file": "base16/shapeshifter.yaml",
+      "name": "Shapeshifter",
+      "author": "Tyler Benziger (http://tybenz.com)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f9f9f9",
+      "ink": "#102015",
+      "comment": "#555555",
+      "marks": {
+        "base08": "#e92f2f",
+        "base09": "#e09448",
+        "base0A": "#dddd13",
+        "base0B": "#0ed839",
+        "base0C": "#23edda",
+        "base0D": "#3b48e3",
+        "base0E": "#f996e2"
+      }
+    },
+    {
+      "file": "base16/silk-dark.yaml",
+      "name": "Silk Dark",
+      "author": "Gabriel Fontes (https://github.com/Misterio77)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#0e3c46",
+      "ink": "#c7dbdd",
+      "comment": "#587073",
+      "marks": {
+        "base08": "#fb6953",
+        "base09": "#fcab74",
+        "base0A": "#fce380",
+        "base0B": "#73d8ad",
+        "base0C": "#3fb2b9",
+        "base0D": "#46bddd",
+        "base0E": "#756b8a"
+      }
+    },
+    {
+      "file": "base16/silk-light.yaml",
+      "name": "Silk Light",
+      "author": "Gabriel Fontes (https://github.com/Misterio77)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#e9f1ef",
+      "ink": "#385156",
+      "comment": "#5c787b",
+      "marks": {
+        "base08": "#cf432e",
+        "base09": "#d27f46",
+        "base0A": "#cfad25",
+        "base0B": "#6ca38c",
+        "base0C": "#329ca2",
+        "base0D": "#39aac9",
+        "base0E": "#6e6582"
+      }
+    },
+    {
+      "file": "base16/snazzy.yaml",
+      "name": "Snazzy",
+      "author": "Chawye Hsu (https://github.com/chawyehsu), based on Hyper Snazzy Theme (https://github.com/sindresorhus/hyper-snazzy)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#282a36",
+      "ink": "#e2e4e5",
+      "comment": "#78787e",
+      "marks": {
+        "base08": "#ff5c57",
+        "base09": "#ff9f43",
+        "base0A": "#f3f99d",
+        "base0B": "#5af78e",
+        "base0C": "#9aedfe",
+        "base0D": "#57c7ff",
+        "base0E": "#ff6ac1"
+      }
+    },
+    {
+      "file": "base16/solarflare-light.yaml",
+      "name": "Solar Flare Light",
+      "author": "Chuck Harmston (https://chuck.harmston.ch)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f5f7fa",
+      "ink": "#586875",
+      "comment": "#85939e",
+      "marks": {
+        "base08": "#ef5253",
+        "base09": "#e66b2b",
+        "base0A": "#e4b51c",
+        "base0B": "#7cc844",
+        "base0C": "#52cbb0",
+        "base0D": "#33b5e1",
+        "base0E": "#a363d5"
+      }
+    },
+    {
+      "file": "base16/solarflare.yaml",
+      "name": "Solar Flare",
+      "author": "Chuck Harmston (https://chuck.harmston.ch)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#18262f",
+      "ink": "#a6afb8",
+      "comment": "#667581",
+      "marks": {
+        "base08": "#ef5253",
+        "base09": "#e66b2b",
+        "base0A": "#e4b51c",
+        "base0B": "#7cc844",
+        "base0C": "#52cbb0",
+        "base0D": "#33b5e1",
+        "base0E": "#a363d5"
+      }
+    },
+    {
+      "file": "base16/solarized-dark.yaml",
+      "name": "Solarized Dark",
+      "author": "Ethan Schoonover (modified by aramisgithub)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#002b36",
+      "ink": "#93a1a1",
+      "comment": "#657b83",
+      "marks": {
+        "base08": "#dc322f",
+        "base09": "#cb4b16",
+        "base0A": "#b58900",
+        "base0B": "#859900",
+        "base0C": "#2aa198",
+        "base0D": "#268bd2",
+        "base0E": "#6c71c4"
+      }
+    },
+    {
+      "file": "base16/solarized-light.yaml",
+      "name": "Solarized Light",
+      "author": "Ethan Schoonover (modified by aramisgithub)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#fdf6e3",
+      "ink": "#586e75",
+      "comment": "#839496",
+      "marks": {
+        "base08": "#dc322f",
+        "base09": "#cb4b16",
+        "base0A": "#b58900",
+        "base0B": "#859900",
+        "base0C": "#2aa198",
+        "base0D": "#268bd2",
+        "base0E": "#6c71c4"
+      }
+    },
+    {
+      "file": "base16/spaceduck.yaml",
+      "name": "Spaceduck",
+      "author": "Guillermo Rodriguez (https://github.com/pineapplegiant), packaged by Gabriel Fontes (https://github.com/Misterio77)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#16172d",
+      "ink": "#ecf0c1",
+      "comment": "#686f9a",
+      "marks": {
+        "base08": "#e33400",
+        "base09": "#e39400",
+        "base0A": "#f2ce00",
+        "base0B": "#5ccc96",
+        "base0C": "#00a3cc",
+        "base0D": "#7a5ccc",
+        "base0E": "#b3a1e6"
+      }
+    },
+    {
+      "file": "base16/spacemacs.yaml",
+      "name": "Spacemacs",
+      "author": "Nasser Alshammari (https://github.com/nashamri/spacemacs-theme)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1f2022",
+      "ink": "#a3a3a3",
+      "comment": "#585858",
+      "marks": {
+        "base08": "#f2241f",
+        "base09": "#ffa500",
+        "base0A": "#b1951d",
+        "base0B": "#67b11d",
+        "base0C": "#2d9574",
+        "base0D": "#4f97d7",
+        "base0E": "#a31db1"
+      }
+    },
+    {
+      "file": "base16/sparky.yaml",
+      "name": "Sparky",
+      "author": "Leila Sother (https://github.com/mixcoac)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#072b31",
+      "ink": "#f4f5f0",
+      "comment": "#003b49",
+      "marks": {
+        "base08": "#ff585d",
+        "base09": "#ff8f1c",
+        "base0A": "#fbdd40",
+        "base0B": "#78d64b",
+        "base0C": "#2dccd3",
+        "base0D": "#4698cb",
+        "base0E": "#d59ed7"
+      }
+    },
+    {
+      "file": "base16/standardized-dark.yaml",
+      "name": "standardized-dark",
+      "author": "ali (https://github.com/ali-githb/base16-standardized-scheme)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#222222",
+      "ink": "#c0c0c0",
+      "comment": "#898989",
+      "marks": {
+        "base08": "#e15d67",
+        "base09": "#fc804e",
+        "base0A": "#e1b31a",
+        "base0B": "#5db129",
+        "base0C": "#21c992",
+        "base0D": "#00a3f2",
+        "base0E": "#b46ee0"
+      }
+    },
+    {
+      "file": "base16/standardized-light.yaml",
+      "name": "standardized-light",
+      "author": "ali (https://github.com/ali-githb/base16-standardized-scheme)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#ffffff",
+      "ink": "#444444",
+      "comment": "#767676",
+      "marks": {
+        "base08": "#d03e3e",
+        "base09": "#d7691d",
+        "base0A": "#ad8200",
+        "base0B": "#31861f",
+        "base0C": "#00998f",
+        "base0D": "#3173c5",
+        "base0E": "#9e57c2"
+      }
+    },
+    {
+      "file": "base16/stella.yaml",
+      "name": "Stella",
+      "author": "Shrimpram",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#2b213c",
+      "ink": "#998bad",
+      "comment": "#655978",
+      "marks": {
+        "base08": "#c79987",
+        "base09": "#8865c6",
+        "base0A": "#c7c691",
+        "base0B": "#acc79b",
+        "base0C": "#9bc7bf",
+        "base0D": "#a5aad4",
+        "base0E": "#c594ff"
+      }
+    },
+    {
+      "file": "base16/still-alive.yaml",
+      "name": "Still Alive",
+      "author": "Derrick McKee (derrick.mckee@gmail.com), Tinted Theming (https://github.com/tinted-theming)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f0f0f0",
+      "ink": "#4c383b",
+      "comment": "#a3a3a3",
+      "marks": {
+        "base08": "#d80000",
+        "base09": "#f0d848",
+        "base0A": "#fff018",
+        "base0B": "#30a860",
+        "base0C": "#36d3ff",
+        "base0D": "#365eff",
+        "base0E": "#9036ff"
+      }
+    },
+    {
+      "file": "base16/stranger-theme-dimension-x.yaml",
+      "name": "Stranger Theme Dimension X",
+      "author": "Stranger Theme (https://github.com/stranger-theme/stranger-theme)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1e1a1a",
+      "ink": "#e8d5d5",
+      "comment": "#9a7c7c",
+      "marks": {
+        "base08": "#ff6b6b",
+        "base09": "#ff6b6b",
+        "base0A": "#d19a66",
+        "base0B": "#8fae7e",
+        "base0C": "#7fb5b0",
+        "base0D": "#c678dd",
+        "base0E": "#ff55aa"
+      }
+    },
+    {
+      "file": "base16/stranger-theme-starcourt.yaml",
+      "name": "Stranger Theme Starcourt",
+      "author": "Stranger Theme (https://github.com/stranger-theme/stranger-theme)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1a1a2e",
+      "ink": "#eaeaea",
+      "comment": "#8c77c3",
+      "marks": {
+        "base08": "#ff6b6b",
+        "base09": "#ffb347",
+        "base0A": "#ffd700",
+        "base0B": "#00fa9a",
+        "base0C": "#00ced1",
+        "base0D": "#ba55d3",
+        "base0E": "#ff1493"
+      }
+    },
+    {
+      "file": "base16/stranger-theme-the-lab.yaml",
+      "name": "Stranger Theme The Lab",
+      "author": "Stranger Theme (https://github.com/stranger-theme/stranger-theme)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1a1d26",
+      "ink": "#e0e5ec",
+      "comment": "#73879c",
+      "marks": {
+        "base08": "#ff4136",
+        "base09": "#ff851b",
+        "base0A": "#ffdc00",
+        "base0B": "#2ecc40",
+        "base0C": "#39cccc",
+        "base0D": "#7fdbff",
+        "base0E": "#b10dc9"
+      }
+    },
+    {
+      "file": "base16/stranger-theme-tigers.yaml",
+      "name": "Stranger Theme Tigers",
+      "author": "Stranger Theme (https://github.com/stranger-theme/stranger-theme)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#181e18",
+      "ink": "#f5f5f5",
+      "comment": "#758975",
+      "marks": {
+        "base08": "#cc6666",
+        "base09": "#de935f",
+        "base0A": "#f0c674",
+        "base0B": "#b5bd68",
+        "base0C": "#8abeb7",
+        "base0D": "#81a2be",
+        "base0E": "#b294bb"
+      }
+    },
+    {
+      "file": "base16/summercamp.yaml",
+      "name": "summercamp",
+      "author": "zoe firi (zoefiri.github.io)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1c1810",
+      "ink": "#736e55",
+      "comment": "#504b38",
+      "marks": {
+        "base08": "#e35142",
+        "base09": "#fba11b",
+        "base0A": "#f2ff27",
+        "base0B": "#5ceb5a",
+        "base0C": "#5aebbc",
+        "base0D": "#489bf0",
+        "base0E": "#ff8080"
+      }
+    },
+    {
+      "file": "base16/summerfruit-dark.yaml",
+      "name": "Summerfruit Dark",
+      "author": "Christopher Corley (http://christop.club/)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#151515",
+      "ink": "#d0d0d0",
+      "comment": "#505050",
+      "marks": {
+        "base08": "#ff0086",
+        "base09": "#fd8900",
+        "base0A": "#aba800",
+        "base0B": "#00c918",
+        "base0C": "#1faaaa",
+        "base0D": "#3777e6",
+        "base0E": "#ad00a1"
+      }
+    },
+    {
+      "file": "base16/summerfruit-light.yaml",
+      "name": "Summerfruit Light",
+      "author": "Christopher Corley (http://christop.club/)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#ffffff",
+      "ink": "#101010",
+      "comment": "#b0b0b0",
+      "marks": {
+        "base08": "#ff0086",
+        "base09": "#fd8900",
+        "base0A": "#aba800",
+        "base0B": "#00c918",
+        "base0C": "#1faaaa",
+        "base0D": "#3777e6",
+        "base0E": "#ad00a1"
+      }
+    },
+    {
+      "file": "base16/swamp-dark.yaml",
+      "name": "Swamp Dark",
+      "author": "Masroof Maindak (https://github.com/masroof-maindak)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#242015",
+      "ink": "#d2c3a4",
+      "comment": "#5f4e41",
+      "marks": {
+        "base08": "#db930d",
+        "base09": "#ebe0bb",
+        "base0A": "#a82d56",
+        "base0B": "#7a7653",
+        "base0C": "#db930d",
+        "base0D": "#c1666b",
+        "base0E": "#91506c"
+      }
+    },
+    {
+      "file": "base16/swamp-light.yaml",
+      "name": "Swamp Light",
+      "author": "Masroof Maindak (https://github.com/masroof-maindak)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f1e3d1",
+      "ink": "#64513e",
+      "comment": "#b5a492",
+      "marks": {
+        "base08": "#d09700",
+        "base09": "#64513e",
+        "base0A": "#993333",
+        "base0B": "#908d6a",
+        "base0C": "#d09700",
+        "base0D": "#bf7979",
+        "base0E": "#9e5581"
+      }
+    },
+    {
+      "file": "base16/synth-midnight-dark.yaml",
+      "name": "Synth Midnight Terminal Dark",
+      "author": "Michaël Ball (http://github.com/michael-ball/)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#050608",
+      "ink": "#c1c3c4",
+      "comment": "#474849",
+      "marks": {
+        "base08": "#b53b50",
+        "base09": "#ea770d",
+        "base0A": "#c9d364",
+        "base0B": "#06ea61",
+        "base0C": "#42fff9",
+        "base0D": "#03aeff",
+        "base0E": "#ea5ce2"
+      }
+    },
+    {
+      "file": "base16/synth-midnight-light.yaml",
+      "name": "Synth Midnight Terminal Light",
+      "author": "Michaël Ball (http://github.com/michael-ball/)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#dddfe0",
+      "ink": "#28292a",
+      "comment": "#a3a5a6",
+      "marks": {
+        "base08": "#b53b50",
+        "base09": "#ea770d",
+        "base0A": "#c9d364",
+        "base0B": "#06ea61",
+        "base0C": "#42fff9",
+        "base0D": "#03aeff",
+        "base0E": "#ea5ce2"
+      }
+    },
+    {
+      "file": "base16/tango.yaml",
+      "name": "Tango",
+      "author": "@Schnouki, based on the Tango Desktop Project",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#2e3436",
+      "ink": "#d3d7cf",
+      "comment": "#555753",
+      "marks": {
+        "base08": "#cc0000",
+        "base09": "#ef2929",
+        "base0A": "#c4a000",
+        "base0B": "#4e9a06",
+        "base0C": "#06989a",
+        "base0D": "#3465a4",
+        "base0E": "#75507b"
+      }
+    },
+    {
+      "file": "base16/tarot.yaml",
+      "name": "tarot",
+      "author": "ed (https://codeberg.org/ed)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#0e091d",
+      "ink": "#aa556f",
+      "comment": "#74316b",
+      "marks": {
+        "base08": "#c53253",
+        "base09": "#ea4d60",
+        "base0A": "#ff6565",
+        "base0B": "#a68e5a",
+        "base0C": "#8c9785",
+        "base0D": "#6e6080",
+        "base0E": "#a45782"
+      }
+    },
+    {
+      "file": "base16/tender.yaml",
+      "name": "tender",
+      "author": "Jacobo Tabernero (https://github/com/jacoborus/tender.vim)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#282828",
+      "ink": "#eeeeee",
+      "comment": "#4c4c4c",
+      "marks": {
+        "base08": "#f43753",
+        "base09": "#dc9656",
+        "base0A": "#ffc24b",
+        "base0B": "#c9d05c",
+        "base0C": "#73cef4",
+        "base0D": "#b3deef",
+        "base0E": "#d3b987"
+      }
+    },
+    {
+      "file": "base16/terafox.yaml",
+      "name": "terafox",
+      "author": "EdenEast (https://github.com/EdenEast)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#152528",
+      "ink": "#e6eaea",
+      "comment": "#4e5157",
+      "marks": {
+        "base08": "#e85c51",
+        "base09": "#ff8349",
+        "base0A": "#fda47f",
+        "base0B": "#7aa4a1",
+        "base0C": "#a1cdd8",
+        "base0D": "#5a93aa",
+        "base0E": "#ad5c7c"
+      }
+    },
+    {
+      "file": "base16/terracotta-dark.yaml",
+      "name": "Terracotta Dark",
+      "author": "Alexander Rossell Hayes (https://github.com/rossellhayes)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#241d1a",
+      "ink": "#b8a59d",
+      "comment": "#594740",
+      "marks": {
+        "base08": "#f6998f",
+        "base09": "#ffa888",
+        "base0A": "#ffc37a",
+        "base0B": "#b6c68a",
+        "base0C": "#c0bcdb",
+        "base0D": "#b0a4c3",
+        "base0E": "#d8a2b0"
+      }
+    },
+    {
+      "file": "base16/terracotta.yaml",
+      "name": "Terracotta",
+      "author": "Alexander Rossell Hayes (https://github.com/rossellhayes)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#efeae8",
+      "ink": "#473731",
+      "comment": "#c0aca4",
+      "marks": {
+        "base08": "#a75045",
+        "base09": "#bd6942",
+        "base0A": "#ce943e",
+        "base0B": "#7a894a",
+        "base0C": "#847f9e",
+        "base0D": "#625574",
+        "base0E": "#8d5968"
+      }
+    },
+    {
+      "file": "base16/tinta.yaml",
+      "name": "Tinta",
+      "author": "Teshre",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#101012",
+      "ink": "#d8d6d0",
+      "comment": "#62626a",
+      "marks": {
+        "base08": "#d0726a",
+        "base09": "#e8843a",
+        "base0A": "#c8b86a",
+        "base0B": "#9aa890",
+        "base0C": "#80b8b4",
+        "base0D": "#8a9ab0",
+        "base0E": "#b0a0b8"
+      }
+    },
+    {
+      "file": "base16/tokio.yaml",
+      "name": "Tokio",
+      "author": "xscriptor (https://github.com/xscriptor)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1c1c1d",
+      "ink": "#f7f1ff",
+      "comment": "#78757c",
+      "marks": {
+        "base08": "#fc618d",
+        "base09": "#fca37a",
+        "base0A": "#fce566",
+        "base0B": "#7bd88f",
+        "base0C": "#5ad4e6",
+        "base0D": "#fd9353",
+        "base0E": "#948ae3"
+      }
+    },
+    {
+      "file": "base16/tokyo-city-dark.yaml",
+      "name": "Tokyo City Dark",
+      "author": "Michaël Ball",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#171d23",
+      "ink": "#d8e2ec",
+      "comment": "#526270",
+      "marks": {
+        "base08": "#f7768e",
+        "base09": "#ff9e64",
+        "base0A": "#b7c5d3",
+        "base0B": "#9ece6a",
+        "base0C": "#89ddff",
+        "base0D": "#7aa2f7",
+        "base0E": "#bb9af7"
+      }
+    },
+    {
+      "file": "base16/tokyo-city-light.yaml",
+      "name": "Tokyo City Light",
+      "author": "Michaël Ball",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#fbfbfd",
+      "ink": "#343b59",
+      "comment": "#9699a3",
+      "marks": {
+        "base08": "#8c4351",
+        "base09": "#965027",
+        "base0A": "#4c505e",
+        "base0B": "#485e30",
+        "base0C": "#4c505e",
+        "base0D": "#34548a",
+        "base0E": "#5a4a78"
+      }
+    },
+    {
+      "file": "base16/tokyo-city-terminal-dark.yaml",
+      "name": "Tokyo City Terminal Dark",
+      "author": "Michaël Ball",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#171d23",
+      "ink": "#d8e2ec",
+      "comment": "#526270",
+      "marks": {
+        "base08": "#d95468",
+        "base09": "#ff9e64",
+        "base0A": "#ebbf83",
+        "base0B": "#8bd49c",
+        "base0C": "#70e1e8",
+        "base0D": "#539afc",
+        "base0E": "#b62d65"
+      }
+    },
+    {
+      "file": "base16/tokyo-city-terminal-light.yaml",
+      "name": "Tokyo City Terminal Light",
+      "author": "Michaël Ball",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#fbfbfd",
+      "ink": "#28323a",
+      "comment": "#b7c5d3",
+      "marks": {
+        "base08": "#8c4351",
+        "base09": "#965027",
+        "base0A": "#8f5e15",
+        "base0B": "#33635c",
+        "base0C": "#0f4b6e",
+        "base0D": "#34548a",
+        "base0E": "#5a4a78"
+      }
+    },
+    {
+      "file": "base16/tokyo-night-dark.yaml",
+      "name": "Tokyo Night Dark",
+      "author": "Michaël Ball",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1a1b26",
+      "ink": "#a9b1d6",
+      "comment": "#444b6a",
+      "marks": {
+        "base08": "#c0caf5",
+        "base09": "#a9b1d6",
+        "base0A": "#0db9d7",
+        "base0B": "#9ece6a",
+        "base0C": "#b4f9f8",
+        "base0D": "#2ac3de",
+        "base0E": "#bb9af7"
+      }
+    },
+    {
+      "file": "base16/tokyo-night-light.yaml",
+      "name": "Tokyo Night Light",
+      "author": "Michaël Ball",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#d5d6db",
+      "ink": "#343b59",
+      "comment": "#9699a3",
+      "marks": {
+        "base08": "#343b58",
+        "base09": "#965027",
+        "base0A": "#166775",
+        "base0B": "#485e30",
+        "base0C": "#3e6968",
+        "base0D": "#34548a",
+        "base0E": "#5a4a78"
+      }
+    },
+    {
+      "file": "base16/tokyo-night-moon.yaml",
+      "name": "Tokyo Night Moon",
+      "author": "Ólafur Bjarki Bogason",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#222436",
+      "ink": "#828bb8",
+      "comment": "#3b4261",
+      "marks": {
+        "base08": "#ff757f",
+        "base09": "#ffc777",
+        "base0A": "#ffdf77",
+        "base0B": "#c3e88d",
+        "base0C": "#86e1fc",
+        "base0D": "#82aaff",
+        "base0E": "#fca7ea"
+      }
+    },
+    {
+      "file": "base16/tokyo-night-terminal-dark.yaml",
+      "name": "Tokyo Night Terminal Dark",
+      "author": "Michaël Ball",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#16161e",
+      "ink": "#787c99",
+      "comment": "#444b6a",
+      "marks": {
+        "base08": "#f7768e",
+        "base09": "#ff9e64",
+        "base0A": "#e0af68",
+        "base0B": "#41a6b5",
+        "base0C": "#7dcfff",
+        "base0D": "#7aa2f7",
+        "base0E": "#bb9af7"
+      }
+    },
+    {
+      "file": "base16/tokyodark-terminal.yaml",
+      "name": "Tokyodark Terminal",
+      "author": "Tiagovla (https://github.com/tiagovla/)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#11121d",
+      "ink": "#a0a8cd",
+      "comment": "#282c34",
+      "marks": {
+        "base08": "#ee6d85",
+        "base09": "#f6955b",
+        "base0A": "#d7a65f",
+        "base0B": "#95c561",
+        "base0C": "#38a89d",
+        "base0D": "#7199ee",
+        "base0E": "#a485dd"
+      }
+    },
+    {
+      "file": "base16/tokyodark.yaml",
+      "name": "Tokyodark",
+      "author": "Jamy Golden (https://github.com/JamyGolden), Based on Tokyodark.nvim (https://github.com/tiagovla/tokyodark.nvim)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#11121d",
+      "ink": "#a0a8cd",
+      "comment": "#353945",
+      "marks": {
+        "base08": "#ee6d85",
+        "base09": "#f6955b",
+        "base0A": "#d7a65f",
+        "base0B": "#95c561",
+        "base0C": "#9fbbf3",
+        "base0D": "#7199ee",
+        "base0E": "#a485dd"
+      }
+    },
+    {
+      "file": "base16/tomorrow.yaml",
+      "name": "Tomorrow",
+      "author": "Chris Kempson (http://chriskempson.com)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#ffffff",
+      "ink": "#373b41",
+      "comment": "#b4b7b4",
+      "marks": {
+        "base08": "#c82829",
+        "base09": "#f5871f",
+        "base0A": "#eab700",
+        "base0B": "#718c00",
+        "base0C": "#3e999f",
+        "base0D": "#4271ae",
+        "base0E": "#8959a8"
+      }
+    },
+    {
+      "file": "base16/tube.yaml",
+      "name": "London Tube",
+      "author": "Jan T. Sott",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#231f20",
+      "ink": "#d9d8d8",
+      "comment": "#737171",
+      "marks": {
+        "base08": "#ee2e24",
+        "base09": "#f386a1",
+        "base0A": "#ffd204",
+        "base0B": "#00853e",
+        "base0C": "#85cebc",
+        "base0D": "#009ddc",
+        "base0E": "#98005d"
+      }
+    },
+    {
+      "file": "base16/twilight.yaml",
+      "name": "Twilight",
+      "author": "David Hart (https://github.com/hartbit)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1e1e1e",
+      "ink": "#a7a7a7",
+      "comment": "#5f5a60",
+      "marks": {
+        "base08": "#cf6a4c",
+        "base09": "#cda869",
+        "base0A": "#f9ee98",
+        "base0B": "#8f9d6a",
+        "base0C": "#afc4db",
+        "base0D": "#7587a6",
+        "base0E": "#9b859d"
+      }
+    },
+    {
+      "file": "base16/unikitty-dark.yaml",
+      "name": "Unikitty Dark",
+      "author": "Josh W Lewis (@joshwlewis)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#2e2a31",
+      "ink": "#bcbabe",
+      "comment": "#838085",
+      "marks": {
+        "base08": "#d8137f",
+        "base09": "#d65407",
+        "base0A": "#dc8a0e",
+        "base0B": "#17ad98",
+        "base0C": "#149bda",
+        "base0D": "#796af5",
+        "base0E": "#bb60ea"
+      }
+    },
+    {
+      "file": "base16/unikitty-light.yaml",
+      "name": "Unikitty Light",
+      "author": "Josh W Lewis (@joshwlewis)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#ffffff",
+      "ink": "#6c696e",
+      "comment": "#a7a5a8",
+      "marks": {
+        "base08": "#d8137f",
+        "base09": "#d65407",
+        "base0A": "#dc8a0e",
+        "base0B": "#17ad98",
+        "base0C": "#149bda",
+        "base0D": "#775dff",
+        "base0E": "#aa17e6"
+      }
+    },
+    {
+      "file": "base16/unikitty-reversible.yaml",
+      "name": "Unikitty Reversible",
+      "author": "Josh W Lewis (@joshwlewis)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#2e2a31",
+      "ink": "#c3c2c4",
+      "comment": "#878589",
+      "marks": {
+        "base08": "#d8137f",
+        "base09": "#d65407",
+        "base0A": "#dc8a0e",
+        "base0B": "#17ad98",
+        "base0C": "#149bda",
+        "base0D": "#7864fa",
+        "base0E": "#b33ce8"
+      }
+    },
+    {
+      "file": "base16/uwunicorn.yaml",
+      "name": "UwUnicorn",
+      "author": "Fernando Marques (https://github.com/RakkiUwU) and Gabriel Fontes (https://github.com/Misterio77)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#241b26",
+      "ink": "#eed5d9",
+      "comment": "#6c3cb2",
+      "marks": {
+        "base08": "#877bb6",
+        "base09": "#de5b44",
+        "base0A": "#a84a73",
+        "base0B": "#c965bf",
+        "base0C": "#9c5fce",
+        "base0D": "#6a9eb5",
+        "base0E": "#78a38f"
+      }
+    },
+    {
+      "file": "base16/valua.yaml",
+      "name": "Valua",
+      "author": "Nonetrix (https://github.com/nonetrix)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#131f1f",
+      "ink": "#98c1a3",
+      "comment": "#3e5c53",
+      "marks": {
+        "base08": "#d7586e",
+        "base09": "#e6b466",
+        "base0A": "#dfe754",
+        "base0B": "#59d678",
+        "base0C": "#76dbd2",
+        "base0D": "#4ed2d2",
+        "base0E": "#a874e0"
+      }
+    },
+    {
+      "file": "base16/vesper.yaml",
+      "name": "Vesper",
+      "author": "FormalSnake (https://github.com/formalsnake)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#101010",
+      "ink": "#b7b7b7",
+      "comment": "#333333",
+      "marks": {
+        "base08": "#de6e6e",
+        "base09": "#dab083",
+        "base0A": "#ffc799",
+        "base0B": "#5f8787",
+        "base0C": "#60a592",
+        "base0D": "#8eaaaa",
+        "base0E": "#d69094"
+      }
+    },
+    {
+      "file": "base16/vice.yaml",
+      "name": "vice",
+      "author": "Thomas Leon Highbaugh thighbaugh@zoho.com",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#17191e",
+      "ink": "#8b9cbe",
+      "comment": "#383a47",
+      "marks": {
+        "base08": "#ff29a8",
+        "base09": "#85ffe0",
+        "base0A": "#f0ffaa",
+        "base0B": "#0badff",
+        "base0C": "#8265ff",
+        "base0D": "#00eaff",
+        "base0E": "#00f6d9"
+      }
+    },
+    {
+      "file": "base16/vulcan.yaml",
+      "name": "vulcan",
+      "author": "Andrey Varfolomeev",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#041523",
+      "ink": "#5b778c",
+      "comment": "#7a5759",
+      "marks": {
+        "base08": "#818591",
+        "base09": "#9198a3",
+        "base0A": "#adb4b9",
+        "base0B": "#977d7c",
+        "base0C": "#977d7c",
+        "base0D": "#977d7c",
+        "base0E": "#9198a3"
+      }
+    },
+    {
+      "file": "base16/windows-10-light.yaml",
+      "name": "Windows 10 Light",
+      "author": "Fergus Collins (https://github.com/ferguscollins)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#f2f2f2",
+      "ink": "#767676",
+      "comment": "#cccccc",
+      "marks": {
+        "base08": "#c50f1f",
+        "base09": "#f9f1a5",
+        "base0A": "#c19c00",
+        "base0B": "#13a10e",
+        "base0C": "#3a96dd",
+        "base0D": "#0037da",
+        "base0E": "#881798"
+      }
+    },
+    {
+      "file": "base16/windows-10.yaml",
+      "name": "Windows 10",
+      "author": "Fergus Collins (https://github.com/ferguscollins)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#0c0c0c",
+      "ink": "#cccccc",
+      "comment": "#767676",
+      "marks": {
+        "base08": "#e74856",
+        "base09": "#c19c00",
+        "base0A": "#f9f1a5",
+        "base0B": "#16c60c",
+        "base0C": "#61d6d6",
+        "base0D": "#3b78ff",
+        "base0E": "#b4009e"
+      }
+    },
+    {
+      "file": "base16/windows-95-light.yaml",
+      "name": "Windows 95 Light",
+      "author": "Fergus Collins (https://github.com/ferguscollins)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#fcfcfc",
+      "ink": "#545454",
+      "comment": "#a8a8a8",
+      "marks": {
+        "base08": "#a80000",
+        "base09": "#fcfc54",
+        "base0A": "#a85400",
+        "base0B": "#00a800",
+        "base0C": "#00a8a8",
+        "base0D": "#0000a8",
+        "base0E": "#a800a8"
+      }
+    },
+    {
+      "file": "base16/windows-95.yaml",
+      "name": "Windows 95",
+      "author": "Fergus Collins (https://github.com/ferguscollins)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#a8a8a8",
+      "comment": "#545454",
+      "marks": {
+        "base08": "#fc5454",
+        "base09": "#a85400",
+        "base0A": "#fcfc54",
+        "base0B": "#54fc54",
+        "base0C": "#54fcfc",
+        "base0D": "#5454fc",
+        "base0E": "#fc54fc"
+      }
+    },
+    {
+      "file": "base16/windows-highcontrast-light.yaml",
+      "name": "Windows High Contrast Light",
+      "author": "Fergus Collins (https://github.com/ferguscollins)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#fcfcfc",
+      "ink": "#545454",
+      "comment": "#c0c0c0",
+      "marks": {
+        "base08": "#800000",
+        "base09": "#fcfc54",
+        "base0A": "#808000",
+        "base0B": "#008000",
+        "base0C": "#008080",
+        "base0D": "#000080",
+        "base0E": "#800080"
+      }
+    },
+    {
+      "file": "base16/windows-highcontrast.yaml",
+      "name": "Windows High Contrast",
+      "author": "Fergus Collins (https://github.com/ferguscollins)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#c0c0c0",
+      "comment": "#545454",
+      "marks": {
+        "base08": "#fc5454",
+        "base09": "#808000",
+        "base0A": "#fcfc54",
+        "base0B": "#54fc54",
+        "base0C": "#54fcfc",
+        "base0D": "#5454fc",
+        "base0E": "#fc54fc"
+      }
+    },
+    {
+      "file": "base16/windows-nt-light.yaml",
+      "name": "Windows NT Light",
+      "author": "Fergus Collins (https://github.com/ferguscollins)",
+      "declared": "light",
+      "polarity": "light",
+      "page": "#ffffff",
+      "ink": "#808080",
+      "comment": "#c0c0c0",
+      "marks": {
+        "base08": "#800000",
+        "base09": "#ffff00",
+        "base0A": "#808000",
+        "base0B": "#008000",
+        "base0C": "#008080",
+        "base0D": "#000080",
+        "base0E": "#800080"
+      }
+    },
+    {
+      "file": "base16/windows-nt.yaml",
+      "name": "Windows NT",
+      "author": "Fergus Collins (https://github.com/ferguscollins)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#000000",
+      "ink": "#c0c0c0",
+      "comment": "#808080",
+      "marks": {
+        "base08": "#ff0000",
+        "base09": "#808000",
+        "base0A": "#ffff00",
+        "base0B": "#00ff00",
+        "base0C": "#00ffff",
+        "base0D": "#0000ff",
+        "base0E": "#ff00ff"
+      }
+    },
+    {
+      "file": "base16/woodland.yaml",
+      "name": "Woodland",
+      "author": "Jay Cornwall (https://jcornwall.com)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#231e18",
+      "ink": "#cabcb1",
+      "comment": "#9d8b70",
+      "marks": {
+        "base08": "#d35c5c",
+        "base09": "#ca7f32",
+        "base0A": "#e0ac16",
+        "base0B": "#b7ba53",
+        "base0C": "#6eb958",
+        "base0D": "#88a4d3",
+        "base0E": "#bb90e2"
+      }
+    },
+    {
+      "file": "base16/xcode-dusk.yaml",
+      "name": "XCode Dusk",
+      "author": "Elsa Gonsiorowski (https://github.com/gonsie)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#282b35",
+      "ink": "#939599",
+      "comment": "#686a71",
+      "marks": {
+        "base08": "#b21889",
+        "base09": "#786dc5",
+        "base0A": "#438288",
+        "base0B": "#df0002",
+        "base0C": "#00a0be",
+        "base0D": "#790ead",
+        "base0E": "#b21889"
+      }
+    },
+    {
+      "file": "base16/yesterday-bright.yaml",
+      "name": "Yesterday Bright",
+      "author": "FroZnShiva (https://github.com/FroZnShiva)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#343d46",
+      "ink": "#dfe1e8",
+      "comment": "#a7adba",
+      "marks": {
+        "base08": "#d54e53",
+        "base09": "#e78c45",
+        "base0A": "#e7c547",
+        "base0B": "#b9ca4a",
+        "base0C": "#70c0b1",
+        "base0D": "#7aa6da",
+        "base0E": "#c397d8"
+      }
+    },
+    {
+      "file": "base16/yesterday.yaml",
+      "name": "Yesterday",
+      "author": "FroZnShiva (https://github.com/FroZnShiva)",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#1d1f21",
+      "ink": "#d6d6d6",
+      "comment": "#969896",
+      "marks": {
+        "base08": "#c82829",
+        "base09": "#f5871f",
+        "base0A": "#eab700",
+        "base0B": "#718c00",
+        "base0C": "#3e999f",
+        "base0D": "#4271ae",
+        "base0E": "#8959a8"
+      }
+    },
+    {
+      "file": "base16/zenbones.yaml",
+      "name": "Zenbones",
+      "author": "mcchrish",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#191919",
+      "ink": "#b279a7",
+      "comment": "#b77e64",
+      "marks": {
+        "base08": "#3d3839",
+        "base09": "#e8838f",
+        "base0A": "#8bae68",
+        "base0B": "#d68c67",
+        "base0C": "#61abda",
+        "base0D": "#cf86c1",
+        "base0E": "#65b8c1"
+      }
+    },
+    {
+      "file": "base16/zenburn.yaml",
+      "name": "Zenburn",
+      "author": "elnawe",
+      "declared": "dark",
+      "polarity": "dark",
+      "page": "#383838",
+      "ink": "#dcdccc",
+      "comment": "#6f6f6f",
+      "marks": {
+        "base08": "#dca3a3",
+        "base09": "#dfaf8f",
+        "base0A": "#e0cf9f",
+        "base0B": "#5f7f5f",
+        "base0C": "#93e0e3",
+        "base0D": "#7cb8bb",
+        "base0E": "#dc8cc3"
+      }
+    }
+  ],
+  "collapsed": [
+    {
+      "file": "base16/da-one-gray.yaml",
+      "same_accents_as": "base16/da-one-black.yaml"
+    },
+    {
+      "file": "base16/da-one-ocean.yaml",
+      "same_accents_as": "base16/da-one-black.yaml"
+    },
+    {
+      "file": "base16/da-one-sea.yaml",
+      "same_accents_as": "base16/da-one-black.yaml"
+    },
+    {
+      "file": "base16/da-one-white.yaml",
+      "same_accents_as": "base16/da-one-paper.yaml"
+    },
+    {
+      "file": "base16/equilibrium-gray-dark.yaml",
+      "same_accents_as": "base16/equilibrium-dark.yaml"
+    },
+    {
+      "file": "base16/equilibrium-light.yaml",
+      "same_accents_as": "base16/equilibrium-gray-light.yaml"
+    },
+    {
+      "file": "base16/everforest-dark-medium.yaml",
+      "same_accents_as": "base16/everforest-dark-hard.yaml"
+    },
+    {
+      "file": "base16/everforest-dark-soft.yaml",
+      "same_accents_as": "base16/everforest-dark-hard.yaml"
+    },
+    {
+      "file": "base16/everforest-light-medium.yaml",
+      "same_accents_as": "base16/everforest-light-hard.yaml"
+    },
+    {
+      "file": "base16/everforest-light-soft.yaml",
+      "same_accents_as": "base16/everforest-light-hard.yaml"
+    },
+    {
+      "file": "base16/everforest.yaml",
+      "same_accents_as": "base16/everforest-dark-hard.yaml"
+    },
+    {
+      "file": "base16/gruvbox-dark-medium.yaml",
+      "same_accents_as": "base16/gruvbox-dark-hard.yaml"
+    },
+    {
+      "file": "base16/gruvbox-dark-soft.yaml",
+      "same_accents_as": "base16/gruvbox-dark-hard.yaml"
+    },
+    {
+      "file": "base16/gruvbox-light-medium.yaml",
+      "same_accents_as": "base16/gruvbox-light-hard.yaml"
+    },
+    {
+      "file": "base16/gruvbox-light-soft.yaml",
+      "same_accents_as": "base16/gruvbox-light-hard.yaml"
+    },
+    {
+      "file": "base16/gruvbox-material-dark-medium.yaml",
+      "same_accents_as": "base16/gruvbox-material-dark-hard.yaml"
+    },
+    {
+      "file": "base16/gruvbox-material-dark-soft.yaml",
+      "same_accents_as": "base16/gruvbox-material-dark-hard.yaml"
+    },
+    {
+      "file": "base16/gruvbox-material-light-medium.yaml",
+      "same_accents_as": "base16/gruvbox-material-light-hard.yaml"
+    },
+    {
+      "file": "base16/gruvbox-material-light-soft.yaml",
+      "same_accents_as": "base16/gruvbox-material-light-hard.yaml"
+    },
+    {
+      "file": "base16/material-palenight.yaml",
+      "same_accents_as": "base16/material-darker.yaml"
+    },
+    {
+      "file": "base16/material.yaml",
+      "same_accents_as": "base16/material-darker.yaml"
+    },
+    {
+      "file": "base16/nordfox.yaml",
+      "same_accents_as": "base16/nord.yaml"
+    },
+    {
+      "file": "base16/precious-dark-fifteen.yaml",
+      "same_accents_as": "base16/precious-dark-eleven.yaml"
+    },
+    {
+      "file": "base16/precious-light-white.yaml",
+      "same_accents_as": "base16/precious-light-warm.yaml"
+    },
+    {
+      "file": "base16/soft-server.yaml",
+      "same_accents_as": "base16/hardhacker.yaml"
+    },
+    {
+      "file": "base16/stranger-theme-hawkins.yaml",
+      "same_accents_as": "base16/nord.yaml"
+    },
+    {
+      "file": "base16/stranger-theme-upside-down.yaml",
+      "same_accents_as": "base16/onedark.yaml"
+    },
+    {
+      "file": "base16/tokyo-night-storm.yaml",
+      "same_accents_as": "base16/tokyo-night-dark.yaml"
+    },
+    {
+      "file": "base16/tokyo-night-terminal-light.yaml",
+      "same_accents_as": "base16/tokyo-city-terminal-light.yaml"
+    },
+    {
+      "file": "base16/tokyo-night-terminal-storm.yaml",
+      "same_accents_as": "base16/tokyo-night-terminal-dark.yaml"
+    },
+    {
+      "file": "base16/tomorrow-night-eighties.yaml",
+      "same_accents_as": "base16/eighties.yaml"
+    },
+    {
+      "file": "base16/tomorrow-night.yaml",
+      "same_accents_as": "base16/stranger-theme-tigers.yaml"
+    },
+    {
+      "file": "base16/x.yaml",
+      "same_accents_as": "base16/tokio.yaml"
+    },
+    {
+      "file": "base16/yesterday-night.yaml",
+      "same_accents_as": "base16/stranger-theme-tigers.yaml"
+    }
+  ]
+}

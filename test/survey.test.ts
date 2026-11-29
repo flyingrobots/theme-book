@@ -77,6 +77,7 @@ describe("measuring a mode", () => {
 
 describe("the survey data", () => {
   const vscode = existsSync(join(DATA, "vscode.json")) ? data("vscode.json") : { themes: [] };
+  const base16 = existsSync(join(DATA, "base16.json")) ? data("base16.json") : { schemes: [] };
 
   test("the Marketplace set holds 50 light and 50 dark themes, at most one per extension per polarity", () => {
     const by = (p: string) => vscode.themes.filter((t: any) => t.polarity === p);
@@ -90,7 +91,7 @@ describe("the survey data", () => {
   test("every record names its source, version and licence", () => {
     const records = [
       ...vscode.themes.map((t: any) => ({ source: t.extension, version: t.version, license: t.license })),
-      ...(existsSync(join(DATA, "base16.json")) ? data("base16.json").schemes : []).map((s: any) => ({ source: s.file, version: data("base16.json").commit, license: data("base16.json").license })),
+      ...base16.schemes.map((s: any) => ({ source: s.file, version: base16.commit, license: base16.license })),
     ];
     expect(records.length).toBeGreaterThan(300);
     for (const r of records) for (const k of ["source", "version", "license"]) expect(typeof r[k] === "string" && r[k].length > 0, `${r.source} ${k}`).toBe(true);
