@@ -15,3 +15,12 @@ git worktree add --detach ../theme-book-0.5.0 f8ffd31
 (cd ../theme-book-0.5.0 && bun install)
 bun scripts/capture-human-0.5.0-errors.ts ../theme-book-0.5.0
 ```
+
+`famous-themes/` pins every build the famous-theme scoreboard draws (`docs/topics/derived-moods/scoreboard.svg`): for each of the seven pairs in `scripts/benchmark/famous-themes.ts` and each side given as input, every token of both modes as theme-book emits it (hex and OKLCH) and the audit's status. `test/famous-themes.test.ts` rebuilds each and compares it byte for byte, and also regenerates the scoreboard's six files against the committed ones. A failure there means a change moved a scoreboard colour. If the move is intended, commit the change, then recapture and review the diff in the pull request:
+
+```bash
+bun scripts/benchmark/capture-famous-goldens.ts
+bun scripts/benchmark/scoreboard.ts
+```
+
+The capture script refuses uncommitted changes under `src/` or `scripts/`, so a golden never pins code that no commit holds. The dark-side goldens are today's light-based builds from the dark side's colours; builds from a dark base get goldens of their own (flyingrobots/theme-book#50).
