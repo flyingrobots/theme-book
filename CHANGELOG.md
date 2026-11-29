@@ -6,6 +6,10 @@ may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+
+- **Three file formats for reading other people's stylesheets** (flyingrobots/theme-book#44, ADR 0001): `theme-book.dialect`, `theme-book.token-map` and `theme-book.role-file`, each a JSON Schema at `1.0.0` under `schemas/` with a valid example under `schemas/examples/`, described field by field in `docs/topics/stylesheet-formats/README.md`. No command reads or writes them yet; `map`, `import` and `export` will. `--schema` still lists only the messages commands print (flyingrobots/parley-vous#238).
+
 ## [0.6.0] — 2026-11-28
 
 ### Changed (breaking)

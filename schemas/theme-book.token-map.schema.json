@@ -1,0 +1,354 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flyingrobots.dev/theme-book/schemas/theme-book.token-map/1.0.0",
+  "title": "theme-book.token-map",
+  "description": "What each token in one stylesheet is: its colour in each mode, the role it fills and what decided it, and the pairs to check beyond the model's own. Written by `theme-book map`, reviewed and edited in approval, read by `import` and `export`. Bound to its stylesheet by SHA-256.",
+  "type": "object",
+  "required": [
+    "_schema",
+    "stylesheet",
+    "dialects",
+    "modes",
+    "mode_rules",
+    "tokens",
+    "extra_pairs"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "_schema": {
+      "description": "Names this file's format, so a reader can check it before trusting it.",
+      "type": "object",
+      "required": [
+        "id",
+        "version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "const": "theme-book.token-map"
+        },
+        "version": {
+          "const": "1.0.0"
+        }
+      }
+    },
+    "stylesheet": {
+      "description": "The stylesheet this map describes. `import` and `export` refuse a stylesheet whose bytes no longer have this digest.",
+      "type": "object",
+      "required": [
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "description": "The path `map` was given, for people; never used to find the file.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "A SHA-256 digest of a file's exact bytes, in lowercase hex.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "dialects": {
+      "description": "The dialects applied, in the order they were tried, each with the digest of its file. Empty when only the keyword ladder decided.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "sha256"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "description": "A dialect's name: lowercase letters, digits and hyphens.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "sha256": {
+            "description": "A SHA-256 digest of a file's exact bytes, in lowercase hex.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "modes": {
+      "description": "The modes this file has colours for. Every colour's modes are among them.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "items": {
+        "enum": [
+          "light",
+          "dark"
+        ]
+      },
+      "not": {
+        "enum": [
+          [
+            "light",
+            "light"
+          ],
+          [
+            "dark",
+            "dark"
+          ]
+        ]
+      }
+    },
+    "mode_rules": {
+      "description": "The mode rules `map` applied, as it applied them (from the first dialect that has mode rules, or theme-book's defaults). Each token's `declarations` point into this list by position, so `export` finds the block it writes each mode's value into without reading a dialect.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "description": "Which rule blocks apply in which modes. A block that applies in both is shared: shadcn's `:root` applies in light and in dark, where `.dark` overrides it; Obsidian's `.theme-light` and `.theme-dark` each apply in one mode only, and neither inherits from the other.",
+        "type": "object",
+        "required": [
+          "selector",
+          "applies_in"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "selector": {
+            "description": "A selector as written in the stylesheet: `:root`, `.theme-dark`, `[data-theme=\"dark\"]`.",
+            "type": "string",
+            "minLength": 1
+          },
+          "media": {
+            "description": "A media query the block must be inside, as written: `(prefers-color-scheme: dark)`.",
+            "type": "string",
+            "minLength": 1
+          },
+          "applies_in": {
+            "description": "The modes in which the block's declarations apply.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "items": {
+              "enum": [
+                "light",
+                "dark"
+              ]
+            },
+            "not": {
+              "enum": [
+                [
+                  "light",
+                  "light"
+                ],
+                [
+                  "dark",
+                  "dark"
+                ]
+              ]
+            }
+          }
+        }
+      }
+    },
+    "tokens": {
+      "description": "Every custom property whose value resolves to a colour in at least one mode, in stylesheet order. A token whose value never resolves is reported by `map` as `token.unresolved`, not listed here.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "colors",
+          "declarations",
+          "roles"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "description": "A CSS custom property, by the name its stylesheet gives it.",
+            "type": "string",
+            "pattern": "^--[A-Za-z0-9_-]+$"
+          },
+          "colors": {
+            "description": "A colour for each mode it has. A mode may be missing; a file may describe one mode only.",
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "properties": {
+              "light": {
+                "description": "A CSS colour as the stylesheet resolves it, every var() followed: #1a1b26, oklch(0.98 0.01 90), hsl(220 15% 20%).",
+                "type": "string",
+                "minLength": 1
+              },
+              "dark": {
+                "description": "A CSS colour as the stylesheet resolves it, every var() followed: #1a1b26, oklch(0.98 0.01 90), hsl(220 15% 20%).",
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "declarations": {
+            "description": "For each mode the token has a colour in, the position in `mode_rules` of the rule whose block declares that colour. The same position in both modes is one declaration shared by both, such as a `:root` value that `.dark` does not override: `export` cannot change it in one mode without the other.",
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "properties": {
+              "light": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "dark": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "roles": {
+            "description": "The roles the token fills, each with what decided it. Usually one; empty for a token with no role (unmapped, or carried only as an extra token). A token that fills two roles holds the same colour in both, so `export` refuses a fix that would change one and not the other.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "role",
+                "decided_by"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "role": {
+                  "description": "One of theme-book's roles (ADR 0001, Table 6).",
+                  "enum": [
+                    "tb.page",
+                    "tb.page.ink",
+                    "tb.raised",
+                    "tb.raised.ink",
+                    "tb.overlay",
+                    "tb.overlay.ink",
+                    "tb.action",
+                    "tb.action.ink",
+                    "tb.action.quiet",
+                    "tb.action.quiet.ink",
+                    "tb.subtle",
+                    "tb.subtle.ink",
+                    "tb.highlight",
+                    "tb.highlight.ink",
+                    "tb.danger",
+                    "tb.danger.ink",
+                    "tb.edge",
+                    "tb.edge.field",
+                    "tb.focus",
+                    "tb.chart.1",
+                    "tb.chart.2",
+                    "tb.chart.3",
+                    "tb.chart.4",
+                    "tb.chart.5",
+                    "tb.side",
+                    "tb.side.ink",
+                    "tb.side.action",
+                    "tb.side.action.ink",
+                    "tb.side.highlight",
+                    "tb.side.highlight.ink",
+                    "tb.side.edge",
+                    "tb.side.focus"
+                  ]
+                },
+                "decided_by": {
+                  "description": "What gave the token this role. `edit` is a role set by hand during approval.",
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "kind",
+                        "dialect",
+                        "rule"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "kind": {
+                          "const": "dialect"
+                        },
+                        "dialect": {
+                          "description": "A dialect's name: lowercase letters, digits and hyphens.",
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9-]*$"
+                        },
+                        "rule": {
+                          "description": "The dialect's `names` key or `patterns` glob that matched.",
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "kind",
+                        "keyword"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "kind": {
+                          "const": "keyword"
+                        },
+                        "keyword": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "kind"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "kind": {
+                          "const": "edit"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "extra_pairs": {
+      "description": "Each extra pair a dialect declared, resolved to the two tokens it names. Approval may add, edit or remove them.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "ink",
+          "surface",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "ink": {
+            "description": "A CSS custom property, by the name its stylesheet gives it.",
+            "type": "string",
+            "pattern": "^--[A-Za-z0-9_-]+$"
+          },
+          "surface": {
+            "description": "A CSS custom property, by the name its stylesheet gives it.",
+            "type": "string",
+            "pattern": "^--[A-Za-z0-9_-]+$"
+          },
+          "kind": {
+            "description": "How the pair is measured: text against its surface, or a non-text mark against it.",
+            "enum": [
+              "text",
+              "non-text"
+            ]
+          },
+          "declared_by": {
+            "description": "A dialect's name: lowercase letters, digits and hyphens.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          }
+        }
+      }
+    }
+  }
+}

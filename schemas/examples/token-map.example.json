@@ -1,0 +1,205 @@
+{
+  "_schema": {
+    "id": "theme-book.token-map",
+    "version": "1.0.0"
+  },
+  "stylesheet": {
+    "path": "stylesheet.example.css",
+    "sha256": "f27eed2104cd3abfa2aa2876af114ba43fbb12a716e19987bd8e3bc8270cd8d2"
+  },
+  "dialects": [
+    {
+      "name": "my-notes",
+      "sha256": "cec303cb61614685ad0da2b4934e1425f40f3ceba7fcd7bf0880d381cbed938c"
+    }
+  ],
+  "modes": [
+    "light",
+    "dark"
+  ],
+  "mode_rules": [
+    {
+      "selector": "body",
+      "applies_in": [
+        "light",
+        "dark"
+      ]
+    },
+    {
+      "selector": ".theme-light",
+      "applies_in": [
+        "light"
+      ]
+    },
+    {
+      "selector": ".theme-dark",
+      "applies_in": [
+        "dark"
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--background-primary",
+      "colors": {
+        "light": "#fbf7f0",
+        "dark": "#1d1a17"
+      },
+      "declarations": {
+        "light": 1,
+        "dark": 2
+      },
+      "roles": [
+        {
+          "role": "tb.page",
+          "decided_by": {
+            "kind": "dialect",
+            "dialect": "my-notes",
+            "rule": "--background-primary"
+          }
+        }
+      ]
+    },
+    {
+      "name": "--background-secondary",
+      "colors": {
+        "light": "#f1ebe1",
+        "dark": "#26221e"
+      },
+      "declarations": {
+        "light": 1,
+        "dark": 2
+      },
+      "roles": [
+        {
+          "role": "tb.side",
+          "decided_by": {
+            "kind": "dialect",
+            "dialect": "my-notes",
+            "rule": "--background-secondary"
+          }
+        }
+      ]
+    },
+    {
+      "name": "--text-normal",
+      "colors": {
+        "light": "#2b2622",
+        "dark": "#e6ded3"
+      },
+      "declarations": {
+        "light": 1,
+        "dark": 2
+      },
+      "roles": [
+        {
+          "role": "tb.page.ink",
+          "decided_by": {
+            "kind": "dialect",
+            "dialect": "my-notes",
+            "rule": "--text-normal"
+          }
+        }
+      ]
+    },
+    {
+      "name": "--interactive-accent",
+      "colors": {
+        "light": "#b4553b",
+        "dark": "#e08a6f"
+      },
+      "declarations": {
+        "light": 1,
+        "dark": 2
+      },
+      "roles": [
+        {
+          "role": "tb.action",
+          "decided_by": {
+            "kind": "dialect",
+            "dialect": "my-notes",
+            "rule": "--interactive-accent"
+          }
+        }
+      ]
+    },
+    {
+      "name": "--text-on-accent",
+      "colors": {
+        "light": "#ffffff",
+        "dark": "#ffffff"
+      },
+      "declarations": {
+        "light": 0,
+        "dark": 0
+      },
+      "roles": [
+        {
+          "role": "tb.action.ink",
+          "decided_by": {
+            "kind": "dialect",
+            "dialect": "my-notes",
+            "rule": "--text-on-accent"
+          }
+        }
+      ]
+    },
+    {
+      "name": "--h1-color",
+      "colors": {
+        "light": "#8a3b2a",
+        "dark": "#f0a58c"
+      },
+      "declarations": {
+        "light": 1,
+        "dark": 2
+      },
+      "roles": []
+    },
+    {
+      "name": "--h2-color",
+      "colors": {
+        "light": "#6b4f2a",
+        "dark": "#e0c08f"
+      },
+      "declarations": {
+        "light": 1,
+        "dark": 2
+      },
+      "roles": []
+    },
+    {
+      "name": "--c1",
+      "colors": {
+        "light": "#3b7f8a",
+        "dark": "#7cc3cc"
+      },
+      "declarations": {
+        "light": 1,
+        "dark": 2
+      },
+      "roles": [
+        {
+          "role": "tb.chart.1",
+          "decided_by": {
+            "kind": "edit"
+          }
+        }
+      ]
+    }
+  ],
+  "extra_pairs": [
+    {
+      "ink": "--h1-color",
+      "surface": "--background-primary",
+      "kind": "text",
+      "declared_by": "my-notes"
+    },
+    {
+      "ink": "--h2-color",
+      "surface": "--background-primary",
+      "kind": "text",
+      "declared_by": "my-notes"
+    }
+  ]
+}

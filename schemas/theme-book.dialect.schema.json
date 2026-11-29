@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flyingrobots.dev/theme-book/schemas/theme-book.dialect/1.0.0",
+  "title": "theme-book.dialect",
+  "description": "How one vocabulary's token names become theme-book's roles. Reusable: one dialect serves every stylesheet in its vocabulary. Read by `theme-book map`.",
+  "type": "object",
+  "required": [
+    "_schema",
+    "name"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "_schema": {
+      "description": "Names this file's format, so a reader can check it before trusting it.",
+      "type": "object",
+      "required": [
+        "id",
+        "version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "const": "theme-book.dialect"
+        },
+        "version": {
+          "const": "1.0.0"
+        }
+      }
+    },
+    "name": {
+      "description": "A dialect's name: lowercase letters, digits and hyphens.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "description": {
+      "description": "What vocabulary this dialect reads, for people.",
+      "type": "string"
+    },
+    "modes": {
+      "description": "The mode rules: which rule blocks apply in which modes. A block matches a rule when its selector list contains the selector, inside the media query when one is given. Optional: `map` takes the mode rules of the first dialect it was given that has them, so a dialect named in front of another may hold only names.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "description": "Which rule blocks apply in which modes. A block that applies in both is shared: shadcn's `:root` applies in light and in dark, where `.dark` overrides it; Obsidian's `.theme-light` and `.theme-dark` each apply in one mode only, and neither inherits from the other.",
+        "type": "object",
+        "required": [
+          "selector",
+          "applies_in"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "selector": {
+            "description": "A selector as written in the stylesheet: `:root`, `.theme-dark`, `[data-theme=\"dark\"]`.",
+            "type": "string",
+            "minLength": 1
+          },
+          "media": {
+            "description": "A media query the block must be inside, as written: `(prefers-color-scheme: dark)`.",
+            "type": "string",
+            "minLength": 1
+          },
+          "applies_in": {
+            "description": "The modes in which the block's declarations apply.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "items": {
+              "enum": [
+                "light",
+                "dark"
+              ]
+            },
+            "not": {
+              "enum": [
+                [
+                  "light",
+                  "light"
+                ],
+                [
+                  "dark",
+                  "dark"
+                ]
+              ]
+            }
+          }
+        }
+      }
+    },
+    "detect": {
+      "description": "Token names that identify this vocabulary. With no dialect named, `map` uses a shipped dialect when its stylesheet has every one of them.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "description": "A CSS custom property, by the name its stylesheet gives it.",
+        "type": "string",
+        "pattern": "^--[A-Za-z0-9_-]+$"
+      }
+    },
+    "names": {
+      "description": "Exact token names and the role each fills. Keys are custom properties (`--text-normal`).",
+      "type": "object",
+      "additionalProperties": {
+        "description": "One of theme-book's roles (ADR 0001, Table 6).",
+        "enum": [
+          "tb.page",
+          "tb.page.ink",
+          "tb.raised",
+          "tb.raised.ink",
+          "tb.overlay",
+          "tb.overlay.ink",
+          "tb.action",
+          "tb.action.ink",
+          "tb.action.quiet",
+          "tb.action.quiet.ink",
+          "tb.subtle",
+          "tb.subtle.ink",
+          "tb.highlight",
+          "tb.highlight.ink",
+          "tb.danger",
+          "tb.danger.ink",
+          "tb.edge",
+          "tb.edge.field",
+          "tb.focus",
+          "tb.chart.1",
+          "tb.chart.2",
+          "tb.chart.3",
+          "tb.chart.4",
+          "tb.chart.5",
+          "tb.side",
+          "tb.side.ink",
+          "tb.side.action",
+          "tb.side.action.ink",
+          "tb.side.highlight",
+          "tb.side.highlight.ink",
+          "tb.side.edge",
+          "tb.side.focus"
+        ]
+      }
+    },
+    "patterns": {
+      "description": "Token-name patterns, tried in order after `names`. The `glob` has exactly one `*`, matching one run of letters, digits and underscores. The `role` is a role, or a role with exactly one `*` standing for a whole segment, replaced by what the glob matched (`--chart-*` to `tb.chart.*`).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "glob",
+          "role"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "glob": {
+            "type": "string",
+            "pattern": "^--[A-Za-z0-9_-]*\\*[A-Za-z0-9_-]*$"
+          },
+          "role": {
+            "description": "A role, or a role pattern containing `*` that the glob fills; `map` checks that each result is a role.",
+            "anyOf": [
+              {
+                "description": "One of theme-book's roles (ADR 0001, Table 6).",
+                "enum": [
+                  "tb.page",
+                  "tb.page.ink",
+                  "tb.raised",
+                  "tb.raised.ink",
+                  "tb.overlay",
+                  "tb.overlay.ink",
+                  "tb.action",
+                  "tb.action.ink",
+                  "tb.action.quiet",
+                  "tb.action.quiet.ink",
+                  "tb.subtle",
+                  "tb.subtle.ink",
+                  "tb.highlight",
+                  "tb.highlight.ink",
+                  "tb.danger",
+                  "tb.danger.ink",
+                  "tb.edge",
+                  "tb.edge.field",
+                  "tb.focus",
+                  "tb.chart.1",
+                  "tb.chart.2",
+                  "tb.chart.3",
+                  "tb.chart.4",
+                  "tb.chart.5",
+                  "tb.side",
+                  "tb.side.ink",
+                  "tb.side.action",
+                  "tb.side.action.ink",
+                  "tb.side.highlight",
+                  "tb.side.highlight.ink",
+                  "tb.side.edge",
+                  "tb.side.focus"
+                ]
+              },
+              {
+                "type": "string",
+                "pattern": "^tb(\\.[a-z0-9]+)*\\.\\*(\\.[a-z0-9]+)*$"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "extra_pairs": {
+      "description": "Pairs to check beyond the model's own, by token name. `ink` may be a glob, and the pair is checked for every token it matches.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "ink",
+          "surface",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "ink": {
+            "description": "A token, or a glob with exactly one `*`.",
+            "type": "string",
+            "pattern": "^--[A-Za-z0-9_-]*(\\*[A-Za-z0-9_-]*)?$"
+          },
+          "surface": {
+            "description": "A CSS custom property, by the name its stylesheet gives it.",
+            "type": "string",
+            "pattern": "^--[A-Za-z0-9_-]+$"
+          },
+          "kind": {
+            "description": "How the pair is measured: text against its surface, or a non-text mark against it.",
+            "enum": [
+              "text",
+              "non-text"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

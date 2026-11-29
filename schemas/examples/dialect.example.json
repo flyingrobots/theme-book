@@ -1,0 +1,53 @@
+{
+  "_schema": {
+    "id": "theme-book.dialect",
+    "version": "1.0.0"
+  },
+  "name": "my-notes",
+  "description": "A user's own dialect for a notes theme: light and dark by class, Obsidian-style names.",
+  "modes": [
+    {
+      "selector": "body",
+      "applies_in": [
+        "light",
+        "dark"
+      ]
+    },
+    {
+      "selector": ".theme-light",
+      "applies_in": [
+        "light"
+      ]
+    },
+    {
+      "selector": ".theme-dark",
+      "applies_in": [
+        "dark"
+      ]
+    }
+  ],
+  "detect": [
+    "--background-primary",
+    "--text-normal"
+  ],
+  "names": {
+    "--background-primary": "tb.page",
+    "--text-normal": "tb.page.ink",
+    "--interactive-accent": "tb.action",
+    "--text-on-accent": "tb.action.ink",
+    "--background-secondary": "tb.side"
+  },
+  "patterns": [
+    {
+      "glob": "--chart-*",
+      "role": "tb.chart.*"
+    }
+  ],
+  "extra_pairs": [
+    {
+      "ink": "--h*-color",
+      "surface": "--background-primary",
+      "kind": "text"
+    }
+  ]
+}
