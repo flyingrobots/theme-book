@@ -6,9 +6,9 @@
 // An extension that reads files at runtime (Bun.file, Bun.spawn, fetch) cannot be refused this
 // way, and is outside the contract. Loading the module runs its top-level code, so
 // that code runs before the header is checked.
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
   bestContrastWith,
@@ -83,6 +83,27 @@ function firstImport(source: string): string | undefined {
 
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/; // semver core: no leading zeroes
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
+
+/**
+ * The `--book` path a recipe records: the extension's path relative to `cwd`, the directory a
+ * replay resolves `--book` against, so the recipe replays from any checkout at any path; the
+ * SHA-256 pins the content (flyingrobots/theme-book#27). Both ends are compared with symlinks
+ * resolved, so a working directory reached through a link (macOS's /var) still yields a short
+ * path. A name starting with `-` gains `./`, so a replay reads it as a path, not an option.
+ * Where no relative path exists (another Windows drive), the absolute path is kept.
+ */
+export function recipeBookPath(path: string, cwd: string): string {
+  const real = (p: string) => {
+    try {
+      return realpathSync(p);
+    } catch {
+      return resolve(p);
+    }
+  };
+  const rel = relative(real(cwd), join(real(dirname(path)), basename(path)));
+  if (rel === "" || isAbsolute(rel)) return path;
+  return rel.startsWith("-") ? `./${rel}` : rel;
+}
 
 /** Load and check an extension module. Throws ExtensionError naming the first problem. */
 export async function loadBookExtension(file: string, opts: { sha256?: string } = {}): Promise<BookExtension> {
