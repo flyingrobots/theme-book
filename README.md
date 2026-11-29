@@ -261,7 +261,8 @@ The README is the tour; the pages in Table 5 are where to look things up.
 | [Derived moods](docs/topics/derived-moods/README.md) | How `corporate` and `freak` work, how their rules were fitted to famous themes, and their limits |
 | [Contrast auditing](docs/topics/contrast-auditing/README.md) | What `audit` checks, which standard to ask for, and how to read the result |
 | [Documentation spine](docs/README.md) | Every durable page |
-| [`AGENTS.md`](AGENTS.md) | Working agreement for contributors: the local gate (`bun test`), the install trap |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | How work is done here: the delivery loop, the local gate, the two changelogs, the install trap |
+| [`AGENTS.md`](AGENTS.md) | Working agreement for agents: what is specific to theme-book |
 | [`CHANGELOG.md`](CHANGELOG.md) and [`RELEASE.md`](RELEASE.md) | What changed in each release, and how a release is cut |
 
 _Table 5. Where the rest of the documentation lives._
