@@ -139,3 +139,24 @@ describe("an empty --surface means the default surface, as in 0.5.0 (R-22)", () 
     expect(result(withFlag.stdout)).toHaveLength(1);
   });
 });
+
+describe("--human with no command names the fault in 0.5.0's form (R-37, Baker Street theme-book#37 round 3)", () => {
+  // The documented line, not a capture of the head: 0.5.0 had no "no command" error.
+  const NO_COMMAND = 'theme-book: no command named. Run "theme-book --help" for usage.\n';
+  const empty: Case = { name: "no-command", args: [] };
+  for (const args of [["--human"], ["--humanize"], ["--human", "--dry-run"], ["--dry-run", "--human"], ["--human", "--"], ["--human", "--", "theme", "--seed", SEED]]) {
+    test(JSON.stringify(args), () => {
+      const r = runIn(empty, args);
+      expect(r.stderr).toBe(NO_COMMAND);
+      expect(r.stdout).toBe("");
+      expect(r.status).toBe(3);
+      expect(r.parleyDir).toBe(false);
+    });
+  }
+
+  test("controls: an unknown command keeps its golden, and --help still exits 0", () => {
+    const frob = runIn(empty, ["--human", "frob"]);
+    expect([frob.status, frob.stderr]).toEqual([3, 'theme-book: unknown command "frob". Run "theme-book --help" for usage.\n']);
+    expect(runIn(empty, ["--human", "--help"]).status).toBe(0);
+  });
+});

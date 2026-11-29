@@ -98,3 +98,9 @@ describe("splitLikeWriter reads a command line as the writer does", () => {
     expect(Object.values(seen).every((n) => n >= 20), JSON.stringify(seen)).toBe(true);
   });
 });
+
+test("a line with no command, and one whose first argument names none (R-37)", () => {
+  const none = splitLikeWriter(["--human"], COMMANDS);
+  expect([none.command, none.unknown]).toEqual([undefined, undefined]);
+  expect(splitLikeWriter(["--human", "frob"], COMMANDS).unknown).toBe("frob");
+});
