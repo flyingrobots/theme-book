@@ -1,0 +1,356 @@
+<!-- Slides for the theme-survey talk. Numbers in [data-n] spans are filled from deck-data.json by charts.js. -->
+
+<section class="slide" data-label="Title">
+<pre class="ascii-bg" aria-hidden="true"></pre>
+<div class="wrap hero">
+  <div class="eyebrow r"><span class="badge">A study of 100 VS Code themes</span></div>
+  <h1 class="r">Fifty Rooms</h1>
+  <p class="lead r">What the most-installed VS Code themes agree on, where they quietly fail, and how to choose yours: measured in OKLCH and APCA, not vibes.</p>
+  <p class="muted r" style="font-size:.9rem">theme-book · Marketplace snapshot of 2026-11-29</p>
+  <p class="muted r hint-keys" style="font-size:.85rem;margin-top:2rem"><kbd>h</kbd> <kbd>l</kbd> or <kbd>←</kbd> <kbd>→</kbd> to move · hover any mark for its numbers · <kbd>s</kbd> notes · <kbd>?</kbd> all keys</p>
+  <p class="muted r hint-touch" style="font-size:.85rem;margin-top:2rem">Swipe left or right to move · tap a mark for its numbers</p>
+</div>
+</section>
+
+<section class="slide" data-label="Contents">
+<div class="wrap">
+  <div class="eyebrow r"><span class="badge">Contents</span></div>
+  <h2 class="r">What's in this talk</h2>
+  <ol class="toc r" id="toc"></ol>
+</div>
+</section>
+
+<section class="slide" data-label="Goals">
+<div class="wrap">
+  <div class="eyebrow r"><span class="badge">Before we start</span></div>
+  <h2 class="r">What you'll see, and what you'll take home</h2>
+  <div class="flow r"><span class="node">100 themes</span><span class="sep">then</span><span class="node">one sample file</span><span class="sep">then</span><span class="node">OKLCH + APCA</span><span class="sep">then</span><span class="node">your theme</span></div>
+  <div class="grid2 r">
+    <div class="card"><h3>What you'll see</h3><ul style="margin:0"><li>The median theme, and how narrow the field is.</li><li>Where readability fails: comments, line numbers, colour vision.</li><li>Families, fingerprints and a specimen atlas of syntax colour.</li></ul></div>
+    <div class="card"><h3>What you'll take home</h3><ul style="margin:0"><li>Where your daily driver sits.</li><li>A 30-second rubric for any theme.</li><li>An explorer to check every number yourself.</li></ul></div>
+  </div>
+  <div class="card r"><h3>What you need</h3><ul style="margin:0"><li>The name of the theme you use. Nothing else: every chart answers on hover.</li></ul></div>
+</div>
+</section>
+
+<!-- ================================================================ Part 1 -->
+<section class="slide section-title" data-label="Part 1">
+<pre class="ascii-bg" aria-hidden="true"></pre>
+<div class="wrap hero">
+  <div class="eyebrow r"><span class="badge">Part 1 of 3</span></div>
+  <h1 class="r">What the Marketplace converged on</h1>
+  <ol class="partlist r"><li>The average theme</li><li>The whole field</li><li>How we measured</li><li>Lightness, surfaces and contrast</li><li>Where the colour goes</li><li>Families, and dark to light</li></ol>
+</div>
+</section>
+
+<section class="slide" data-label="The average theme">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">Hook</span> 50 dark themes, one median</div>
+  <h2 class="r">Meet the theme nobody made, and everybody uses</h2>
+  <div class="hook r" data-viz="hook">
+    <div class="hook-bar"><span class="muted" id="hookName">The median dark theme</span><div class="seg-tabs" role="tablist"><button class="btn sm on" data-hook="dark" role="tab">Dark</button><button class="btn sm" data-hook="light" role="tab">Light</button><button class="btn sm" data-hook="replay" role="tab">Replay</button></div><button class="btn sm" data-reset-theme hidden>Deck colours</button></div>
+    <pre class="specimen" id="hookCode"></pre>
+    <div class="hook-legend" id="hookLegend"></div>
+  </div>
+  <p class="muted r cap">Each colour is the median, in OKLab, of that token's colour across the <span data-n="darkCount">50</span> dark themes (or the light ones). Hover a swatch for its hex and how far the themes spread.</p>
+</div>
+</section>
+
+<section class="slide" data-label="The Marketplace">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">The field</span> 100 themes, sized by installs</div>
+  <h2 class="r">The whole field at once: regroup it, repaint it</h2>
+  <div class="dt-bar r"><div class="seg-tabs" role="tablist"><button class="btn sm on" data-bub="all" role="tab">Together</button><button class="btn sm" data-bub="polarity" role="tab">Light / dark</button><button class="btn sm" data-bub="family" role="tab">Named family</button><button class="btn sm" data-bub="hue" role="tab">Keyword hue</button></div><div class="seg-tabs" role="tablist"><button class="btn sm on" data-paint="page" role="tab">Page colour</button><button class="btn sm" data-paint="keyword" role="tab">Keyword colour</button></div><button class="btn sm" data-reset-theme hidden>Deck colours</button></div>
+  <div class="r" data-viz="bubbles"></div>
+  <p class="muted r cap">Bubble area is total installs on 2026-11-29. Hover a bubble for its numbers; <b>click one to see this whole deck in that theme</b>.</p>
+</div>
+</section>
+
+<section class="slide" data-label="Method">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">Method</span> From Marketplace to numbers</div>
+  <h2 class="r">Measure every theme the same way, in a space that matches the eye</h2>
+  <div class="flow r"><span class="node">Top 50 light + 50 dark by installs</span><span class="sep">then</span><span class="node">one theme per extension, clones dropped</span><span class="sep">then</span><span class="node">TextMate scopes resolved</span><span class="sep">then</span><span class="node">OKLCH · WCAG · APCA</span></div>
+  <div class="grid2 r">
+    <div class="card"><h3>The normalization problem</h3><ul style="margin:0"><li>Themes name scopes differently: <code>keyword</code>, <code>keyword.control</code>, <code>source.ts keyword.control.flow</code>. We resolve each token by TextMate precedence, ancestors included.</li><li>One 20-line TypeScript sample, tokenized by hand into scopes, is painted by all 100 themes.</li><li>Only <span data-n="semanticCount">26</span> of 100 define <code>semanticTokenColors</code>; the study reads <code>tokenColors</code>.</li></ul></div>
+    <div class="card"><h3>Why OKLCH, not HSL</h3><p class="muted" style="margin:.2rem 0 .5rem">Six colours at the same HSL lightness, 50%. Their real lightness is anything but equal.</p><div data-viz="hsl" class="viz-sm"></div></div>
+  </div>
+</div>
+</section>
+
+<section class="slide" data-label="Lightness map">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">Backgrounds</span> Every editor background, stacked by lightness</div>
+  <h2 class="r">Nobody picks pure black; many pick pure white</h2>
+  <div class="r" data-viz="lcmap"></div>
+  <div class="grid3 r">
+    <div class="stat"><b data-n="pureBlack">1</b><span>of 50 dark themes use <code>#000000</code></span></div>
+    <div class="stat"><b data-n="charcoal">34</b><span>of 50 dark pages sit at OKLCH L 0.18 to 0.30: charcoal and slate</span></div>
+    <div class="stat"><b data-n="pureWhite">19</b><span>of 50 light themes use <code>#ffffff</code></span></div>
+  </div>
+</div>
+</section>
+
+<section class="slide" data-label="Luminance horizon">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">Surfaces</span> Fifty rooms, side by side</div>
+  <h2 class="r">Read each theme as a building: its surfaces stacked by lightness</h2>
+  <div class="r" data-viz="horizon"></div>
+  <p class="muted r cap">One column per theme, sorted by editor lightness: a faint spine from its darkest to its lightest surface, and each surface (activity bar, sidebar, tabs, editor, current line, status bar) a block at its OKLCH lightness, painted its own colour. The large block is the editor. Hover a block.</p>
+</div>
+</section>
+
+<section class="slide" data-label="APCA audit">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">Readability</span> APCA, not just WCAG</div>
+  <h2 class="r">Comments and line numbers fail in dark themes; body text mostly holds</h2>
+  <div class="r" data-viz="audit"></div>
+  <div class="alert info r"><span class="ic">ℹ</span><p>APCA |Lc| thresholds used: body text 60, comments 45 (secondary text) and 30 (minimum for any text), line numbers 30. WCAG 2 overrates light text on dark pages, so the deck reads APCA first.</p></div>
+</div>
+</section>
+
+<section class="slide" data-label="Contrast matrix">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">Readability</span> Every token, every theme</div>
+  <h2 class="r">The contrast matrix: faded cells are the ones your eyes work harder for</h2>
+  <div class="r" data-viz="matrix"></div>
+  <p class="muted r cap">Rows are themes by install rank, columns are token categories. Each cell is the token's colour on its own background, faded in proportion to how far it falls below APCA Lc 60.</p>
+</div>
+</section>
+
+<section class="slide" data-label="Attention budget">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">Semantics</span> Who gets the loud colours</div>
+  <h2 class="r">Keywords get the colour, variables get the contrast</h2>
+  <div class="r" data-viz="budget"></div>
+  <p class="muted r cap">Median chroma (how colourful) against median APCA Lc (how readable) for each token category. Bubble size is the category's share of characters in the sample. <span data-n="punctLoud">7</span> themes make punctuation louder than body text; <span data-n="punctColour">23</span> spend colour on it.</p>
+</div>
+</section>
+
+<section class="slide" data-label="Hue allocation">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">Semantics</span> Token to hue</div>
+  <h2 class="r">The unwritten conventions: green strings, violet keywords, blue functions</h2>
+  <div class="r" data-viz="chord"></div>
+  <p class="muted r cap">Ribbons join a token category to the hue family each theme gave it, counted over all 100 themes. Each ribbon is painted the median of the real colours it counts; each category arc, that category’s median colour. Hover a ribbon.</p>
+</div>
+</section>
+
+<section class="slide" data-label="Families">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">Lineage</span> Grouped by how alike they look</div>
+  <h2 class="r">The 50 <span data-n="famPol">dark</span> themes fall into <span data-n="famCount">9</span> families that look alike, and <span data-n="famLoners">5</span> loners</h2>
+  <div class="dt-bar r"><div class="seg-tabs" role="tablist"><button class="btn sm on" data-fam="dark" role="tab">Dark themes</button><button class="btn sm" data-fam="light" role="tab">Light themes</button></div><span class="muted" style="font-size:.85rem">Each strip is a theme's text and syntax colours on its own page.</span></div>
+  <div class="r" data-viz="tree"></div>
+  <div class="alert warn r"><span class="ic">⚠</span><p>Families group themes whose page, text and syntax colours are close in OKLab, named after their most-installed member. Looking alike is not proof that one theme came from another: the data has no history.</p></div>
+</div>
+</section>
+
+<section class="slide" data-label="Dark to light">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">Polarity</span> Dark to light, role by role</div>
+  <h2 class="r">From dark to light, surfaces and text flip; syntax colours darken by <span data-n="accentDarken">0.15 to 0.33</span></h2>
+  <div class="r" data-viz="seriate"></div>
+  <p class="muted r cap">Each cell is split: the dark colour on the left, the light one on the right. The top row is the median of the 50 dark and the 50 light themes; below it, each extension that ships both modes, as its designer made them. Lightness is OKLCH L. Hover any cell.</p>
+</div>
+</section>
+
+<section class="slide" data-label="Part 1 recap">
+<div class="wrap">
+  <div class="eyebrow r"><span class="badge ok">Part 1 summary</span></div>
+  <h2 class="r">What the Marketplace converged on</h2>
+  <ul class="recap r">
+    <li>The median dark theme is a slate page with pink-violet keywords, green strings and blue functions.</li>
+    <li>Dark pages avoid pure black; light pages often accept pure white.</li>
+    <li>In APCA, dark themes' comments and line numbers are the weakest text on screen.</li>
+    <li>Colour goes to keywords; contrast goes to variables and plain text.</li>
+  </ul>
+</div>
+</section>
+
+<!-- ================================================================ Part 2 -->
+<section class="slide section-title" data-label="Part 2">
+<pre class="ascii-bg" aria-hidden="true"></pre>
+<div class="wrap hero">
+  <div class="eyebrow r"><span class="badge">Part 2 of 3</span></div>
+  <h1 class="r">Is my theme good?</h1>
+  <ol class="partlist r"><li>Where is my theme?</li><li>The hall of shame</li><li>Light against dark</li><li>Colour vision</li><li>Hidden gems</li></ol>
+</div>
+</section>
+
+<section class="slide" data-label="Where is my theme">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">Leaderboard</span> Find your daily driver</div>
+  <h2 class="r">Where is my theme?</h2>
+  <div class="dt-bar r"><input type="text" id="findTheme" placeholder="Type a theme name…" aria-label="Find a theme" data-interactive><div class="seg-tabs" role="tablist"><button class="btn sm on" data-quad="chroma" role="tab">Contrast × colour</button><button class="btn sm" data-quad="warmth" role="tab">Contrast × warmth</button></div></div>
+  <div class="r" data-viz="quad"></div>
+  <p class="muted r cap">Across: APCA Lc of body text. Up: mean accent chroma, or a warmth index from −1 (cool accents) to +1 (warm accents), chroma-weighted. Hollow dots are light themes.</p>
+</div>
+</section>
+
+<section class="slide" data-label="Hall of shame">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge warn">Gentle roasts</span> Anonymized, every number real</div>
+  <h2 class="r">The hall of shame</h2>
+  <div class="shame r" id="shame"></div>
+  <p class="muted r cap">Themes are named only by rank band here; the explorer at the end has every theme's numbers.</p>
+</div>
+</section>
+
+<section class="slide" data-label="Light vs dark">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">Polarity</span> The real trade-offs</div>
+  <h2 class="r">Dark text on light reads better in studies, yet <span data-n="pureWhite">19</span> of 50 light themes glare at pure white</h2>
+  <div class="grid2 r">
+    <div class="card"><h3>What the themes do</h3><div data-viz="polarity"></div><p class="muted" style="font-size:.85rem;margin:.3rem 0 0">Page lightness of the 50 light themes. The spike at the right edge is <code>#ffffff</code>.</p></div>
+    <div class="card"><h3>What the research says</h3><ul style="margin:0;font-size:.92rem"><li>Dark text on a light background gave better proofreading and visual acuity for younger and older adults (Piepenbrock et al., 2013).</li><li>The advantage is largest for small characters (Piepenbrock et al., 2014), and fits a luminance effect: smaller pupils, sharper focus.</li><li>A later visualization study found both polarities similar, so the gap depends on the task.</li></ul></div>
+  </div>
+  <div class="grid2 r">
+    <div class="alert info"><span class="ic">ℹ</span><p>In this data, light themes keep comments readable far more often: <span data-n="lightComment45">36</span> of 50 reach Lc 45, against <span data-n="darkComment45">4</span> of 50 dark themes.</p></div>
+    <div class="alert warn"><span class="ic">?</span><p><b>To check:</b> whether bright rooms change the result. The studies above did not vary room lighting; no claim is made about it here.</p></div>
+  </div>
+</div>
+</section>
+
+<section class="slide" data-label="Colour vision">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">Accessibility</span> Deuteranopia and protanopia</div>
+  <h2 class="r">Under red-green colour blindness, most themes merge two syntax colours</h2>
+  <div class="r" data-viz="cvd"></div>
+  <p class="muted r cap">The five most-installed dark and five most-installed light themes. Each row's syntax colours, as seen with typical colour vision, deuteranopia and protanopia (Machado et al., 2009, at full severity). A link joins two colours that become nearly identical (OKLab distance under 0.05). Across all 100 themes: <span data-n="deutan">57</span> merge a pair under deuteranopia, <span data-n="normal">8</span> with typical vision.</p>
+</div>
+</section>
+
+<section class="slide" data-label="Hidden gems">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge ok">Hidden gems</span> Ranked 30 to 50, scoring above the top 5</div>
+  <h2 class="r">Ranked 30th to 50th, yet more readable than the top five</h2>
+  <div class="dt r"><table class="datatable" id="gems"></table></div>
+  <p class="muted r cap">Score: body text Lc (capped at 90) + comment Lc (capped at 60) − 15 for each syntax pair that merges under deuteranopia or protanopia. A gem ranks 30th to 50th by installs in its polarity and beats the mean of its polarity's top 5.</p>
+</div>
+</section>
+
+<section class="slide" data-label="Launch and installs">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">Culture</span> When each theme arrived</div>
+  <h2 class="r">Themes published before 2021 hold <span data-n="pre2021Share">94%</span> of the installs</h2>
+  <div class="r" data-viz="launch"></div>
+  <p class="muted r cap">Publish date against total installs (log scale) for each extension; the share counts each of the <span data-n="extensions">79</span> extensions once. The Marketplace reports installs only as a total, so this is one point per theme, not an install curve over time.</p>
+</div>
+</section>
+
+<section class="slide" data-label="Part 2 recap">
+<div class="wrap">
+  <div class="eyebrow r"><span class="badge ok">Part 2 summary</span></div>
+  <h2 class="r">Is my theme good?</h2>
+  <ul class="recap r">
+    <li>Check your comments and line numbers first: that is where dark themes fail.</li>
+    <li>Dark text on light reads better in proofreading studies; <span data-n="pureWhite">19</span> of 50 light themes still use a pure white page.</li>
+    <li>Most themes merge two syntax colours for deuteranopes; a few do not, and they are in the table.</li>
+  </ul>
+</div>
+</section>
+
+<!-- ================================================================ Part 3 -->
+<section class="slide section-title" data-label="Part 3">
+<pre class="ascii-bg" aria-hidden="true"></pre>
+<div class="wrap hero">
+  <div class="eyebrow r"><span class="badge">Part 3 of 3</span></div>
+  <h1 class="r">The specimen book</h1>
+  <ol class="partlist r"><li>The polar atlas</li><li>The install sunburst</li><li>Barcodes</li><li>Ghost code</li><li>The explorer</li></ol>
+</div>
+</section>
+
+<section class="slide" data-label="Polar atlas">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">Atlas</span> Hue around, chroma out</div>
+  <h2 class="r">No gravity well: dark themes’ accents circle the whole wheel</h2>
+  <div class="r" data-viz="atlas"></div>
+  <p class="muted r cap">Every syntax colour of every theme, placed by OKLCH hue (angle) and chroma (distance from the centre), drawn on the median page of its polarity. Dot size is how much of the sample that token colours.</p>
+</div>
+</section>
+
+<section class="slide" data-label="Install sunburst">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">Atlas</span> Where the installs go</div>
+  <h2 class="r">Follow the installs: polarity, then keyword hue, then theme</h2>
+  <div class="r" data-viz="sunburst"></div>
+  <p class="muted r cap">Arc size is total installs. Click a ring to zoom into it; click the centre to zoom out. The keyword hue is the OKLCH hue family of each theme's keyword colour.</p>
+</div>
+</section>
+
+<section class="slide" data-label="Barcodes">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">Fingerprints</span> The same file, 100 times</div>
+  <h2 class="r">Theme barcodes: one file, compressed to a stripe per theme</h2>
+  <div class="r" data-viz="barcodes"></div>
+  <p class="muted r cap">Each stripe is the 20-line sample read top to bottom, every token a sliver as tall as its length, painted the theme's colour. Dark themes first, by install rank.</p>
+</div>
+</section>
+
+<section class="slide" data-label="Ghost code">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">Fingerprints</span> Code without letters</div>
+  <h2 class="r">Ghost code: every token a pill of its width and colour</h2>
+  <div class="r" data-viz="ghost"></div>
+  <p class="muted r cap">The same function in each of the 100 themes, letters removed. Noisy themes look like confetti; calm ones look like ruled paper. Hover a tile.</p>
+</div>
+</section>
+
+<section class="slide" data-label="Explorer">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">Explorer</span> Every theme, every number</div>
+  <h2 class="r">Inspect any theme for yourself</h2>
+  <div class="explorer r" id="explorer">
+    <div class="ex-list"><input type="text" id="exFilter" placeholder="Filter 100 themes…" aria-label="Filter themes" data-interactive><button class="btn sm" id="exPage" aria-pressed="false" data-interactive>Dress the whole page in this theme</button><div class="item-group outline sm" role="listbox" id="exItems" data-interactive></div></div>
+    <div class="ex-main"><pre class="specimen" id="exCode"></pre><p class="ex-verdict" id="exVerdict"></p><div class="ex-stats" id="exStats"></div></div>
+  </div>
+</div>
+</section>
+
+<section class="slide" data-label="Rubric" data-desc="The 30-second theme rubric">
+<div class="wrap">
+  <div class="eyebrow r"><span class="badge ok">Take home</span></div>
+  <h2 class="r">The 30-second theme rubric</h2>
+  <div class="card r">
+    <ul class="check" id="checklist">
+      <li><input type="checkbox" id="c1"><label for="c1"><b>Comments:</b> can you read a comment at a glance without leaning in? Dark themes fail here most.</label></li>
+      <li><input type="checkbox" id="c2"><label for="c2"><b>Line numbers:</b> visible, but quieter than code.</label></li>
+      <li><input type="checkbox" id="c3"><label for="c3"><b>Page:</b> not pure <code>#ffffff</code> on a light theme; not a page so dark that text glows.</label></li>
+      <li><input type="checkbox" id="c4"><label for="c4"><b>Punctuation:</b> quieter than the words it separates.</label></li>
+      <li><input type="checkbox" id="c5"><label for="c5"><b>Errors:</b> a hue no ordinary token uses, strings least of all.</label></li>
+      <li><input type="checkbox" id="c6"><label for="c6"><b>Git diffs and search highlights:</b> visible on the current line as well as off it.</label></li>
+      <li><input type="checkbox" id="c7"><label for="c7"><b>Colour vision:</b> greyscale a screenshot (or simulate deuteranopia); keywords, strings and functions still differ.</label></li>
+    </ul>
+  </div>
+  <div class="card r"><h3>Sources</h3><ul class="muted" style="font-size:.88rem;margin:0">
+    <li>Data: <a href="https://github.com/flyingrobots/theme-book/tree/main/scripts/benchmark/survey">theme-book survey</a>, Visual Studio Marketplace snapshot of 2026-11-29.</li>
+    <li>Piepenbrock, Mayr, Mund &amp; Buchner (2013). <a href="https://www.tandfonline.com/doi/abs/10.1080/00140139.2013.790485">Positive display polarity is advantageous for both younger and older adults</a>. Ergonomics 56(7).</li>
+    <li>Piepenbrock, Mayr &amp; Buchner (2014). <a href="https://journals.sagepub.com/doi/abs/10.1177/0018720813515509">Positive display polarity is particularly advantageous for small character sizes</a>. Human Factors.</li>
+    <li>Machado, Oliveira &amp; Fernandes (2009). A physiologically-based model for simulation of color vision deficiency, as implemented by <a href="https://culorijs.org/api/#filterDeficiencyDeuter">culori</a>.</li>
+    <li>APCA as implemented by theme-book's audit (<code>apcaContrastExact</code>).</li>
+  </ul></div>
+</div>
+</section>
+
+<section class="slide" data-label="Explore">
+<div class="wrap">
+  <div class="eyebrow r"><span class="badge solid">Explore</span> The data is open</div>
+  <h2 class="r">Scan to read the survey and rerun it</h2>
+  <div class="qrrow r"><div class="qr"><!--QR--></div><div><p class="lead" style="margin-top:0">The survey, its scripts and every measured colour live in theme-book.</p><ul style="margin:0"><li><a href="https://github.com/flyingrobots/theme-book/blob/main/docs/topics/theme-survey/README.md">The theme survey</a></li><li><a href="https://github.com/flyingrobots/theme-book/tree/main/docs/talks/theme-survey">This deck's source and data</a></li><li>Rerun: <code>bun scripts/benchmark/survey/capture.ts</code></li></ul></div></div>
+</div>
+</section>
+
+<section class="slide" data-label="Summary" data-desc="What we found, what to remember and what comes next">
+<pre class="ascii-bg" aria-hidden="true"></pre>
+<div class="wrap">
+  <div class="eyebrow r"><span class="badge ok">Done</span></div>
+  <h2 class="r">Summary</h2>
+  <p class="lead r">The top themes agree on far more than their names suggest, and fail in the same few places.</p>
+  <div class="grid2 r">
+    <div class="card"><h3>What we found</h3><ul style="margin:0"><li>One median palette: slate page, violet keywords, green strings, blue functions.</li><li>Dark themes' comments and line numbers fall below APCA's minimums.</li><li>Most themes merge two syntax colours under deuteranopia.</li></ul></div>
+    <div class="card"><h3>What to remember</h3><ul style="margin:0"><li>Read contrast in APCA as well as WCAG.</li><li>Check comments, line numbers and colour vision before you commit to a theme.</li></ul></div>
+  </div>
+  <div class="card r"><h3>Next</h3><ul style="margin:0"><li>theme-book will derive light and dark by role (fills keep, text lifts), with floors held in WCAG and APCA.</li></ul></div>
+</div>
+</section>

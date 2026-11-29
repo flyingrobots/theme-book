@@ -1,0 +1,55 @@
+// Notes for the theme-survey talk, keyed by each slide's data-label (press s in the deck).
+type Note = string | { text: string; more?: { label: string; href: string; desc?: string }[] };
+
+const SURVEY = "https://github.com/flyingrobots/theme-book/blob/main/docs/topics/theme-survey/README.md";
+
+export const notes: Record<string, Note> = {
+  "Title": "A study of the 50 most-installed light and 50 most-installed dark VS Code themes in the Visual Studio Marketplace, snapshot of 2026-11-29. Every number is computed in the page from the committed data; hover any mark.",
+  "Contents": "Three parts: what the field converged on, whether your theme is any good, and a specimen book of the colours themselves.",
+  "Goals": "The audience wants three answers: is my theme good, are my eyes safe, what should I switch to. The talk answers each with a measurement, not a taste.",
+  "Part 1": "Part 1 is the researcher's view: convergence, method, lightness, contrast, attention, families.",
+  "The average theme": {
+    text: "The hook. The code cycles through twelve real themes, then settles on the median: each token's colour is the median in OKLab across the 50 dark themes. Switch to Light for the light median. Point at how plausible it looks: that is the convergence. Hover a swatch for how far the themes sit from the median.",
+    more: [{ label: "The theme survey", href: SURVEY, desc: "Selection rules and every committed colour" }],
+  },
+  "The Marketplace": "Bubble area is total installs. Regroup by polarity, by named family (from the theme's name) or by the OKLCH hue family of its keyword colour; repaint by page or keyword colour. A few giants hold most installs.",
+  "Method": {
+    text: "One theme per extension per polarity, so a pack of 50 recolourings counts once; near-clones (within OKLab 0.03 on every colour) are dropped. Scopes are resolved by TextMate precedence with ancestors, so a `source.python keyword.control` rule does not stand in for `keyword.control`. Only `tokenColors` are read: 26 of 100 themes define `semanticTokenColors`, and VS Code's semantic colours vary by language server, so they are left out. The HSL chart shows why lightness must be measured in OKLCH: six colours at HSL 50% range from about 0.45 to 0.97 in perceived lightness.",
+    more: [{ label: "The theme survey", href: SURVEY }],
+  },
+  "Lightness map": "Each tile is one theme's editor background, painted its own colour and stacked in its OKLCH lightness bin (0.02 wide). The mid-grey panel lets black and white tiles both read without borders. Dark themes cluster at L 0.18 to 0.30; one uses pure black. The tall column at the right is the light themes that use pure #ffffff. Hover a tile for its chroma and hue.",
+  "Luminance horizon": "Each column is one theme; each block a surface at its lightness; the outlined block is the editor. In the median dark theme the sidebar sits 0.02 darker than the editor, the current line 0.04 lighter, and the activity bar at the same lightness.",
+  "APCA audit": {
+    text: "Every dot is a theme. Thresholds are APCA |Lc|: 60 for body text, 45 for comments as secondary text, 30 for line numbers as non-content text. Body text mostly passes; dark themes' comments and line numbers mostly fail. WCAG 2 overrates light-on-dark text, which is why the deck reads APCA.",
+    more: [{ label: "APCA", href: "https://git.apcacontrast.com/", desc: "The Accessible Perceptual Contrast Algorithm" }],
+  },
+  "Contrast matrix": "Rows are themes in install order, columns are token categories. A cell fades in proportion to how far its token falls below Lc 60. Look for the faded comment column in the dark half.",
+  "Attention budget": "Keywords and storage words get the most chroma; variables, properties and punctuation get the most contrast with little colour. Bubble size is the category's share of the sample's characters. Seven themes make punctuation louder than body text.",
+  "Hue allocation": "Counted over all 100 themes: strings mostly go green, keywords violet or pink, functions blue. Neutral means OKLCH chroma under 0.04: an uncoloured token.",
+  "Families": "The colour-distance tree (average linkage on page, text, comment and eight syntax colours in OKLab) cut into nine families. Each card is named after its most-installed member and shows each member's palette strip. Loners join nothing before the cut. Looking alike is not descent: the data has no history.",
+  "Dark to light": "Each cell is split, dark left and light right. Top row: the median of each role over 50 dark and 50 light themes, with the change in OKLCH lightness. Below: the 21 extensions that ship both a dark and a light theme in the top 50. Surfaces and text flip; syntax colours darken a little; error red barely moves.",
+  "Part 1 recap": "Four takeaways. Next: the audience's questions.",
+  "Part 2": "Part 2 answers: is my theme good, are my eyes safe, what should I switch to.",
+  "Where is my theme": "Find your theme by name, or drag a box to list the themes inside it. Across is body-text readability in APCA; up is accent chroma or a warmth index (chroma-weighted cosine of accent hue against 70°). Dot fill is the page, ring is the keyword colour.",
+  "Hall of shame": "Anonymized by rank band; every number is real and the explorer has the names. Four failures: unreadable comments, invisible line numbers, punctuation louder than code, and errors that share the hue of strings.",
+  "Light vs dark": {
+    text: "The paired dots compare median APCA Lc for dark and light themes. The research: Piepenbrock et al. (2013) found a positive-polarity (dark on light) advantage in proofreading and acuity for younger and older adults; their 2014 paper found it largest for small characters and linked it to luminance and pupil size. A later visualization study found no difference, so the effect depends on the task. Room lighting was not varied in these studies: the slide says so.",
+    more: [
+      { label: "Piepenbrock et al. 2013, Ergonomics 56(7)", href: "https://www.tandfonline.com/doi/abs/10.1080/00140139.2013.790485" },
+      { label: "Piepenbrock et al. 2014, Human Factors", href: "https://journals.sagepub.com/doi/abs/10.1177/0018720813515509" },
+    ],
+  },
+  "Colour vision": "Simulation at full severity (dichromacy) with culori's Machado et al. (2009) filters. A red link joins two syntax colours that become nearly identical (OKLab distance under 0.05). Most themes merge at least one pair; with typical vision only eight do.",
+  "Hidden gems": "Score = min(body Lc, 90) + min(comment Lc, 60) − 15 per merged colour-vision pair. A gem ranks 30th to 50th in its polarity and beats the mean of its polarity's top five. The table is computed live; if nothing qualifies it says so.",
+  "Launch and installs": "One point per extension: its first Marketplace publish date against its total installs on 2026-11-29. The Marketplace does not publish install history, so there are no curves.",
+  "Part 2 recap": "Three takeaways for the room.",
+  "Part 3": "Part 3 is the specimen book: the same data, for lingering.",
+  "Polar atlas": "Every syntax colour of every theme by OKLCH hue (angle) and chroma (radius), on the median page of its polarity. Dot size is the token's share of the sample. The expected blue-violet gravity well is not in this data: among dark themes' coloured accents, violet (55), green (53), blue (49), pink (44) and red (43) are close to even.",
+  "Install sunburst": "Click a ring to zoom. Inner ring: polarity. Middle: the hue family of the keyword colour. Outer: each theme, sized by installs.",
+  "Barcodes": "Each stripe is the sample read top to bottom, each token a sliver as tall as its length, in the theme's colour. Dark themes first.",
+  "Ghost code": "The function with its letters removed: every token a pill of its width and colour on the theme's page.",
+  "Explorer": "Pick any of the 100 themes: the sample repaints in its colours and the numbers update. Type to filter.",
+  "Rubric": "The 30-second rubric. Each item maps to a slide: comments and line numbers (APCA audit), page (lightness map), punctuation (attention budget), errors (hall of shame), colour vision (triptych). Diff and search highlights were not measured here: check them by eye.",
+  "Explore": { text: "The QR code opens the survey page in theme-book.", more: [{ label: "The theme survey", href: SURVEY }] },
+  "Summary": "One sentence: the top themes agree on more than their names suggest and fail in the same few places. The next step for theme-book is role-aware light and dark derivation with floors in WCAG and APCA.",
+};
