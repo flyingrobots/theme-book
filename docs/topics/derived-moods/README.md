@@ -11,7 +11,7 @@ repository scores them against those themes on every test run.
 
 Give the palette as seeds, the brand color first: the first colored seed (OKLCH chroma 0.04 or more) is the
 primary, whatever its lightness, and grey seeds are page and ink material wherever they stand. Both moods are
-for the `shadcn` preset only (another preset exits `2`), and are built for WCAG AA.
+for the `shadcn` preset only (another preset exits `3`, a usage error), and are built for WCAG AA.
 
 ```bash
 theme-book theme --seed "#e88e8d" --seed "#79cce2" --seed "#d1a45f" --seed "#60bd90" \
@@ -47,10 +47,10 @@ What the moods do not read:
 - **`--generator` has no effect.** The palette is the seeds; no ramp is generated from them.
 - **`--standard wcag-aaa` and `--standard apca` set the standard the theme is audited against, not its colors.** The CSS header records the verdict (`audit=fail`), and `--audit` also prints the report and exits 1. The rules solve for
   WCAG AA, so expect failures: Listing 1's palette fails 10 pairs under `wcag-aaa` and 7 under `apca`.
-- **`suggest` refuses `--mood corporate|freak`** (exit `2`): these moods build a whole theme, so they belong to
+- **`suggest` refuses `--mood corporate|freak`** (exit `3`): these moods build a whole theme, so they belong to
   `theme`.
 - **An extension (`--book`) sees only the `seeds` and `palette` helper scopes**, and `dark` does not extend
-  `light`. An extension that refers to `neutrals` or another pool scope exits `2` under these moods.
+  `light`. An extension that refers to `neutrals` or another pool scope exits `3` under these moods.
 
 The two moods differ in how they treat the palette's colors:
 

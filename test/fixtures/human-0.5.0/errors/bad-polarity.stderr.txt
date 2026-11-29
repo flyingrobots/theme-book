@@ -1,0 +1,1 @@
+theme-book: invalid --polarity "dusk" (expected light or dark)

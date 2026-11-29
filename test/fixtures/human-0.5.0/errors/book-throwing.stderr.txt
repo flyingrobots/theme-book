@@ -1,0 +1,1 @@
+theme-book: extension throwing@1.0.0 (<cwd>/throwing.book.ts): apply threw: boom

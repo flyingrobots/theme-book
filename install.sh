@@ -150,6 +150,8 @@ if [[ -f "$REPO_DIR/bun.lock" ]]; then
 fi
 cp -R "$REPO_DIR/bin" "$STAGE_DIR/bin"
 cp -R "$REPO_DIR/src" "$STAGE_DIR/src"
+# The JSON Schemas of theme-book's own messages, which the CLI declares (flyingrobots/theme-book#36).
+cp -R "$REPO_DIR/schemas" "$STAGE_DIR/schemas"
 cp -R "$REPO_DIR/skills" "$STAGE_DIR/skills"
 # design-book is installed from a vendored build (see vendor/README.md).
 cp -R "$REPO_DIR/vendor" "$STAGE_DIR/vendor"

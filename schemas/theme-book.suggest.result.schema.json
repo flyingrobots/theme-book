@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flyingrobots.dev/theme-book/schemas/theme-book.suggest.result/1.0.0",
+  "title": "theme-book.suggest.result",
+  "type": "object",
+  "required": [
+    "event",
+    "t",
+    "seq",
+    "run",
+    "suggestion",
+    "_schema"
+  ],
+  "properties": {
+    "event": {
+      "const": "result"
+    },
+    "t": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "run": {
+      "type": "string",
+      "minLength": 1
+    },
+    "suggestion": {
+      "type": "object",
+      "description": "What suggestCompanionColors returns: the seeds, the surface, and the suggested companion colours with their contrast."
+    },
+    "_schema": {
+      "type": "object",
+      "required": [
+        "id",
+        "version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "const": "theme-book.suggest.result"
+        },
+        "version": {
+          "const": "1.0.0"
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "description": "The answer of `theme-book suggest`: contrast-checked companion colours for the seeds."
+}

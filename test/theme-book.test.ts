@@ -59,11 +59,11 @@ describe("theme-book Commit 1: audit integrity, precision, alpha, parser & CLI",
     expect(report.pairs[0]!.pass).toBe(false);
   });
 
-  test("alpha: translucent root background yields status=incomplete and exitCode=3", () => {
+  test("alpha: translucent root background yields status=incomplete and exitCode=5", () => {
     const css = `:root { --background: rgba(255, 255, 255, 0.5); --foreground: #000000; }`;
     const report = evaluateAudit(parseTokensFromText(css, "bg-alpha.css"), { standard: "wcag-aa" });
     expect(report.status).toBe("incomplete");
-    expect(report.exitCode).toBe(3);
+    expect(report.exitCode).toBe(5);
     expect(report.unverifiedCount).toBe(1);
     expect(report.coverage.unverifiedPairs[0]!.reason).toBe("translucent-backdrop-unknown");
   });
@@ -85,11 +85,11 @@ describe("theme-book Commit 1: audit integrity, precision, alpha, parser & CLI",
     expect(borderPair!.assumptions?.[0]).toContain("composited border");
   });
 
-  test("out-of-sRGB-gamut color is marked unverified (incomplete, exit 3) rather than silently clamped", () => {
+  test("out-of-sRGB-gamut color is marked unverified (incomplete, exit 5) rather than silently clamped", () => {
     const css = `:root { --background: #ffffff; --foreground: oklch(0.5 0.35 150); }`;
     const report = evaluateAudit(parseTokensFromText(css, "p3.css"), { standard: "wcag-aa" });
     expect(report.status).toBe("incomplete");
-    expect(report.exitCode).toBe(3);
+    expect(report.exitCode).toBe(5);
     expect(report.coverage.unverifiedPairs[0]!.reason).toContain("out-of-srgb-gamut");
   });
 
@@ -143,7 +143,7 @@ describe("theme-book Commit 1: audit integrity, precision, alpha, parser & CLI",
     const cycleCss = `:root { --background: #ffffff; --foreground: var(--a); --a: var(--foreground); }`;
     const cycReport = evaluateAudit(parseTokensFromText(cycleCss, "cycle.css"));
     expect(cycReport.status).toBe("incomplete");
-    expect(cycReport.exitCode).toBe(3);
+    expect(cycReport.exitCode).toBe(5);
     expect(cycReport.coverage.unverifiedPairs[0]!.reason).toContain("cyclic-var");
 
     const mediaWidthCss = `
@@ -152,7 +152,7 @@ describe("theme-book Commit 1: audit integrity, precision, alpha, parser & CLI",
     `;
     const mwReport = evaluateAudit(parseTokensFromText(mediaWidthCss, "mw.css"));
     expect(mwReport.status).toBe("incomplete");
-    expect(mwReport.exitCode).toBe(3);
+    expect(mwReport.exitCode).toBe(5);
     expect(mwReport.coverage.skippedTokens[0]!.reason).toBe("unsupported-conditional-at-rule");
   });
 
@@ -217,16 +217,24 @@ describe("theme-book Commit 1: audit integrity, precision, alpha, parser & CLI",
     expect(aaaReport.pairs[0]!.suggestedFix?.verified).toBe(false);
   });
 
-  test("CLI rejects unknown flags with exit 2 and eval - cleans up its temp directory", () => {
+  test("CLI rejects unknown flags with exit 3 (a usage error before the bootstrap line) and eval - cleans up its temp directory", () => {
+    // The CLI runs in a temp directory, so no receipt lands in the repository.
+    const cwd = mkdtempSync(join(tmpdir(), "theme-book-cli-"));
+    tempDirs.push(cwd);
     const bad = Bun.spawnSync([CLI_BIN, "theme", "--seed", "#2563eb", "--bogus-flag"], {
+      cwd,
       stdout: "pipe",
       stderr: "pipe",
     });
-    expect(bad.exitCode).toBe(2);
-    expect(bad.stderr.toString()).toContain("unknown option");
+    expect(bad.exitCode).toBe(3);
+    expect(bad.stdout.toString()).toBe("");
+    const startup = JSON.parse(bad.stderr.toString()) as { _schema: { id: string }; problem: string };
+    expect(startup._schema.id).toEndWith(".startup.failed");
+    expect(startup.problem).toContain("unknown option");
 
     const before = new Set(readdirSync(tmpdir()).filter((f) => f.startsWith("theme-book-eval-")));
     const ev = Bun.spawnSync([CLI_BIN, "eval", "-"], {
+      cwd,
       stdin: Buffer.from(
         'import { DesignBook, color } from "design-book"; const b = new DesignBook("t"); b.addScope("p").set("c", color("#111111")); console.log(b.resolve("p.c"));\n',
       ),
@@ -439,7 +447,7 @@ describe("theme-book Commit 2: generator charts, exact seeds, AA/AAA/APCA matrix
     expect(linkTarget.startsWith("/")).toBe(true);
     expect(existsSync(join(root, "rel-install", ".theme-book-install"))).toBe(true);
     const smoke = Bun.spawnSync([join(binDir, "theme-book"), "--help"], {
-      cwd: tmpdir(),
+      cwd: root,
       stdout: "pipe",
       stderr: "pipe",
     });
@@ -524,16 +532,17 @@ describe("theme-book Commit 3: full rule provenance, reproducible recipe & deter
 });
 
 describe("derived moods: the build's audit verdict agrees with theme-book audit", () => {
+  // The themes are written here, and the CLI runs here, so its receipts land outside the repository.
   const dir = mkdtempSync(join(tmpdir(), "theme-book-derived-audit-"));
   const build = (seeds: string[]) => {
     const out = join(dir, `${seeds.join("-").replace(/#/g, "")}.css`);
     const args = [CLI_BIN, "theme", ...seeds.flatMap((s) => ["--seed", s]), "--preset", "shadcn", "--mood", "corporate", "--audit", "--out", out];
-    const r = Bun.spawnSync(args, { stdout: "pipe", stderr: "pipe" });
+    const r = Bun.spawnSync(args, { cwd: dir, stdout: "pipe", stderr: "pipe" });
     expect(r.exitCode).toBe(0);
     return out;
   };
   const audit = (file: string, ...extra: string[]) =>
-    Bun.spawnSync([CLI_BIN, "audit", file, "--standard", "wcag-aa", ...extra], { stdout: "pipe", stderr: "pipe" }).exitCode;
+    Bun.spawnSync([CLI_BIN, "audit", file, "--standard", "wcag-aa", ...extra], { cwd: dir, stdout: "pipe", stderr: "pipe" }).exitCode;
 
   test("a palette with hue passes the standalone audit as built", () => {
     expect(audit(build(["#2563eb"]))).toBe(0);

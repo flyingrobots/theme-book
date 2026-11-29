@@ -848,7 +848,7 @@ export function buildThemeBook(opts: ThemeBuildOptions): BuiltTheme {
       lightResolved[k] = describeInspection(book, `light.${k}`);
       darkResolved[k] = describeInspection(book, `dark.${k}`);
     } catch (err) {
-      // With an extension, a rule that fails to resolve is the extension's: name it, and exit 2.
+      // With an extension, a rule that fails to resolve is the extension's: name it (the CLI reports it as a usage error, exit 3).
       if (!opts.extension || err instanceof ExtensionError) throw err;
       throw new ExtensionError(`${extensionWhere(opts.extension)}: its rules failed to resolve: ${errorMessage(err)}`);
     }

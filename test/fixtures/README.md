@@ -7,3 +7,11 @@
 ```bash
 bun -e 'import { PRESET_RULES_VERSION, presetRulesFingerprint } from "./src/books"; const o = {}; for (const p of ["shadcn", "semantic", "slide-deck"]) o[p] = { version: PRESET_RULES_VERSION[p], fingerprint: presetRulesFingerprint(p) }; await Bun.write("test/fixtures/preset-rules.json", JSON.stringify(o, null, 2) + "\n")'
 ```
+
+`human-0.5.0/errors/` holds what theme-book 0.5.0 (commit `f8ffd31`) wrote on stderr, and on stdout when it wrote anything, for each case in `cases.json`: the oracle `test/human-errors.test.ts` holds `--human` to on its error paths. `status-0.5.0.json` records 0.5.0's exit statuses for reference; the tests expect this release's. Each case ran in a fresh temporary working directory with relative paths, and that directory is written `<cwd>`. Re-capture from a 0.5.0 checkout, never by hand:
+
+```bash
+git worktree add --detach ../theme-book-0.5.0 f8ffd31
+(cd ../theme-book-0.5.0 && bun install)
+bun scripts/capture-human-0.5.0-errors.ts ../theme-book-0.5.0
+```

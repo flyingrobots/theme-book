@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flyingrobots.dev/theme-book/schemas/theme-book.audit.report/1.0.0",
+  "title": "theme-book.audit.report",
+  "type": "object",
+  "required": [
+    "event",
+    "t",
+    "seq",
+    "run",
+    "file",
+    "report",
+    "_schema"
+  ],
+  "properties": {
+    "event": {
+      "const": "result"
+    },
+    "t": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "run": {
+      "type": "string",
+      "minLength": 1
+    },
+    "file": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The audited file, as given on the command line."
+    },
+    "report": {
+      "type": "object",
+      "required": [
+        "status",
+        "exitCode",
+        "standard",
+        "pairs"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "incomplete"
+          ]
+        },
+        "exitCode": {
+          "enum": [
+            0,
+            1,
+            5
+          ]
+        },
+        "standard": {
+          "enum": [
+            "wcag-aa",
+            "wcag-aaa",
+            "apca"
+          ]
+        },
+        "pairs": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "description": "What evaluateAudit returns."
+    },
+    "_schema": {
+      "type": "object",
+      "required": [
+        "id",
+        "version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "const": "theme-book.audit.report"
+        },
+        "version": {
+          "const": "1.0.0"
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "description": "The answer of `theme-book audit`: the contrast audit of a token file."
+}

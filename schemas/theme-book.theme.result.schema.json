@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flyingrobots.dev/theme-book/schemas/theme-book.theme.result/1.0.0",
+  "title": "theme-book.theme.result",
+  "type": "object",
+  "required": [
+    "event",
+    "t",
+    "seq",
+    "run",
+    "format",
+    "preset",
+    "mood",
+    "_schema"
+  ],
+  "properties": {
+    "event": {
+      "const": "result"
+    },
+    "t": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "run": {
+      "type": "string",
+      "minLength": 1
+    },
+    "format": {
+      "enum": [
+        "css",
+        "json",
+        "w3-tokens",
+        "svg"
+      ]
+    },
+    "preset": {
+      "enum": [
+        "shadcn",
+        "semantic",
+        "slide-deck"
+      ]
+    },
+    "mood": {
+      "type": "string",
+      "minLength": 1
+    },
+    "text": {
+      "type": "string",
+      "description": "The rendered theme, when no --out was given."
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The file the rendered theme was written to, with --out."
+    },
+    "audit": {
+      "type": "object",
+      "required": [
+        "status",
+        "exitCode",
+        "standard",
+        "pairs"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "incomplete"
+          ]
+        },
+        "exitCode": {
+          "enum": [
+            0,
+            1,
+            5
+          ]
+        },
+        "standard": {
+          "enum": [
+            "wcag-aa",
+            "wcag-aaa",
+            "apca"
+          ]
+        },
+        "pairs": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "description": "The theme's contrast audit, with --audit."
+    },
+    "_schema": {
+      "type": "object",
+      "required": [
+        "id",
+        "version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "const": "theme-book.theme.result"
+        },
+        "version": {
+          "const": "1.0.0"
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "required": [
+        "text"
+      ],
+      "not": {
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "required": [
+        "path"
+      ],
+      "not": {
+        "required": [
+          "text"
+        ]
+      }
+    }
+  ],
+  "description": "The answer of `theme-book theme`: the compiled theme, inline or as the path it was written to, and its audit when asked."
+}

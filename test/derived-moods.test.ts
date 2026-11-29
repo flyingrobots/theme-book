@@ -1,4 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { SPECIMEN_THEMES } from "../scripts/specimen";
 import { METHODS, meanDistance } from "../scripts/benchmark/score";
 import { fitTheme } from "../scripts/benchmark/fit";
@@ -226,9 +229,15 @@ describe("derived moods", () => {
   });
 
   test("suggest refuses the derived moods, which only theme builds", () => {
-    for (const mood of ["corporate", "freak"]) {
-      const r = Bun.spawnSync(["./bin/theme-book", "suggest", "--seed", "#2563eb", "--mood", mood], { stdout: "pipe", stderr: "pipe" });
-      expect([mood, r.exitCode]).toEqual([mood, 2]);
+    // The CLI runs in a temp directory, so no receipt lands in the repository.
+    const cwd = mkdtempSync(join(tmpdir(), "theme-book-cli-"));
+    try {
+      for (const mood of ["corporate", "freak"]) {
+        const r = Bun.spawnSync([join(import.meta.dir, "..", "bin", "theme-book"), "suggest", "--seed", "#2563eb", "--mood", mood], { cwd, stdout: "pipe", stderr: "pipe" });
+        expect([mood, r.exitCode]).toEqual([mood, 3]); // a usage error, before the bootstrap line
+      }
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
     }
   }, 30_000);
 

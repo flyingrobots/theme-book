@@ -46,7 +46,7 @@ Options:
 - `--standard wcag-aa|wcag-aaa|apca` (defaults to `wcag-aaa` for `high-contrast`, `wcag-aa` otherwise)
 - `--format css|json|w3-tokens|svg` (`json` includes full rule expressions, `chartDiagnostics`, and a versioned `recipe`)
 - `--hex` (emit hex) or `--native` (emit Design Book's native CSS `var()`/`color-mix()`)
-- `--audit` (run serialized-output verification and exit `0`/`1`/`3`)
+- `--audit` (run serialized-output verification and exit `0` pass, `1` fail or `5` incomplete)
 - `--out <path>`
 - `--book <extension.ts>` and `--book-sha256 <hex>` (a site's rule overrides; see section 5)
 
@@ -84,20 +84,26 @@ Audits CSS (`@layer base`, `@supports`, `@media (prefers-color-scheme: dark)`, `
 ```bash
 theme-book audit path/to/tokens.css
 theme-book audit path/to/tokens.css --standard wcag-aaa --fix
-theme-book audit path/to/tokens.css --standard apca --fix --strict-borders --format json
+theme-book audit path/to/tokens.css --standard apca --fix --strict-borders --human
 ```
+
+Output is Parley-vous JSON Lines by default: a bootstrap line, one `theme-book.audit.report` result line (`theme-book.suggest.result` for `suggest`, `theme-book.theme.result` for `theme`, whose `text` holds the rendered theme), and `end`. Parse lines, never prose; pass `--human` for prose. To write a theme into a file, pass `--out <path>`; never redirect stdout. Without `--human`, `theme-book theme … > tokens.css` writes JSON Lines into the file and still exits `0`. `theme-book --schema` prints every schema. `--help` lists no options: the options are in `docs/topics/cli` in the theme-book repository (`suggest` also takes `--surface <color>`, `--polarity light|dark` for the default surface, and `--count <n>`).
+
+Every run leaves a git-ignored receipt under `.parley-vous/` in the working directory, including inside a target repository. Leave it untracked; never commit it or treat it as a change you made. In a read-only working directory the receipt goes to `$XDG_STATE_HOME/parley-vous/` (default `~/.local/state` when `XDG_STATE_HOME` is unset or not absolute); with no writable place at all, every command but `eval` exits `3`.
 
 Exit codes:
 - `0` — **pass**: all required checks (`text` and `ui-graphic`) evaluated and passed
 - `1` — **fail**: one or more required checks failed
-- `2` — **invalid**: unknown option or malformed input
-- `3` — **incomplete**: zero failures, but required evidence was unverified (e.g. out-of-sRGB-gamut P3 colors such as stock Tailwind v4 stops, unresolved/cyclic `var()`, unknown translucent backdrop, or unsupported conditional `@media` overrides)
+- `2` — **error**: the command failed and reported a structured `error` line (for example, an unwritable `--out`, code `out.unwritable`)
+- `3` — **usage**: caught before any output: an unknown option, malformed input (an unreadable color, or an audit file that is missing or cannot be read or parsed), more than one audit file, or a refused or failing `--book` extension; one `startup.failed` line on stderr and nothing on stdout (under `--human`, 0.5.0's `theme-book: <message>` line). No writable place for the receipt also exits `3`; under `--human` it prints the writer's `startup failed startup.receipt_unwritable: …` line instead
+- `4` — **output**: stdout, stderr or the receipt could not be written (a closed pipe included)
+- `5` — **incomplete**: zero failures, but required evidence was unverified (e.g. out-of-sRGB-gamut P3 colors such as stock Tailwind v4 stops, unresolved/cyclic `var()`, unknown translucent backdrop, or unsupported conditional `@media` overrides)
 
 ### 3. Suggest Companion Colors (`theme-book suggest`)
 
 ```bash
 theme-book suggest --seed "#2563eb" --mood editorial --generator poline
-theme-book suggest --seed "#d97706" --surface "#0f172a" --generator rampensau --count 10 --format json
+theme-book suggest --seed "#d97706" --surface "#0f172a" --generator rampensau --count 10 --human
 ```
 
 ### 4. Run Bespoke Design Book Scripts Privately (`theme-book eval`)
@@ -129,7 +135,7 @@ EOF
 
 ### 5. Change a Few Preset Rules for One Site (`theme-book theme --book`)
 
-When a site needs a preset with some rules changed (for example, lighter dark surfaces), **write a book extension; never fork or edit the preset, and never hand-edit the emitted tokens.** The extension names its parent preset and the parent's **rules version**; any other version is refused with exit `2`.
+When a site needs a preset with some rules changed (for example, lighter dark surfaces), **write a book extension; never fork or edit the preset, and never hand-edit the emitted tokens.** The extension names its parent preset and the parent's **rules version**; any other version is refused with exit `3`, a usage error.
 
 ```ts
 export default {
@@ -147,10 +153,10 @@ theme-book theme --book school.book.ts --seed "#0f766e" --mood editorial --stand
 ```
 
 - Only tokens the preset emits may be set; an extension adds no tokens.
-- Rule constructors (`closest`, `nth`, `ref`, `color`, `minContrastWith`, `bestContrastWith`, `mostVivid`, `leastVivid`, `furthestFrom`, `colorMix`, `shade`, `relativeTo`) arrive as `rules`, so the file needs no imports, and it may have none. The hash names the extension module, which may import nothing; an extension that reads files at runtime is outside the contract. theme-book refuses any static import, re-export, `import()`, `require` or `import.meta` with exit `2` before the extension runs. It cannot refuse runtime file reads (`Bun.file`, `fetch`), so never write one.
+- Rule constructors (`closest`, `nth`, `ref`, `color`, `minContrastWith`, `bestContrastWith`, `mostVivid`, `leastVivid`, `furthestFrom`, `colorMix`, `shade`, `relativeTo`) arrive as `rules`, so the file needs no imports, and it may have none. The hash names the extension module, which may import nothing; an extension that reads files at runtime is outside the contract. theme-book refuses any static import, re-export, `import()`, `require` or `import.meta` with exit `3` before the extension runs. It cannot refuse runtime file reads (`Bun.file`, `fetch`), so never write one.
 - Set every rule inside `apply`, synchronously: an async `apply` is refused, and `set()` throws after `apply` returns. Keep top-level code to the `export default`, because it runs before the header is checked.
-- An error from the extension's own code (a throw in `apply`, a rule that fails to resolve) exits `2` naming the extension and its path.
-- To replay a theme exactly, run the recipe `command` from `--format json`. It carries `--book-sha256 <hex>`, which refuses the extension if its bytes changed. A bare `--book` does not verify anything.
+- An error from the extension's own code (a throw in `apply`, a rule that fails to resolve) exits `3` naming the extension and its path: theme-book builds the theme before its first line, so an extension's failure is reported as a usage error.
+- To replay a theme exactly, run the recipe `command` from `--format json` (in the result line's `text`). It carries `--book-sha256 <hex>`, which refuses the extension if its bytes changed. A bare `--book` does not verify anything.
 - Keep a site's extension with that site's private theme material, not in a non-AGPL repository's published code.
 - When theme-book bumps a preset's rules version, re-check the extension against the new rules and update its `extends.version`.
 

@@ -7,6 +7,7 @@
       "dependencies": {
         "culori": "^4.0.2",
         "design-book": "file:./vendor/design-book-0.26.0+main.2d80b33.tgz",
+        "parley-vous": "file:./vendor/parley-vous-0.1.0+main.bea0dde.tgz",
         "poline": "^0.13.1",
         "rampensau": "^2.4.0",
       },
@@ -24,6 +25,10 @@
 
     "@types/node": ["@types/node@26.6.6", "", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-MzQj+8Kx3XI40OmUAE6Qoh58ZMNstNNMwn2nfd3qWsfe7nDNSqJNzes4njhz6AHwrSHOffSLwXU6yb474Q4aog=="],
 
+    "ajv": ["ajv@8.20.0", "", { "dependencies": { "fast-deep-equal": "^3.1.3", "fast-uri": "^3.0.1", "json-schema-traverse": "^1.0.0", "require-from-string": "^2.0.2" } }, "sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA=="],
+
+    "ajv-formats": ["ajv-formats@3.0.1", "", { "dependencies": { "ajv": "^8.0.0" } }, "sha512-8iUql50EUR+uUcdRQ3HDqa6EVyo3docL8g5WJ3FNcWmu62IbkGUue/pEyLBW8VGKKucTPgqeks4fIU1DA4yowQ=="],
+
     "bun-types": ["bun-types@1.4.5", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-ECHn+9dhL3wv0G6u0+7dQvrnaimXiRDxxerYBmhTaLyJEEuvTPWk2Fye3XIf5Y++JIIiHKfQw4Z7V5D8KuiXbg=="],
 
     "colorsort-js": ["colorsort-js@3.1.0", "", {}, "sha512-jjJJ39vlQW2Z3ryU2s6j1i8ctyfZ0vjPrEDTDXqtTfyh2XRB8vIqTx63PhjOaMhWyIsen6aZ43Zy2TNjH/1zEQ=="],
@@ -34,9 +39,19 @@
 
     "dittotones": ["dittotones@0.13.0", "", { "dependencies": { "@types/culori": "^4.0.1", "culori": "^4.0.2" } }, "sha512-QD7x288MvgcxVwt3/SM2NCHRzuywk/mbfKZB7m/e28vPIfRmgb2HP7zlqIQlk993f8NTF4I/J8HM4mRWFWB8jA=="],
 
+    "fast-deep-equal": ["fast-deep-equal@3.1.3", "", {}, "sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q=="],
+
+    "fast-uri": ["fast-uri@3.1.9", "", {}, "sha512-hS/0Wt3Ya043oKXs0sIxrMpKQITXhMLIrVAKKXi4gozGC9v7YRWVnXIZzjNPTO02M9BdxLCWqK1yRXgNziVyJQ=="],
+
+    "json-schema-traverse": ["json-schema-traverse@1.0.0", "", {}, "sha512-NM8/P9n3XjXhIZn1lLhkFaACTOURQXjWhV4BA/RnOv8xvgqtqpAX9IO4mRQxSx1Rlo4tqzeqb0sOlruaOy3dug=="],
+
+    "parley-vous": ["parley-vous@./vendor/parley-vous-0.1.0+main.bea0dde.tgz", { "dependencies": { "ajv": "^8.17.1", "ajv-formats": "^3.0.1" } }, "sha512-oVh4DIJZIkfHz5Rl8y/3+0++8XqwwSpqmuW6nR+my5XVB6c8JqIRWGeoL2j+PzSUbbKzE9wfCTZoh68O5JQmBg=="],
+
     "poline": ["poline@0.13.1", "", {}, "sha512-CCK9R8mSBoaxlbVDfeTAmWbw2or6WEpHL1uNHyJH9CYppVWlcLUUPAOf40mHcKGLLBmGb6NdWse+ZEeArpbG8Q=="],
 
     "rampensau": ["rampensau@2.4.0", "", {}, "sha512-EV0/4I649+XZueSSj3RwMS38gwFPHvovupmw6CpeemZSeeGoeiDKM2sialEeuiBzs3CAortNZlZoZIPeXbyY3g=="],
+
+    "require-from-string": ["require-from-string@2.0.2", "", {}, "sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw=="],
 
     "typescript": ["typescript@5.9.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw=="],
 
