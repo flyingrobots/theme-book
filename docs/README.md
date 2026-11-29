@@ -13,6 +13,7 @@ archived; git history is the archive.
 | [Contrast auditing test plan](topics/contrast-auditing/test-plan.md) | Requirements and evidence for the above |
 | [Derived moods](topics/derived-moods/README.md) | How `corporate` and `freak` build light and dark from one palette, and how the rules were fitted to famous themes |
 | [The stylesheet file formats](topics/stylesheet-formats/README.md) | The dialect, token map and role file that bring any stylesheet into theme-book (ADR 0001): every field, with schemas and examples |
+| [The theme survey](topics/theme-survey/README.md) | Real themes measured one mode at a time: the rules designers keep, and how designed light and dark pairs move by role |
 | [ADR 0001: map any stylesheet onto theme-book's roles](adr/0001-map-any-stylesheet-onto-theme-book-roles.md) | The decision to read any stylesheet through an approved mapping onto internal `tb.` roles, work on the roles, and map the result back |
 | [ADR 0002: either polarity can be the base of a theme](adr/0002-either-polarity-can-be-the-base.md) | The decision to build a theme from a dark base as well as a light one, with rules of their own for each direction |
 
