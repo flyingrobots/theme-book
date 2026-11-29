@@ -95,7 +95,7 @@ Exit codes:
 - `0` — **pass**: all required checks (`text` and `ui-graphic`) evaluated and passed
 - `1` — **fail**: one or more required checks failed
 - `2` — **error**: the command failed and reported a structured `error` line (for example, an unwritable `--out`, code `out.unwritable`)
-- `3` — **usage**: caught before any output: an unknown option, malformed input (an unreadable color included), more than one audit file, a refused or failing `--book` extension, or no writable place for the receipt; one `startup.failed` line on stderr and nothing on stdout (under `--human`, 0.5.0's `theme-book: <message>` line)
+- `3` — **usage**: caught before any output: an unknown option, malformed input (an unreadable color, or an audit file that is missing or cannot be read or parsed), more than one audit file, or a refused or failing `--book` extension; one `startup.failed` line on stderr and nothing on stdout (under `--human`, 0.5.0's `theme-book: <message>` line). No writable place for the receipt also exits `3`; under `--human` it prints the writer's `startup failed startup.receipt_unwritable: …` line instead
 - `4` — **output**: stdout, stderr or the receipt could not be written (a closed pipe included)
 - `5` — **incomplete**: zero failures, but required evidence was unverified (e.g. out-of-sRGB-gamut P3 colors such as stock Tailwind v4 stops, unresolved/cyclic `var()`, unknown translucent backdrop, or unsupported conditional `@media` overrides)
 
