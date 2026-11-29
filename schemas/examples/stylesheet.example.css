@@ -1,10 +1,12 @@
 /* A notes theme in its own vocabulary: the stylesheet the examples describe. */
+body {
+  --text-on-accent: #ffffff;
+}
 .theme-light {
   --background-primary: #fbf7f0;
   --background-secondary: #f1ebe1;
   --text-normal: #2b2622;
   --interactive-accent: #b4553b;
-  --text-on-accent: #ffffff;
   --h1-color: #8a3b2a;
   --h2-color: #6b4f2a;
   --c1: #3b7f8a;

@@ -155,8 +155,15 @@ describe("the stylesheet file formats", () => {
   test("the example's exclusive mode classes give no token a colour its blocks do not declare", () => {
     // .theme-light and .theme-dark are never on the page together, so neither inherits from the other.
     const e = example("theme-book.token-map");
-    expect(e.mode_rules.map((r: { applies_in: string[] }) => r.applies_in)).toEqual([["light"], ["dark"]]);
-    for (const t of e.tokens) expect(Object.keys(t.colors).sort()).toEqual(Object.keys(t.declarations).sort());
+    const rules = Object.fromEntries(e.mode_rules.map((r: { selector: string; applies_in: string[] }) => [r.selector, r.applies_in]));
+    expect(rules).toEqual({ body: ["light", "dark"], ".theme-light": ["light"], ".theme-dark": ["dark"] });
+    for (const t of e.tokens) {
+      expect(Object.keys(t.colors).sort()).toEqual(Object.keys(t.declarations).sort());
+      for (const [mode, i] of Object.entries(t.declarations) as [string, number][]) expect(e.mode_rules[i].applies_in).toContain(mode);
+    }
+    // body is shared by both modes, so a token it declares has one declaration in both.
+    const shared = e.tokens.find((t: { name: string }) => t.name === "--text-on-accent");
+    expect(shared.declarations).toEqual({ light: 0, dark: 0 });
   });
 
   test("a dialect may leave out its mode rules, to sit in front of one that has them", () => {

@@ -5,12 +5,12 @@
   },
   "stylesheet": {
     "path": "stylesheet.example.css",
-    "sha256": "f370b914d3f7c7e78264ee62a30a828a418278b76f87b61174389dc066d23acd"
+    "sha256": "f27eed2104cd3abfa2aa2876af114ba43fbb12a716e19987bd8e3bc8270cd8d2"
   },
   "dialects": [
     {
       "name": "my-notes",
-      "sha256": "bb9d7b3295309d80fe5a14c09826a4d3a7c2e5969b48c7a65a7e2e252e1c3faa"
+      "sha256": "cec303cb61614685ad0da2b4934e1425f40f3ceba7fcd7bf0880d381cbed938c"
     }
   ],
   "modes": [
@@ -19,12 +19,23 @@
   ],
   "mode_rules": [
     {
+      "selector": "body",
+      "applies_in": [
+        "light",
+        "dark"
+      ]
+    },
+    {
       "selector": ".theme-light",
-      "mode": "light"
+      "applies_in": [
+        "light"
+      ]
     },
     {
       "selector": ".theme-dark",
-      "mode": "dark"
+      "applies_in": [
+        "dark"
+      ]
     }
   ],
   "tokens": [
@@ -34,10 +45,10 @@
         "light": "#fbf7f0",
         "dark": "#1d1a17"
       },
-      "declared_in": [
-        "light",
-        "dark"
-      ],
+      "declarations": {
+        "light": 1,
+        "dark": 2
+      },
       "roles": [
         {
           "role": "tb.page",
@@ -55,10 +66,10 @@
         "light": "#f1ebe1",
         "dark": "#26221e"
       },
-      "declared_in": [
-        "light",
-        "dark"
-      ],
+      "declarations": {
+        "light": 1,
+        "dark": 2
+      },
       "roles": [
         {
           "role": "tb.side",
@@ -76,10 +87,10 @@
         "light": "#2b2622",
         "dark": "#e6ded3"
       },
-      "declared_in": [
-        "light",
-        "dark"
-      ],
+      "declarations": {
+        "light": 1,
+        "dark": 2
+      },
       "roles": [
         {
           "role": "tb.page.ink",
@@ -97,10 +108,10 @@
         "light": "#b4553b",
         "dark": "#e08a6f"
       },
-      "declared_in": [
-        "light",
-        "dark"
-      ],
+      "declarations": {
+        "light": 1,
+        "dark": 2
+      },
       "roles": [
         {
           "role": "tb.action",
@@ -118,9 +129,10 @@
         "light": "#ffffff",
         "dark": "#ffffff"
       },
-      "declared_in": [
-        "light"
-      ],
+      "declarations": {
+        "light": 0,
+        "dark": 0
+      },
       "roles": [
         {
           "role": "tb.action.ink",
@@ -138,10 +150,10 @@
         "light": "#8a3b2a",
         "dark": "#f0a58c"
       },
-      "declared_in": [
-        "light",
-        "dark"
-      ],
+      "declarations": {
+        "light": 1,
+        "dark": 2
+      },
       "roles": []
     },
     {
@@ -150,10 +162,10 @@
         "light": "#6b4f2a",
         "dark": "#e0c08f"
       },
-      "declared_in": [
-        "light",
-        "dark"
-      ],
+      "declarations": {
+        "light": 1,
+        "dark": 2
+      },
       "roles": []
     },
     {
@@ -162,10 +174,10 @@
         "light": "#3b7f8a",
         "dark": "#7cc3cc"
       },
-      "declared_in": [
-        "light",
-        "dark"
-      ],
+      "declarations": {
+        "light": 1,
+        "dark": 2
+      },
       "roles": [
         {
           "role": "tb.chart.1",

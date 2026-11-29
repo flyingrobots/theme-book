@@ -7,12 +7,23 @@
   "description": "A user's own dialect for a notes theme: light and dark by class, Obsidian-style names.",
   "modes": [
     {
+      "selector": "body",
+      "applies_in": [
+        "light",
+        "dark"
+      ]
+    },
+    {
       "selector": ".theme-light",
-      "mode": "light"
+      "applies_in": [
+        "light"
+      ]
     },
     {
       "selector": ".theme-dark",
-      "mode": "dark"
+      "applies_in": [
+        "dark"
+      ]
     }
   ],
   "detect": [

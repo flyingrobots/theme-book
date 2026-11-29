@@ -4,8 +4,8 @@
     "version": "1.0.0"
   },
   "sources": {
-    "stylesheet_sha256": "f370b914d3f7c7e78264ee62a30a828a418278b76f87b61174389dc066d23acd",
-    "token_map_sha256": "9ef2bc0f732d9d8c6ede2980c0d125575d96c4963f73f49c73602847e2cf63f3"
+    "stylesheet_sha256": "f27eed2104cd3abfa2aa2876af114ba43fbb12a716e19987bd8e3bc8270cd8d2",
+    "token_map_sha256": "e05a5b4f8c1b2123d3b2d1858df378566c0120b4586082d4d28aed993d3a8aa3"
   },
   "modes": [
     "light",

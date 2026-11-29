@@ -100,14 +100,15 @@
       }
     },
     "mode_rules": {
-      "description": "The rules that decided which block of the stylesheet holds which mode, as `map` applied them (copied from the dialect that decided, or theme-book's defaults). `export` uses them to find the block it writes each mode's value into.",
+      "description": "The mode rules `map` applied, as it applied them (from the first dialect that has mode rules, or theme-book's defaults). Each token's `declarations` point into this list by position, so `export` finds the block it writes each mode's value into without reading a dialect.",
       "type": "array",
       "minItems": 1,
       "items": {
+        "description": "Which rule blocks apply in which modes. A block that applies in both is shared: shadcn's `:root` applies in light and in dark, where `.dark` overrides it; Obsidian's `.theme-light` and `.theme-dark` each apply in one mode only, and neither inherits from the other.",
         "type": "object",
         "required": [
           "selector",
-          "mode"
+          "applies_in"
         ],
         "additionalProperties": false,
         "properties": {
@@ -121,11 +122,29 @@
             "type": "string",
             "minLength": 1
           },
-          "mode": {
-            "enum": [
-              "light",
-              "dark"
-            ]
+          "applies_in": {
+            "description": "The modes in which the block's declarations apply.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "items": {
+              "enum": [
+                "light",
+                "dark"
+              ]
+            },
+            "not": {
+              "enum": [
+                [
+                  "light",
+                  "light"
+                ],
+                [
+                  "dark",
+                  "dark"
+                ]
+              ]
+            }
           }
         }
       }
@@ -138,7 +157,7 @@
         "required": [
           "name",
           "colors",
-          "declared_in",
+          "declarations",
           "roles"
         ],
         "additionalProperties": false,
@@ -166,27 +185,20 @@
               }
             }
           },
-          "declared_in": {
-            "description": "The modes whose blocks declare the token. A colour in `colors` for another mode was inherited (a dark mode that does not redeclare a light token), so there is no declaration for `export` to change in that mode.",
-            "type": "array",
-            "maxItems": 2,
-            "items": {
-              "enum": [
-                "light",
-                "dark"
-              ]
-            },
-            "not": {
-              "enum": [
-                [
-                  "light",
-                  "light"
-                ],
-                [
-                  "dark",
-                  "dark"
-                ]
-              ]
+          "declarations": {
+            "description": "For each mode the token has a colour in, the position in `mode_rules` of the rule whose block declares that colour. The same position in both modes is one declaration shared by both, such as a `:root` value that `.dark` does not override: `export` cannot change it in one mode without the other.",
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "properties": {
+              "light": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "dark": {
+                "type": "integer",
+                "minimum": 0
+              }
             }
           },
           "roles": {
