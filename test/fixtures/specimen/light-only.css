@@ -1,0 +1,10 @@
+/* A light-only theme with no chart, card, muted, secondary, accent or destructive tokens. */
+:root {
+  --background: #fafaf9;
+  --foreground: #1c1917;
+  --primary: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --muted-foreground: #57534e;
+  --border: #d6d3d1;
+  --ring: #1d4ed8;
+}

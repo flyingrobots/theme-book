@@ -1,0 +1,25 @@
+/* The semantic preset's vocabulary: surface, ink and accent, with no shadcn names. */
+:root {
+  --surface: #ffffff;
+  --surface-raised: #f4f4f5;
+  --ink: #18181b;
+  --ink-muted: #52525b;
+  --accent: #7c3aed;
+  --accent-ink: #ffffff;
+  --border: #d4d4d8;
+  --focus: #7c3aed;
+  --danger: #b91c1c;
+  --danger-ink: #ffffff;
+}
+.dark {
+  --surface: #09090b;
+  --surface-raised: #18181b;
+  --ink: #fafafa;
+  --ink-muted: #a1a1aa;
+  --accent: #a78bfa;
+  --accent-ink: #18181b;
+  --border: #3f3f46;
+  --focus: #a78bfa;
+  --danger: #f87171;
+  --danger-ink: #18181b;
+}

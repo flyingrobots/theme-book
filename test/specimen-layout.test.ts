@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { SPECIMEN_PANEL, SPECIMEN_THEMES, specimenLayouts, type LayoutBox } from "../scripts/specimen";
+import { SPECIMEN_THEMES, specimenLayouts } from "../scripts/specimen";
+import { evaluateAudit, parseTokensFromText } from "../src/audit";
+import { panelLayout, SPECIMEN_PANEL, tokenFilePanels, type LayoutBox } from "../src/specimen";
 
 // The README's specimen is the first thing a reader sees. Its geometry comes from
 // panelLayout(), so overlap is checked here rather than by eye.
@@ -51,6 +53,27 @@ describe("specimen layout", () => {
         if (!inside(b, parent, pad)) escapes.push(`${b.id} outside ${b.parent}`);
       }
       expect(escapes).toEqual([]);
+    });
+  }
+});
+
+describe("specimen layout for a token file", () => {
+  // A file name long enough to run past the audit pill and out of the panel unless the title is cut.
+  const name = `${"a-very-long-design-system-name-".repeat(4)}tokens.css`;
+  const css = ":root { --background: #ffffff; --foreground: #111111; }\n.dark { --background: #111111; --foreground: #ffffff; }\n";
+  const parsed = parseTokensFromText(css, name);
+  const panels = tokenFilePanels(parsed, evaluateAudit(parsed), name);
+
+  for (const panel of panels) {
+    test(`${panel.polarity}: a long file name stays inside the panel and clear of the audit pill`, () => {
+      const boxes = panelLayout(SPECIMEN_PANEL.w, SPECIMEN_PANEL.h, panel.text);
+      const byId = Object.fromEntries(boxes.map((b) => [b.id, b]));
+      const panelBox = { x: 0, y: 0, w: SPECIMEN_PANEL.w, h: SPECIMEN_PANEL.h };
+      const clashes = boxes
+        .filter((b) => b.parent === "panel" && b.id !== "title" && overlaps(byId.title!, b, GAP))
+        .map((b) => `title × ${b.id}`);
+      if (!inside(byId.title!, panelBox, 16)) clashes.push("title outside panel");
+      expect(clashes).toEqual([]);
     });
   }
 });
