@@ -22,6 +22,11 @@ const check = (id: Format, value: unknown) => {
   return s === undefined ? { ok: false, errors: [`${schemaPath(id)} is missing`] } : checkRecord(value, s);
 };
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
+/** The checker's errors for a value, joined, so a refusal can be asserted by where it points. */
+const refusal = (id: Format, value: unknown) => {
+  const r = check(id, value);
+  return r.ok ? "accepted" : r.errors.join("; ");
+};
 
 describe("the stylesheet file formats", () => {
   for (const id of FORMATS) {
@@ -41,13 +46,13 @@ describe("the stylesheet file formats", () => {
   test("a token map without the stylesheet's SHA-256 is refused", () => {
     const e = clone(example("theme-book.token-map"));
     delete e.stylesheet.sha256;
-    expect(check("theme-book.token-map", e).ok).toBe(false);
+    expect(refusal("theme-book.token-map", e)).toContain("/stylesheet is missing sha256");
   });
 
   test("a SHA-256 that is not 64 lowercase hex digits is refused", () => {
     const e = clone(example("theme-book.token-map"));
     e.stylesheet.sha256 = "ABC";
-    expect(check("theme-book.token-map", e).ok).toBe(false);
+    expect(refusal("theme-book.token-map", e)).toContain("/stylesheet/sha256 does not match");
   });
 
   test("a misspelled role is refused in a token map, a role file and a dialect", () => {
@@ -57,7 +62,9 @@ describe("the stylesheet file formats", () => {
     roles.roles["tb.paeg"] = roles.roles["tb.page"];
     const dialect = clone(example("theme-book.dialect"));
     dialect.names[Object.keys(dialect.names)[0]!] = "tb.paeg";
-    expect([check("theme-book.token-map", map).ok, check("theme-book.role-file", roles).ok, check("theme-book.dialect", dialect).ok]).toEqual([false, false, false]);
+    expect(refusal("theme-book.token-map", map)).toContain("/tokens/0/role must be one of");
+    expect(refusal("theme-book.role-file", roles)).toContain("/roles must not carry tb.paeg");
+    expect(refusal("theme-book.dialect", dialect)).toMatch(/^\/names\/--[a-z-]+ must be one of/);
   });
 
   test("a role file with one mode only is valid (ADR 0002: either polarity can be the base)", () => {
@@ -81,22 +88,38 @@ describe("the stylesheet file formats", () => {
   test("an extra pair side names a role or a token, never both", () => {
     const e = clone(example("theme-book.role-file"));
     e.extra_pairs[0].ink = { role: "tb.page.ink", token: "--text-normal" };
-    expect(check("theme-book.role-file", e).ok).toBe(false);
+    expect(refusal("theme-book.role-file", e)).toContain("/extra_pairs/0/ink must match exactly one");
   });
 
   test("a token that is not a custom property is refused in a token map", () => {
     const e = clone(example("theme-book.token-map"));
     e.tokens[0].name = "background";
-    expect(check("theme-book.token-map", e).ok).toBe(false);
+    expect(refusal("theme-book.token-map", e)).toContain("/tokens/0/name does not match");
   });
 
   test("a colour for a mode other than light or dark is refused", () => {
     const e = clone(example("theme-book.role-file"));
     e.roles["tb.page"].dim = "#000000";
-    expect(check("theme-book.role-file", e).ok).toBe(false);
+    expect(refusal("theme-book.role-file", e)).toContain("/roles/tb.page must not carry dim");
   });
 
   test("an unknown top-level field is refused in every format", () => {
-    expect(FORMATS.map((id) => check(id, { ...example(id), surprise: true }).ok)).toEqual([false, false, false]);
+    for (const id of FORMATS) expect(refusal(id, { ...example(id), surprise: true })).toBe("/ must not carry surprise");
+  });
+
+  test("the examples are one chain: each records the digests of the files it was made from", () => {
+    const sha = (p: string) => new Bun.CryptoHasher("sha256").update(readFileSync(join(ROOT, p))).digest("hex");
+    const map = example("theme-book.token-map"), roles = example("theme-book.role-file");
+    expect({
+      mapStylesheet: map.stylesheet.sha256,
+      mapDialect: map.dialects[0].sha256,
+      rolesStylesheet: roles.made_from.stylesheet_sha256,
+      rolesMap: roles.made_from.token_map_sha256,
+    }).toEqual({
+      mapStylesheet: sha("schemas/examples/stylesheet.example.css"),
+      mapDialect: sha(examplePath("theme-book.dialect")),
+      rolesStylesheet: sha("schemas/examples/stylesheet.example.css"),
+      rolesMap: sha(examplePath("theme-book.token-map")),
+    });
   });
 });

@@ -1,0 +1,70 @@
+{
+  "_schema": {
+    "id": "theme-book.role-file",
+    "version": "1.0.0"
+  },
+  "made_from": {
+    "stylesheet_sha256": "cf43da043516f1bcf073f0ce040a6119db3ba36fe771f4bb7bcf33a3d9dfaf8c",
+    "token_map_sha256": "80974fcc8cc9047e05bd907e204aa08c9c4297188bea84e34fe4b0267c531ad6"
+  },
+  "modes": [
+    "light",
+    "dark"
+  ],
+  "roles": {
+    "tb.page": {
+      "light": "#fbf7f0",
+      "dark": "#1d1a17"
+    },
+    "tb.side": {
+      "light": "#f1ebe1",
+      "dark": "#26221e"
+    },
+    "tb.page.ink": {
+      "light": "#2b2622",
+      "dark": "#e6ded3"
+    },
+    "tb.action": {
+      "light": "#b4553b",
+      "dark": "#e08a6f"
+    },
+    "tb.action.ink": {
+      "light": "#ffffff",
+      "dark": "#1d1a17"
+    },
+    "tb.chart.1": {
+      "light": "#3b7f8a",
+      "dark": "#7cc3cc"
+    }
+  },
+  "extra_tokens": {
+    "--h1-color": {
+      "light": "#8a3b2a",
+      "dark": "#f0a58c"
+    },
+    "--h2-color": {
+      "light": "#6b4f2a",
+      "dark": "#e0c08f"
+    }
+  },
+  "extra_pairs": [
+    {
+      "ink": {
+        "token": "--h1-color"
+      },
+      "surface": {
+        "role": "tb.page"
+      },
+      "kind": "text"
+    },
+    {
+      "ink": {
+        "token": "--h2-color"
+      },
+      "surface": {
+        "role": "tb.page"
+      },
+      "kind": "text"
+    }
+  ]
+}

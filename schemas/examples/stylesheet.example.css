@@ -1,0 +1,21 @@
+/* A notes theme in its own vocabulary: the stylesheet the examples describe. */
+.theme-light {
+  --background-primary: #fbf7f0;
+  --background-secondary: #f1ebe1;
+  --text-normal: #2b2622;
+  --interactive-accent: #b4553b;
+  --text-on-accent: #ffffff;
+  --h1-color: #8a3b2a;
+  --h2-color: #6b4f2a;
+  --c1: #3b7f8a;
+}
+.theme-dark {
+  --background-primary: #1d1a17;
+  --background-secondary: #26221e;
+  --text-normal: #e6ded3;
+  --interactive-accent: #e08a6f;
+  --text-on-accent: #1d1a17;
+  --h1-color: #f0a58c;
+  --h2-color: #e0c08f;
+  --c1: #7cc3cc;
+}
