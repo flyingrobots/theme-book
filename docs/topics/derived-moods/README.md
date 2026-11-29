@@ -180,6 +180,91 @@ designers' moves and dashed lines theme-book's, from the same source; the intera
 [scoreboard.html](scoreboard.html) toggles between that view, theme-book against the answer, and the
 designers' moves alone._
 
+## Each move fitted on its own
+
+[ADR 0002](../../adr/0002-either-polarity-can-be-the-base.md) lets either polarity be the base, with rules of its own for each move, so the dark-to-light accent move and the dark-to-light page rule were fitted separately from the light-to-dark ones (flyingrobots/theme-book#48). The answer, measured on 2026-11-29: the dark-to-light accent move fits the seven famous pairs about as well as the light-to-dark one, but its own settings do not hold up better out of sample than one setting shared by both moves, so the seven pairs cannot justify separate settings; the light page's lightness is settled, its hue and chroma are not. The command below prints every number in this section, and `test/fit-directions.test.ts` fails if the output or the tables here drift from it.
+
+```bash
+bun scripts/benchmark/score.ts --per-direction
+```
+
+_Listing 3. The per-direction fit. It takes about seven seconds, and needs only the committed famous pairs and survey data._
+
+### How the fit was scored
+
+Every setting is fitted by grid search on the seven famous pairs and scored three ways, so that no score stands without one the fit did not see. The fitted score is the mean OKLab distance to the designers' own colours over all seven pairs. The leave-one-out score fits on six pairs, scores the seventh, and averages over the seven folds. The survey score applies the setting fitted on all seven to 15 designed pairs from the [theme survey](../theme-survey/README.md) that the fit never saw: every Marketplace extension that ships both a light and a dark theme, less the four families already among the seven (GitHub, Tokyo Night, Catppuccin, Gruvbox) and two whose light and dark themes are different themes (Bearded Theme, Doki Theme). A survey mark is a syntax colour paired by role (keyword, string, function and so on) where both modes give it a hue, 107 in all. The folds column gives the range of each setting across the seven folds: a wide range means the pairs do not pin that setting down.
+
+Scoring each fit three ways keeps an in-sample number from passing for evidence on its own.
+
+### The accent move
+
+Table 5 fits the accent move four ways for each move: on its own with the band at today's lightness (0.76 toward dark, 0.58 toward light), on its own with the band fitted too, shared by both moves, and with the other move's own settings.
+
+| Move | Fit | s | b | k | band | Fitted on seven | Leave-one-out | Survey pairs | Folds: s, b, k, band |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Light to dark | own, band fixed | 0.14 | 0.40 | 0.95 | 0.76 | 0.079 | 0.095 | 0.115 | 0.04–0.16, 0.30–0.80, 0.85–1.10, 0.76 |
+| Light to dark | own, band fitted | 0.02 | 0.40 | 0.95 | 0.94 | 0.079 | 0.097 | 0.115 | 0.00–0.06, 0.30–0.90, 0.85–1.15, 0.74–0.96 |
+| Light to dark | shared by both moves, band fixed | 0.14 | 0.60 | 0.80 | 0.76 | 0.081 | 0.087 | 0.108 | 0.10–0.16, 0.50–0.80, 0.80–0.90, 0.76 |
+| Light to dark | the other move's own, band fixed | 0.14 | 0.70 | 0.80 | 0.76 | 0.082 | 0.085 | 0.107 | 0.08–0.18, 0.60–0.90, 0.75–0.85, 0.76 |
+| Dark to light | own, band fixed | 0.14 | 0.70 | 0.80 | 0.58 | 0.065 | 0.076 | 0.126 | 0.08–0.18, 0.60–0.90, 0.75–0.85, 0.58 |
+| Dark to light | own, band fitted | 0.10 | 0.70 | 0.75 | 0.56 | 0.065 | 0.076 | 0.127 | 0.00–0.10, 0.60–0.90, 0.75–0.85, 0.48–0.58 |
+| Dark to light | shared by both moves, band fixed | 0.14 | 0.60 | 0.80 | 0.58 | 0.065 | 0.074 | 0.125 | 0.10–0.16, 0.50–0.80, 0.80–0.90, 0.58 |
+| Dark to light | the other move's own, band fixed | 0.14 | 0.40 | 0.95 | 0.58 | 0.073 | 0.082 | 0.125 | 0.04–0.16, 0.30–0.80, 0.85–1.10, 0.58 |
+
+_Table 5. The accent move, observed output of Listing 3. Toward light, the move's own settings (0.14, 0.70, 0.80) score 0.076 held out and 0.126 on the survey; one setting shared by both moves scores 0.074 and 0.125, and the light-to-dark move's own settings 0.082 and 0.125. Separate settings buy nothing out of sample._
+
+| Move | Method | Seven famous pairs | Survey pairs |
+| --- | --- | --- | --- |
+| Light to dark | share the accents unchanged | 0.152 | 0.180 |
+| Light to dark | shipped `corporate` (0.12, 0.60, 0.85), set from all seven earlier | 0.080 | 0.109 |
+| Dark to light | share the accents unchanged | 0.152 | 0.180 |
+| Dark to light | shipped `corporate` (0.12, 0.60, 0.85), set from all seven earlier | 0.066 | 0.123 |
+
+_Table 6. References with nothing fitted here, observed output of Listing 3. Shipped `corporate` was set by hand from fits on all seven pairs, so its score on them is in-sample; its survey score is held out, and toward light (0.123) it is at least as good as any setting fitted in Table 5._
+
+What Table 5 and Table 6 show:
+
+| Finding | Evidence |
+| --- | --- |
+| The dark-to-light move fits the seven pairs closely, and holds up when one is left out | fitted 0.065, leave-one-out 0.076 (Table 5) |
+| Its own settings are no better out of sample than shared ones | leave-one-out 0.076 own against 0.074 shared; survey 0.126 against 0.125, and 0.123 for shipped `corporate` |
+| The same holds toward dark | leave-one-out 0.095 own against 0.087 shared and 0.085 with the dark-to-light settings; survey 0.115 against 0.108 |
+| The seven pairs do not pin the settings down | across the folds, b runs 0.60 to 0.90 toward light and 0.30 to 0.80 toward dark |
+| Fitting the band adds nothing | it trades against s: toward dark, band 0.94 with s 0.02 fits exactly as well as band 0.76 with s 0.14 (0.079), and holds out slightly worse (0.097 against 0.095) |
+| Syntax colours move less like the famous accents than the famous accents move like each other | every setting scores 0.107 to 0.127 on the survey against 0.065 to 0.082 fitted, though all stay well ahead of sharing the accents unchanged (0.180) |
+
+_Table 7. What the accent fit shows. ADR 0002 found the best settings far apart and the scores close; held out, the two sets of settings are one rule fitted twice on too few pairs._
+
+The accent move is therefore one rule as far as this evidence reaches, and the dark-to-light settings should be shipped `corporate`'s, run backwards toward the band at 0.58.
+
+### The page
+
+Table 8 fits the page in the derived mode from the base mode: a fixed lightness l, the hue of the base mode's ink (the candidate rule from ADR 0002) or of its page, and kc times that colour's chroma.
+
+| Move | Hue and chroma from | l | kc | Fitted on seven | Leave-one-out | Survey pairs | Folds: l, kc |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Light to dark | the other mode's ink | 0.24 | 0.20 | 0.039 | 0.057 | 0.044 | 0.23–0.26, 0.20–0.70 |
+| Light to dark | the other mode's page | 0.24 | 0.00 | 0.044 | 0.052 | 0.046 | 0.23–0.26, 0.00–0.10 |
+| Dark to light | the other mode's ink | 0.96 | 0.20 | 0.029 | 0.039 | 0.027 | 0.96–0.98, 0.00–1.10 |
+| Dark to light | the other mode's page | 0.97 | 0.00 | 0.030 | 0.033 | 0.024 | 0.96–0.97, 0.00 |
+
+_Table 8. The page, observed output of Listing 3. Toward light, the page lands at OKLCH L 0.96 to 0.98 in every fold and within 0.024 to 0.039 of the designers' pages, held out; the tint barely matters: kc 0 on the base page's colour, which is a grey page, does at least as well as the dark ink's hue (0.033 against 0.039 held out, 0.024 against 0.027 on the survey)._
+
+| Move | Seven famous pairs | Survey pairs |
+| --- | --- | --- |
+| Light to dark | 0.227 | 0.240 |
+| Dark to light | 0.211 | 0.231 |
+
+_Table 9. The page reference with nothing fitted, observed output of Listing 3: flipping the base page's lightness lands 0.21 to 0.24 away, so the page does not mirror; it sits at a fixed lightness near each end._
+
+The page's lightness is the rule's whole content: L 0.24 toward dark, the value `src/derived.ts` already ships, and L 0.96 toward light. Its chroma comes out small either way (on the seven pairs, 0.2 times the dark ink's chroma is 0.002 to 0.012), and neither the seven pairs nor the fifteen survey pairs tell a tint of the dark ink's hue from grey.
+
+### What the evidence does not show
+
+The fit answers what the seven pairs and the survey can answer, and no more. None of the pairs is known to have been designed dark first, so a good dark-to-light fit here does not show that dark-first themes follow these rules; that needs a set of themes known to be designed dark first, fitted on its own. The survey's marks are syntax colours, not interface accents, so its scores test the rule on a neighbouring kind of colour. The famous pairs give only the page and the ink, so the page rule says nothing about cards, sidebars or edges. And the grid steps (0.02 in s, 0.1 in b, 0.05 in k) bound how finely any setting is known.
+
+For flyingrobots/theme-book#50, this means: `lightOf` uses `corporate`'s settings (s 0.12, b 0.6, k 0.85) run backwards toward `BAND_L_LIGHT` (0.58), named as a measured baseline; the dark-to-light page takes L 0.96 with the dark ink's hue at 0.2 times its chroma, the candidate rule; and the documentation claims the page's lightness and the accent scores above, not that a dark base matches dark-first themes.
+
 ## Limits
 
 - **Two levers are measured but not built.** A *signature* (one deliberate rule break, like Solarized's teal
