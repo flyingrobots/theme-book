@@ -46,49 +46,49 @@
         "markL": {
           "n": 50,
           "min": 0.4311,
-          "p25": 0.5252,
-          "median": 0.6121,
-          "p75": 0.6458,
+          "p25": 0.5268,
+          "median": 0.6041,
+          "p75": 0.6443,
           "max": 0.7586
         },
         "markLSpread": {
           "n": 50,
           "min": 0.0148,
-          "p25": 0.052,
-          "median": 0.0678,
-          "p75": 0.0838,
-          "max": 0.172
+          "p25": 0.0483,
+          "median": 0.0657,
+          "p75": 0.0804,
+          "max": 0.1312
         },
         "markC": {
           "n": 50,
-          "min": 0.0886,
-          "p25": 0.1447,
-          "median": 0.1613,
-          "p75": 0.1793,
+          "min": 0.0919,
+          "p25": 0.145,
+          "median": 0.1622,
+          "p75": 0.1794,
           "max": 0.2167
         },
         "weakestMarkOnPage": {
           "n": 50,
           "min": 1.1337,
-          "p25": 2.0924,
-          "median": 2.5344,
-          "p75": 3.4009,
+          "p25": 2.1911,
+          "median": 2.6585,
+          "p75": 3.5843,
           "max": 5.0454
         },
         "strongestMarkOnPage": {
           "n": 50,
-          "min": 2.9678,
-          "p25": 4.3647,
+          "min": 2.9289,
+          "p25": 4.3402,
           "median": 5.5653,
-          "p75": 9.2986,
-          "max": 18.248
+          "p75": 8.8968,
+          "max": 15.297
         },
         "closestHueGap": {
           "n": 50,
           "min": 0,
-          "p25": 2.0717,
-          "median": 13.1168,
-          "p75": 27.3708,
+          "p25": 1.6151,
+          "median": 13.582,
+          "p75": 29.4547,
           "max": 77.6856
         },
         "inkPageHueGap": {
@@ -104,8 +104,8 @@
           "min": 1.3234,
           "p25": 2.3154,
           "median": 2.7691,
-          "p75": 3.8883,
-          "max": 11.2471
+          "p75": 3.7326,
+          "max": 7.4392
         }
       },
       "rules": [
@@ -121,32 +121,32 @@
         },
         {
           "rule": "comment is dimmer than ink",
-          "holds": 47,
+          "holds": 48,
           "of": 50
         },
         {
           "rule": "every accent clears 3:1 on the page",
-          "holds": 19,
+          "holds": 20,
           "of": 50
         },
         {
           "rule": "every accent clears 4.5:1 on the page",
-          "holds": 5,
+          "holds": 6,
           "of": 50
         },
         {
           "rule": "ink out-contrasts every accent",
-          "holds": 40,
+          "holds": 41,
           "of": 50
         },
         {
           "rule": "accents share a lightness band (spread <= 0.06)",
-          "holds": 19,
+          "holds": 20,
           "of": 50
         },
         {
           "rule": "no two hued accents within 17 degrees",
-          "holds": 22,
+          "holds": 23,
           "of": 50
         },
         {
@@ -162,8 +162,8 @@
         "pageL": {
           "n": 50,
           "min": 0,
-          "p25": 0.2285,
-          "median": 0.2685,
+          "p25": 0.2148,
+          "median": 0.2676,
           "p75": 0.2925,
           "max": 0.3248
         },
@@ -178,7 +178,7 @@
         "inkL": {
           "n": 50,
           "min": 0.5335,
-          "p25": 0.8043,
+          "p25": 0.8235,
           "median": 0.8699,
           "p75": 0.9215,
           "max": 1
@@ -186,8 +186,8 @@
         "inkOnPage": {
           "n": 50,
           "min": 2.5852,
-          "p25": 8.2422,
-          "median": 10.0748,
+          "p25": 8.7247,
+          "median": 10.5283,
           "p75": 12.7682,
           "max": 20.263
         },
@@ -201,64 +201,64 @@
         },
         "markL": {
           "n": 50,
-          "min": 0.6151,
-          "p25": 0.7352,
-          "median": 0.777,
-          "p75": 0.8035,
-          "max": 0.9181
+          "min": 0.6789,
+          "p25": 0.7401,
+          "median": 0.7834,
+          "p75": 0.8084,
+          "max": 0.8537
         },
         "markLSpread": {
           "n": 50,
-          "min": 0.0347,
-          "p25": 0.0557,
-          "median": 0.066,
-          "p75": 0.0967,
-          "max": 0.184
+          "min": 0.0366,
+          "p25": 0.0589,
+          "median": 0.072,
+          "p75": 0.0955,
+          "max": 0.1247
         },
         "markC": {
           "n": 50,
           "min": 0.0613,
           "p25": 0.1177,
-          "median": 0.1308,
-          "p75": 0.1471,
-          "max": 0.2199
+          "median": 0.1369,
+          "p75": 0.1539,
+          "max": 0.2191
         },
         "weakestMarkOnPage": {
           "n": 50,
-          "min": 1.4283,
+          "min": 3.2359,
           "p25": 4.3613,
           "median": 4.5986,
-          "p75": 5.8075,
+          "p75": 5.7609,
           "max": 8.2669
         },
         "strongestMarkOnPage": {
           "n": 50,
-          "min": 6.2433,
-          "p25": 9.3559,
-          "median": 10.8416,
-          "p75": 12.8981,
-          "max": 16.1603
+          "min": 6.1202,
+          "p25": 9.5551,
+          "median": 11.5184,
+          "p75": 12.9396,
+          "max": 18.2748
         },
         "closestHueGap": {
           "n": 50,
-          "min": 0.9469,
-          "p25": 9.2509,
-          "median": 18.8344,
-          "p75": 25.2086,
-          "max": 64.8216
+          "min": 0.064,
+          "p25": 12.9952,
+          "median": 19.8344,
+          "p75": 32.034,
+          "max": 64.7085
         },
         "inkPageHueGap": {
-          "n": 7,
+          "n": 8,
           "min": 0.7873,
-          "p25": 3.0632,
-          "median": 11.6342,
-          "p75": 12.154,
-          "max": 134.3647
+          "p25": 4.029,
+          "median": 11.7954,
+          "p75": 42.8547,
+          "max": 155.3682
         },
         "commentOnPage": {
           "n": 50,
           "min": 2.2368,
-          "p25": 2.7,
+          "p25": 2.7228,
           "median": 3.3442,
           "p75": 3.962,
           "max": 7.0039
@@ -282,7 +282,7 @@
         },
         {
           "rule": "every accent clears 3:1 on the page",
-          "holds": 49,
+          "holds": 50,
           "of": 50
         },
         {
@@ -297,18 +297,18 @@
         },
         {
           "rule": "accents share a lightness band (spread <= 0.06)",
-          "holds": 17,
+          "holds": 13,
           "of": 50
         },
         {
           "rule": "no two hued accents within 17 degrees",
-          "holds": 30,
+          "holds": 33,
           "of": 50
         },
         {
           "rule": "ink within 15 degrees of the page's hue",
           "holds": 6,
-          "of": 7
+          "of": 8
         }
       ]
     }

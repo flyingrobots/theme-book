@@ -53,7 +53,26 @@ export function parseJsonc(text: string): unknown {
     if (c === "/" && text[i + 1] === "*") { const end = text.indexOf("*/", i + 2); i = end < 0 ? text.length : end + 1; continue; }
     out += c;
   }
-  return JSON.parse(out.replace(/,(\s*[}\]])/g, "$1"));
+  // Drop a comma followed only by whitespace and a closing bracket, outside strings.
+  let clean = "";
+  quote = false;
+  for (let i = 0; i < out.length; i++) {
+    const c = out[i]!;
+    if (quote) {
+      clean += c;
+      if (c === "\\") { clean += out[i + 1] ?? ""; i++; }
+      else if (c === '"') quote = false;
+      continue;
+    }
+    if (c === '"') { quote = true; clean += c; continue; }
+    if (c === ",") {
+      let j = i + 1;
+      while (j < out.length && /\s/.test(out[j]!)) j++;
+      if (out[j] === "}" || out[j] === "]") continue;
+    }
+    clean += c;
+  }
+  return JSON.parse(clean);
 }
 
 /** Parse an XML property list (a `.tmTheme`) into plain values. */
@@ -106,21 +125,37 @@ export function parsePlist(text: string): unknown {
   return value();
 }
 
-/** The foreground the theme's token rules give `scope`, by TextMate precedence. */
+/**
+ * The foreground the theme's token rules give `scope`, inside the scopes `ancestors` (outermost
+ * first). A selector's last part must be a prefix of `scope`; each earlier part must be a prefix of
+ * an ancestor, in order, so a qualified rule (`source.python keyword.control`) never applies to a
+ * bare scope. The longest last part wins, then the more qualified selector, then the later rule.
+ * Exclusions (`a - b`) are not read: such selectors are skipped.
+ */
 export function resolveScope(tokenColors: readonly unknown[], scope: string, ancestors: readonly string[] = []): string | undefined {
   let best: string | undefined;
   let bestLength = -1;
+  let bestDepth = -1;
+  const prefix = (sel: string, s: string) => s === sel || s.startsWith(sel + ".");
   for (const rule of tokenColors) {
     if (!isRecord(rule) || !isRecord(rule.settings) || typeof rule.settings.foreground !== "string") continue;
     const selectors = Array.isArray(rule.scope) ? rule.scope : typeof rule.scope === "string" ? rule.scope.split(",") : [];
     for (const selector of selectors) {
       if (typeof selector !== "string") continue;
-      // Descendant selectors (`source keyword`) are matched on their last part.
-      const last = selector.trim().split(/\s+/).pop() ?? "";
-      if (!last) continue;
-      if ((scope === last || scope.startsWith(last + ".")) && last.length >= bestLength) {
+      if (selector.includes(" - ")) continue;
+      const parts = selector.trim().split(/\s+/).filter(Boolean);
+      const last = parts.pop();
+      if (!last || !prefix(last, scope)) continue;
+      let at = 0;
+      const placed = parts.every((part) => {
+        while (at < ancestors.length && !prefix(part, ancestors[at]!)) at++;
+        return at++ < ancestors.length;
+      });
+      if (!placed) continue;
+      if (last.length > bestLength || (last.length === bestLength && parts.length >= bestDepth)) {
         best = rule.settings.foreground;
         bestLength = last.length;
+        bestDepth = parts.length;
       }
     }
   }
@@ -149,8 +184,9 @@ export function normalizeHex(value: unknown, page?: string): string | null {
 /** Read the theme at `path`, following `include`, and resolve its colours. */
 export function readTheme(files: ThemeFiles, path: string, declared: "light" | "dark"): ThemeColors {
   const { colors, tokens } = load(files, path, 0);
-  const global = tokens.find((r) => isRecord(r) && r.scope === undefined);
-  const globalSettings = isRecord(global) && isRecord(global.settings) ? global.settings : {};
+  // Unscoped rules set the editor's defaults; later properties override earlier ones (VS Code's legacy conversion).
+  const globalSettings: Record<string, unknown> = {};
+  for (const r of tokens) if (isRecord(r) && r.scope === undefined && isRecord(r.settings)) Object.assign(globalSettings, r.settings);
   const defaults: ("page" | "ink")[] = [];
   let page = normalizeHex(colors["editor.background"]) ?? normalizeHex(globalSettings.background);
   if (!page) { page = VSCODE_DEFAULTS[declared].page; defaults.push("page"); }
@@ -181,6 +217,7 @@ function load(files: ThemeFiles, path: string, depth: number): { colors: Record<
     tokens.push(...base.tokens);
   }
   if (isRecord(theme.colors)) Object.assign(colors, theme.colors);
+  if (Array.isArray(theme.settings)) tokens.push(...theme.settings); // the legacy JSON form of a .tmTheme
   if (Array.isArray(theme.tokenColors)) tokens.push(...theme.tokenColors);
   else if (typeof theme.tokenColors === "string") tokens.push(...load(files, join(theme.tokenColors), depth + 1).tokens);
   return { colors, tokens };

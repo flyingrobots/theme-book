@@ -21,20 +21,20 @@ Polarity is measured, not declared: a page with OKLCH lightness below 0.5 is dar
 | --- | --- | --- | --- | --- |
 | The page is nearly grey (OKLCH chroma ≤ 0.055) | 48/50 | 47/50 | 94/96 | 235/243 |
 | Ink clears 4.5:1 on the page | 44/50 | 49/50 | 90/96 | 229/243 |
-| Comments are dimmer than ink | 47/50 | 50/50 | 95/96 | 239/243 |
-| Every accent clears 3:1 on the page | 19/50 | 49/50 | 35/95 | 192/242 |
-| Ink out-contrasts every accent | 40/50 | 23/50 | 82/95 | 139/242 |
-| Accents share a lightness band (spread ≤ 0.06) | 19/50 | 17/50 | 53/95 | 103/242 |
-| No two hued accents within 17° | 22/50 | 30/50 | 54/92 | 124/237 |
+| Comments are dimmer than ink | 48/50 | 50/50 | 95/96 | 239/243 |
+| Every accent clears 3:1 on the page | 20/50 | 50/50 | 35/95 | 192/242 |
+| Ink out-contrasts every accent | 41/50 | 23/50 | 82/95 | 139/242 |
+| Accents share a lightness band (spread ≤ 0.06) | 20/50 | 13/50 | 53/95 | 103/242 |
+| No two hued accents within 17° | 23/50 | 33/50 | 54/92 | 124/237 |
 
 _Table 2. Themes that keep each rule, over the themes where it can be measured. WCAG 2 contrast; OKLCH lightness and chroma._
 
 Three rules hold almost everywhere: the page is nearly grey, ink is readable, and comments are dimmer than ink. Two rules differ by polarity, and the difference is the survey's main finding:
 
-- **Accents are weaker in light.** The weakest accent's median contrast on the page is 2.53:1 in light Marketplace themes and 4.60:1 in dark ones (base16: 2.45:1 and 4.34:1). Designers let light accents fall below 3:1; they rarely do in dark.
-- **Ink stops being the strongest mark in dark.** In light themes the ink out-contrasts every accent in 80% (Marketplace) and 86% (base16); in dark themes, 46% and 57%.
+- **Accents are weaker in light.** The weakest accent's median contrast on the page is 2.66:1 in light Marketplace themes and 4.60:1 in dark ones (base16: 2.45:1 and 4.34:1). Designers let light accents fall below 3:1; they rarely do in dark.
+- **Ink stops being the strongest mark in dark.** In light themes the ink out-contrasts every accent in 82% (Marketplace) and 86% (base16); in dark themes, 46% and 57%.
 
-The accents sit in a band of lightness that is higher in dark (median accent lightness 0.61 in light Marketplace themes, 0.78 in dark; base16 0.60 and 0.72), but how tight the band is varies: its median spread is about 0.06 to 0.07, and a fixed threshold of 0.06 fits only 34% to 56% of themes, depending on the set. Hue spacing is not a rule at all: code themes often give related scopes two shades of one hue.
+The accents sit in a band of lightness that is higher in dark (median accent lightness 0.60 in light Marketplace themes, 0.78 in dark; base16 0.60 and 0.72), but how tight the band is varies: its median spread is 0.056 to 0.072 across the four sets, and a fixed threshold of 0.06 fits only 26% to 56% of themes, depending on the set. Hue spacing is not a rule at all: code themes often give related scopes two shades of one hue.
 
 ## How designed pairs move from light to dark
 
