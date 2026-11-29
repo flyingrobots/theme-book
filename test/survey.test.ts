@@ -117,6 +117,24 @@ describe("measuring a mode", () => {
   });
 });
 
+describe("measuring a mode, in APCA as well as WCAG", () => {
+  test("APCA is measured beside WCAG, and tells the two polarities apart where WCAG does not", () => {
+    const light = measureMode({ name: "l", polarity: "light", page: "#ffffff", ink: "#000000", comment: null, marks: [] });
+    const dark = measureMode({ name: "d", polarity: "dark", page: "#000000", ink: "#ffffff", comment: null, marks: [] });
+    expect([light.inkOnPage, dark.inkOnPage]).toEqual([21, 21]);
+    expect(light.inkLc).toBeGreaterThan(100);
+    expect(dark.inkLc).toBeGreaterThan(100);
+    expect(light.inkLc).not.toBe(dark.inkLc);
+  });
+
+  test("the summary counts the accent and ink rules in APCA too", () => {
+    const rules = (buildSummary(DATA) as any).vscode.light.rules.map((r: { rule: string }) => r.rule);
+    expect(rules).toContain("every accent clears APCA Lc 45 on the page");
+    expect(rules).toContain("ink clears APCA Lc 60 on the page");
+    expect(rules).toContain("ink out-contrasts every accent in APCA");
+  });
+});
+
 describe("the survey data", () => {
   const vscode = existsSync(join(DATA, "vscode.json")) ? data("vscode.json") : { themes: [] };
   const base16 = existsSync(join(DATA, "base16.json")) ? data("base16.json") : { schemes: [] };

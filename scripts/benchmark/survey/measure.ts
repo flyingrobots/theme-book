@@ -39,6 +39,8 @@ export interface ModeMeasure {
   pageC: number;
   inkL: number;
   inkOnPage: number;
+  /** APCA |Lc| of ink on the page; WCAG overrates light-on-dark, so read both (AGENTS.md). */
+  inkLc: number;
   marks: number;
   markL: number | null;
   markLSpread: number | null;
@@ -64,7 +66,7 @@ export function measureMode(sample: ModeSample): ModeMeasure {
   const P = lch(page), I = lch(ink);
   const out: ModeMeasure = {
     name: sample.name, polarity: sample.polarity,
-    pageL: round(P.l), pageC: round(P.c), inkL: round(I.l), inkOnPage: round(wcagContrast(ink, page)),
+    pageL: round(P.l), pageC: round(P.c), inkL: round(I.l), inkOnPage: round(wcagContrast(ink, page)), inkLc: Number.NaN,
     marks: marks.length, markL: null, markLSpread: null, markC: null,
     weakestMarkOnPage: null, strongestMarkOnPage: null, closestHueGap: null,
     inkPageHueGap: P.c >= 0.02 && I.c >= 0.02 ? round(hueGap(P.h, I.h)) : null,
