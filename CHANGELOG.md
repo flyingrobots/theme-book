@@ -8,6 +8,8 @@ may change between minor versions.
 
 ### Added
 
+- **The benchmark fits each move on its own** (flyingrobots/theme-book#48, ADR 0002): `bun scripts/benchmark/score.ts --per-direction` fits the accent move and the page rule for the light-to-dark and dark-to-light moves separately on the seven famous pairs, prints each fitted score beside its leave-one-out score, and scores every setting on 15 held-out designed pairs from the theme survey. Held out, separate settings for the two moves do no better than one shared setting, so the dark-to-light accent move should run `corporate`'s settings backwards; the light page's lightness fits (OKLCH L 0.96), its hue does not separate from grey. Written up in the derived-moods page. `accentMove` gains an optional `band`; no shipped setting moves.
+
 - **Three file formats for reading other people's stylesheets** (flyingrobots/theme-book#44, ADR 0001): `theme-book.dialect`, `theme-book.token-map` and `theme-book.role-file`, each a JSON Schema at `1.0.0` under `schemas/` with a valid example under `schemas/examples/`, described field by field in `docs/topics/stylesheet-formats/README.md`. No command reads or writes them yet; `map`, `import` and `export` will. `--schema` still lists only the messages commands print (flyingrobots/parley-vous#238).
 
 ## [0.6.0] — 2026-11-28
