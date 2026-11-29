@@ -124,6 +124,14 @@ _Avoid_: Role (that is theme-book's name), variable, property
 Reusable rules for turning one vocabulary's token names into roles, shipped with theme-book or written by a user.
 _Avoid_: Mapping rules, adapter, profile, translation table
 
+**Mode rule**:
+Which rule blocks of a stylesheet hold which mode: a selector, an optional media query, and the modes the block applies in.
+_Avoid_: Mode selector, theme selector, scope
+
+**Keyword ladder**:
+theme-book's last resort for a token's role: fixed words in the token's name (`background`, `text`, `accent`, `link`), tried in a fixed order after every dialect.
+_Avoid_: Heuristic, guesser, fallback mapping
+
 **Token map**:
 One stylesheet's tokens, each with its colours in each mode and the role it fills, made from a dialect and approved before use.
 _Avoid_: Mapping, map file, binding

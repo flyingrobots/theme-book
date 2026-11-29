@@ -8,7 +8,12 @@ may change between minor versions.
 
 ### Added
 
+- **`theme-book map <stylesheet> [--dialect <name or path>]… [--out <path>]`** (flyingrobots/theme-book#46, ADR 0001 stage 1) reads a stylesheet in any vocabulary and writes its token map (`theme-book.token-map` 1.0.0): every custom property that resolves to a colour, its colour and declaring block in each mode, and the role it fills with what decided it. Mode blocks come from the first dialect with mode rules, or theme-book's defaults (`:root`, `prefers-color-scheme`, `.light`/`.dark`, `data-theme`); `var()` is resolved per mode with cycle detection; roles come from the dialects named, in order, then a shipped dialect detected by its token names (none ships yet), then a keyword ladder. The result line is `theme-book.map.result` 1.0.0. It refuses a stylesheet with `input.not_found`, `input.not_css` or `input.no_tokens` (exit `2`: ADR 0001 says `3`, which Parley-vous keeps for failures before the bootstrap line) and warns `token.unmapped`, `role.unfilled` and `token.unresolved`. `--human` prints a table of the tokens. See `docs/topics/cli/README.md`, "Map a stylesheet onto roles".
 - **Three file formats for reading other people's stylesheets** (flyingrobots/theme-book#44, ADR 0001): `theme-book.dialect`, `theme-book.token-map` and `theme-book.role-file`, each a JSON Schema at `1.0.0` under `schemas/` with a valid example under `schemas/examples/`, described field by field in `docs/topics/stylesheet-formats/README.md`. No command reads or writes them yet; `map`, `import` and `export` will. `--schema` still lists only the messages commands print (flyingrobots/parley-vous#238).
+
+### Fixed
+
+- **Hex digits without a `#` are no longer a colour.** The audit's colour parser took a bare `700` (a font weight) for `#700`, because culori accepts hex without its `#`; CSS does not.
 
 ## [0.6.0] — 2026-11-28
 
