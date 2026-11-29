@@ -253,7 +253,8 @@ describe("--human gives back the 0.5.0 prose", () => {
       expect([args.join(" "), human.status]).toEqual([args.join(" "), 0]);
       expect(human.stdout).toBe(json.text as string);
     }
-  });
+    // Ten CLI runs in a row: 28 s alone on a loaded machine, over the file's 30 s per test.
+  }, 120_000);
 });
 
 describe("--dry-run writes no declared output (F-1, Baker Street theme-book#37)", () => {
