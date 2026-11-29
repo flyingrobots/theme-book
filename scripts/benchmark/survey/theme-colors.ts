@@ -198,6 +198,11 @@ export function readTheme(files: ThemeFiles, path: string, declared: "light" | "
   return { page, ink, comment: normalizeHex(resolveScope(tokens, COMMENT_SCOPE), page), marks, defaults };
 }
 
+/** A theme's workbench colours and token rules, with `include` followed (a child overrides its base). */
+export function loadTheme(files: ThemeFiles, path: string): { colors: Record<string, unknown>; tokens: unknown[] } {
+  return load(files, path, 0);
+}
+
 function load(files: ThemeFiles, path: string, depth: number): { colors: Record<string, unknown>; tokens: unknown[] } {
   if (depth > 5) throw new Error(`include nested too deep at ${path}`);
   const text = files.read(path);
