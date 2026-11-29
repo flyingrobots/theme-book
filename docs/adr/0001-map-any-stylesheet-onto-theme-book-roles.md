@@ -24,7 +24,7 @@ theme-book's audit understands only shadcn's tokens, so on any other theme it me
 | Where | What is fixed to shadcn | Effect on Owl Coral |
 | --- | --- | --- |
 | Mode selectors (`src/audit.ts:508-555`) | Only `:root`, `html` and `.dark` hold modes | `.theme-light` and `.theme-dark` are not modes, so no token is read at all |
-| A name filter (`src/audit.ts:466`) | A token must be named like `background`, `foreground`, `primary`, `muted` and so on | `--text-normal` and `--background-primary` would be dropped even if read |
+| A name filter (`src/audit.ts:466`) | A token is kept only if its name contains a word such as `background`, `foreground`, `primary` or `muted` | `--text-normal` and `--h2-color` would be dropped even if read; `--background-primary` and `--text-muted` would pass only because their names happen to contain `background` and `muted` |
 | The pair list (`inferAuditPairs`, `src/audit.ts:889`) | The pairs checked are shadcn's (`foreground` on `background`, `card-foreground` on `card`, …) | Obsidian's sidebar, code-block and heading pairs have no place to go |
 
 _Table 1. Where the audit assumes shadcn. Any one of the three is enough to make a non-shadcn theme invisible to it._
@@ -59,7 +59,7 @@ _Figure 1. The five stages. The mapping is made once, approved once, and used tw
 | --- | --- | --- | --- |
 | 1. Map | `theme-book map in.css [--rules <file>] [--dialect <name>]` | The CSS, and any mapping rules | `in.map.json`: every token found, its colour in each mode, its proposed role, what decided the role, and the CSS's SHA-256 |
 | 2. Approve | None. A person or an agent reviews the map and edits it | `in.map.json` | `in.map.json`, approved |
-| 3. Remap | `theme-book remap in.css --map in.map.json` | The CSS and the approved map | `in.canonical.json`: the colours under theme-book's `tb.` role names, per mode, with the SHA-256s of the CSS and the map |
+| 3. Remap | `theme-book remap in.css --map in.map.json` | The CSS and the approved map | `in.canonical.json`: the colours under theme-book's `tb.` role names, per mode, the extra pairs with the colours of their tokens (below), with the SHA-256s of the CSS and the map |
 | 4. Work | The existing commands, given a canonical file: `audit`, `audit --fix`, `theme --from`, and later ones | `in.canonical.json` | A new canonical file, or a report |
 | 5. Unmap | `theme-book unmap in.css --map in.map.json --from <result>.canonical.json` | The CSS, the approved map and a canonical result | A table of every changed token (its name in the CSS, old value, new value) and the CSS with only those values replaced |
 
@@ -82,6 +82,12 @@ _Table 3. Mapping rules against an approved map. A user's custom mapping is a ru
 
 `map` decides each token's role in a fixed order: the user's rules first, then a shipped dialect (named with `--dialect`, or detected from the token names), then a fixed ladder of name keywords (`bg`, `background` and `surface` for a surface; `text`, `fg`, `foreground` and `ink` for the ink on one; `accent`; `link`), and anything left is unmapped. A user may also write an approved map by hand; `remap` checks it against its schema and the CSS's SHA-256 exactly as it checks a generated one.
 
+### Extra pairs travel with the colours
+
+A pair that mapping rules declare beyond the model's own must reach the work stage, which reads only the canonical file, so the map and the canonical file both carry it. `map` resolves each declared pair to the two tokens it names and records it in the approved map, where approval can see and edit it like any role. `remap` writes each such pair into the canonical file with its kind (text or non-text) and the colour of each side in each mode. A side that has a `tb.` role is named by its role; a side that has none (an Obsidian heading colour, say) is carried as an extra token under its own name in the CSS, with its colour, in a section of the canonical file kept apart from the `tb.` roles. Stage 4 checks extra pairs like the model's own, and a fix to an extra token travels back through `unmap` exactly as a fix to a role does.
+
+No pair the rules declare is lost between `map` and the work stage, and no token without a role is forced into one.
+
 ### Determinism, and where an agent comes in
 
 Every stage is deterministic: the same CSS and the same rules always give the same map, and the same map and canonical result always give the same CSS. Parsing the CSS, finding its mode blocks and resolving `var()` chains to colours follow fixed rules, most of which the audit already has. Choosing a role from a token's name is deterministic too, because the rules, the dialects and the keyword ladder are data applied in a fixed order. What no rule can do is know the role of a token whose name says nothing, such as `--c1` or `--brand-2`. Such a token is reported as unmapped, never guessed. An agent, or a person, gives it a role by editing the map during approval, where the edit is visible and recorded.
@@ -103,7 +109,7 @@ This is the same binding `--book-sha256` already gives a book extension.
 
 ### What each stage reports
 
-Every stage writes Parley-vous JSON Lines like the rest of the CLI, with `--human` for prose, and its problems are typed so an agent can act on them. Stage 1 refuses an input it cannot use, and warns about what it could not map, as Table 5 lists.
+Every stage writes Parley-vous JSON Lines like the rest of the CLI, with `--human` for prose, and its problems are typed so an agent can act on them. Stage 1 refuses an input it cannot use and warns about what it could not map, and stage 3 refuses a map that would put two colours in one role, as Table 5 lists.
 
 | Code | Kind | When |
 | --- | --- | --- |
@@ -112,15 +118,16 @@ Every stage writes Parley-vous JSON Lines like the rest of the CLI, with `--huma
 | `input.no_tokens` | Error, exit `3` | The file holds no custom property with a colour value |
 | `token.unmapped` | Warning | A token in the file that no rule, dialect or keyword gave a role |
 | `role.unfilled` | Warning | A role theme-book's model needs that no token in the file fills |
+| `role.conflict` | Error at `remap`, exit `3` | Two tokens fill one role with different colours in the same mode; the map must give one of them another role or carry it as an extra token |
 | `token.unresolved` | Warning | A token whose value does not resolve to a colour (an unresolved or cyclic `var()`, or not a colour at all) |
 
-_Table 5. Stage 1's typed errors and warnings. Too many tokens and too few both warn, by name, rather than failing._
+_Table 5. The typed errors and warnings of stages 1 and 3. Too many tokens and too few both warn, by name, rather than failing; a role that would hold two colours at once fails before any work is done._
 
 The codes are part of the contract: each is in the schema of the line that carries it.
 
 ### Writing the result back
 
-`unmap` changes values and nothing else. It keeps the stylesheet's comments, order, selectors and every token the map does not cover. A role that several tokens fill writes the same value to each of them, and the map names which tokens those are. A role the result has but the input never had (`tb.series.5` in a theme without charts) is reported and not added to the CSS. A fix that would change a token which also fills another role is reported, not written, because the reverse mapping cannot change one meaning of a shared token without the other.
+`unmap` changes values and nothing else, and only the values the work stage changed. It compares the result with the canonical file `remap` wrote and writes a token only when its role's colour, or its own colour as an extra token, differs; an unchanged result gives back the stylesheet byte for byte. It keeps the stylesheet's comments, order, selectors and every token the map does not cover. Several tokens may fill one role only when they hold the same colour in each mode (anything else is refused at `remap` as `role.conflict`), so a changed role writes its one new value to each of them, and the map names which tokens those are. A role the result has but the input never had (`tb.series.5` in a theme without charts) is reported and not added to the CSS. A fix that would change a token which also fills another role is reported, not written, because the reverse mapping cannot change one meaning of a shared token without the other.
 
 The stylesheet that comes back is the one that went in, with only the mapped values changed.
 
