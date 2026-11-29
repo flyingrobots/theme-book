@@ -1,6 +1,6 @@
 // Versioned preset rules, and extensions that name their parent and version (flyingrobots/theme-book#22).
 import { expect, test } from "bun:test";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { PRESET_RULES_VERSION, buildThemeBook, presetRulesFingerprint, presetRulesLines, type ThemePreset } from "../src/books";
@@ -332,4 +332,19 @@ test.each([
   expect(r.exitCode).toBe(0);
   // Oracle: the path from the working directory to the file, written by hand for each case.
   expect(bookWord(recipeOf(r).command)).toBe(recorded);
+}, 30_000); // spawns the CLI
+
+test("the recipe keeps a checkout-local symlink in the --book path", () => {
+  // Codex on flyingrobots/theme-book#67: project/books links to a shared directory outside the
+  // checkout; the path through the link moves with the checkout, the link's target does not.
+  const root = mkdtempSync(join(tmpdir(), "theme-book-symlink-"));
+  const cwd = join(root, "project");
+  mkdirSync(join(root, "shared"));
+  mkdirSync(cwd);
+  writeFileSync(join(root, "shared", "school.book.ts"), readFileSync(school()));
+  symlinkSync(join(root, "shared"), join(cwd, "books"));
+  const r = Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", "--format", "json", "--book", "books/school.book.ts"], { cwd });
+  expect(r.exitCode).toBe(0);
+  // Oracle: the path as the checkout names it, written by hand.
+  expect(bookWord(recipeOf(r).command)).toBe("books/school.book.ts");
 }, 30_000); // spawns the CLI
