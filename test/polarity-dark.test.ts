@@ -89,20 +89,12 @@ describe("derived moods from a dark base", () => {
     expect(pages).toEqual(FAMOUS_THEMES.map((p) => ({ pair: p.name, l: 0.96, tinted: true })));
   });
 
-  test("the light primary is the dark one moved by corporate run backwards, darkened only as far as the light floor needs", () => {
+  test("the light primary is the dark one moved by corporate run backwards, when that clears the light floor", () => {
     const t = derived(seedsOf(TOKYO.dark), "dark");
     const pages = [t.light.background!.hex, t.light.card!.hex, t.light.sidebar!.hex];
-    const dark = parseToOklch(t.dark.primary!.hex);
     // Oracle: flyingrobots/theme-book#48's setting, shipped corporate toward BAND_L_LIGHT (accentMove backwards).
-    const moved = parseToOklch(accentMove(t.dark.primary!.hex, DERIVED_SETTINGS.corporate, false));
-    const light = parseToOklch(t.light.primary!.hex);
-    const lighter = toSafeHex(gamutSafeOklch(light.l + 0.02, light.c, light.h ?? 0));
-    expect({
-      hueKept: hueGap(light.h, dark.h) <= 3,
-      notLighterThanTheMove: light.l <= moved.l + 0.002,
-      clearsTheFloor: clearsFill(t.light.primary!.hex, pages),
-      lighterFails: clearsFill(lighter, pages),
-    }).toEqual({ hueKept: true, notLighterThanTheMove: true, clearsTheFloor: true, lighterFails: false });
+    const moved = accentMove(t.dark.primary!.hex, DERIVED_SETTINGS.corporate, false);
+    expect({ light: t.light.primary!.hex, clearsTheFloor: clearsFill(moved, pages) }).toEqual({ light: moved, clearsTheFloor: true });
   });
 
   test("freak on a dark base keeps a fill that clears both floors the same in both modes", () => {
@@ -111,15 +103,20 @@ describe("derived moods from a dark base", () => {
     expect({ dark: t.dark.primary!.hex, light: t.light.primary!.hex }).toEqual({ dark: "#3b82f6", light: "#3b82f6" });
   });
 
-  test("a dark palette whose primary is near white gets a light primary of its hue, darkened to clear the light floor", () => {
+  test("a dark palette whose primary is near white gets a light primary of its hue, darkened only as far as the light floor needs", () => {
     const t = derived(["#d8e0ff", "#1a1b26"], "dark");
     const pages = [t.light.background!.hex, t.light.card!.hex, t.light.sidebar!.hex];
+    const moved = accentMove(t.dark.primary!.hex, DERIVED_SETTINGS.corporate, false);
     const light = parseToOklch(t.light.primary!.hex);
+    const lighter = toSafeHex(gamutSafeOklch(light.l + 0.02, light.c, light.h ?? 0));
     expect({
       audit: t.audit.status,
+      movedClears: clearsFill(moved, pages),
       hueKept: hueGap(light.h, parseToOklch("#d8e0ff").h) <= 5,
+      darkerThanTheMove: light.l < parseToOklch(moved).l,
       clearsTheFloor: clearsFill(t.light.primary!.hex, pages),
-    }).toEqual({ audit: "pass", hueKept: true, clearsTheFloor: true });
+      lighterFails: clearsFill(lighter, pages),
+    }).toEqual({ audit: "pass", movedClears: false, hueKept: true, darkerThanTheMove: true, clearsTheFloor: true, lighterFails: false });
   });
 
   test("a light base is unchanged by the new code: no polarity and polarity light build the same theme", () => {

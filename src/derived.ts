@@ -13,6 +13,12 @@
  *   (s 0.12, b 0.6, k 0.85) lands within OKLab 0.08 of the official accents on average, against 0.124
  *   for a Material-style tone table in CIELAB (not HCT) and 0.32 for flipping OKLCH lightness.
  * - Contrast is a floor in each mode, never an equality across modes.
+ * - Either polarity can be the base (ADR 0002). From a dark base the dark mode is solved from the
+ *   seeds and the light mode derived: each light accent is the dark one moved by the same setting
+ *   run backwards, toward a band at L 0.58 (`lightOf`), then darkened until it clears the light
+ *   floor; the light page sits at L 0.96 with a trace of the dark ink's hue. Both settings are
+ *   flyingrobots/theme-book#48's measured baseline (docs/topics/derived-moods, "Each move fitted on
+ *   its own"), not rules fitted to themes designed dark first.
  *
  * Moods are settings of (s, b, k) plus how soft roles are filled:
  * - `corporate`: the fitted average; secondary and accent are soft tints.
@@ -37,6 +43,9 @@ import { type DesignBook, color, ref, relativeTo } from "design-book";
 import { converter, differenceEuclidean, formatHex, parse } from "culori";
 import { wcagRatioExactCss as wcagRatio } from "./audit";
 import { gamutSafeOklch, normalizeHue, parseToOklch, toSafeHex } from "./palette";
+
+/** Which pole a theme is built from (GLOSSARY.md, Base polarity). */
+export type Polarity = "light" | "dark";
 
 type Scope = ReturnType<DesignBook["addScope"]>;
 type Oklch = { l: number; c: number; h: number };
@@ -78,6 +87,12 @@ export const BAND_L = 0.76;
 const DARK_PAGE_L = 0.24;
 const DARK_INK_L = 0.87;
 const LIGHT_INK_L = 0.3;
+/**
+ * From a dark base, the light page (flyingrobots/theme-book#48, Table 8): OKLCH L 0.96, the dark
+ * ink's hue at 0.2 times its chroma. Only the lightness is evidence; a grey page fitted as well.
+ */
+const LIGHT_PAGE_L = 0.96;
+const LIGHT_PAGE_KC = 0.2;
 
 /** The status hues (OKLCH), and the fixed red. */
 export const STATUS = {
@@ -153,6 +168,23 @@ function darkOf(lightHex: string, set: DerivedSetting, pass: (h: string) => bool
   return moved;
 }
 
+/**
+ * The light version of a dark accent, from a dark base: the same move for the whole palette run
+ * backwards toward BAND_L_LIGHT (`accentMove(hex, set, false)`), then the light pages' floor.
+ */
+function lightOf(darkHex: string, set: DerivedSetting, pass: (h: string) => boolean): string {
+  const c = ok(darkHex);
+  const l = (1 - set.b) * (c.l - set.s) + set.b * BAND_L_LIGHT;
+  const moved = mk(l, c.c / set.k, c.h);
+  if (pass(moved)) return moved;
+  // Only ever darkened further, never pushed the other way, so the move keeps its direction.
+  for (let d = 0.01; l - d >= 0.005; d += 0.01) {
+    const cand = mk(l - d, c.c / set.k, c.h);
+    if (pass(cand)) return cand;
+  }
+  return moved;
+}
+
 /** The token that, drawn at 60% over a page (shadcn's dark destructive), lands on a target color. */
 function underSixty(target: string, page: string): string {
   const rgb = converter("rgb");
@@ -196,6 +228,7 @@ export function derivedShadcnRules(
   dark: Scope,
   seeds: string[],
   mood: DerivedMood,
+  polarity: Polarity = "light",
 ): void {
   const set = DERIVED_SETTINGS[mood];
   const r = readPalette(seeds);
@@ -222,8 +255,12 @@ export function derivedShadcnRules(
   const tint = r.hueless ? 0 : 1;
   const paleC = r.pale ? Math.min(0.03, ok(r.pale).c) : 0.008 * tint;
   const deepC = r.deep ? Math.min(0.045, Math.max(0.012, ok(r.deep).c * 0.6)) * tint : 0.016 * tint;
+  const inkC = Math.min(0.03, deepC);
+  const darkInkC = Math.min(0.03, paleC || inkC);
 
-  const lightPage = r.pale && ok(r.pale).l >= 0.9 ? r.pale : mk(0.975, paleC, paleHue);
+  // From a light base the light page is the palette's pale end; from a dark base it is derived.
+  const lightPage =
+    polarity === "dark" ? mk(LIGHT_PAGE_L, LIGHT_PAGE_KC * darkInkC, paleHue) : r.pale && ok(r.pale).l >= 0.9 ? r.pale : mk(0.975, paleC, paleHue);
   const lp = ok(lightPage);
   const lightCard = lp.l >= 0.985 ? lightPage : mk(Math.min(0.995, lp.l + 0.025), lp.c * 0.4, paleHue);
   const lightSidebar = mk(lp.l - 0.015, lp.c, paleHue);
@@ -233,9 +270,8 @@ export function derivedShadcnRules(
   const dp = ok(darkPage);
   const darkCard = mk(dp.l + 0.05, dp.c, dp.h);
   const darkSidebar = mk(dp.l + 0.025, dp.c, dp.h);
-  const inkC = Math.min(0.03, deepC);
   const lightInk = mk(LIGHT_INK_L, inkC, inkHue);
-  const darkInk = mk(DARK_INK_L, Math.min(0.03, paleC || inkC), paleHue);
+  const darkInk = mk(DARK_INK_L, darkInkC, paleHue);
 
   const base = r.pale ?? r.deep;
   const from = base ? seedKey(base) : undefined;
@@ -274,12 +310,27 @@ export function derivedShadcnRules(
   const markOn = (m: "light" | "dark") => (h: string) => pagesOf(m).every((p) => wcagRatio(h, p) >= MARK);
   const fillOn = (m: "light" | "dark") => (h: string) => markOn(m)(h) && holdsText(h);
 
+  // The base mode takes the seed where it works; the other mode is the base's, moved.
   const pair = (key: string, seed: string, pass: (m: "light" | "dark") => (h: string) => boolean) => {
+    if (polarity === "dark") {
+      const darkHex = nearestPassing(seed, pass("dark"));
+      const lightHex = lightOf(darkHex, set, pass("light"));
+      dark.set(key, put(`${key}-dark`, darkHex, seedKey(seed)));
+      light.set(key, put(`${key}-light`, lightHex, `palette.${key}-dark`));
+      return { lightHex, darkHex };
+    }
     const lightHex = nearestPassing(seed, pass("light"));
     const darkHex = darkOf(lightHex, set, pass("dark"));
     light.set(key, put(`${key}-light`, lightHex, seedKey(seed)));
     dark.set(key, put(`${key}-dark`, darkHex, `palette.${key}-light`));
     return { lightHex, darkHex };
+  };
+  // A color the same in both modes, or one per mode: the base mode's records the source, the other's the base's.
+  const both = (key: string, values: Record<"light" | "dark", string>, source: string | undefined) => {
+    const other = polarity === "light" ? "dark" : "light";
+    const scopes = { light, dark };
+    scopes[polarity].set(key, put(`${key}-${polarity}`, values[polarity], source));
+    scopes[other].set(key, put(`${key}-${other}`, values[other], `palette.${key}-${polarity}`));
   };
 
   // Primary: the first colored seed. A palette with no hue takes its ink, as stock shadcn does.
@@ -315,15 +366,13 @@ export function derivedShadcnRules(
   for (const [key, i] of [["secondary", 0], ["accent", 1]] as const) {
     const seed = actions[i];
     if (set.fills === "flat" && seed && holdsText(seed)) {
-      light.set(key, put(`${key}-light`, seed, seedKey(seed)));
-      dark.set(key, put(`${key}-dark`, seed, `palette.${key}-light`));
+      both(key, { light: seed, dark: seed }, seedKey(seed));
       light.set(`${key}-foreground`, put(`light-on-${key}`, inkFor(seed, "light"), from));
       dark.set(`${key}-foreground`, put(`dark-on-${key}`, inkFor(seed, "dark"), from));
     } else {
       const strong = key === "accent" && close;
       const src = hueSource(i);
-      light.set(key, put(`${key}-light`, tintOf(src, "light", strong), src ? seedKey(src) : from));
-      dark.set(key, put(`${key}-dark`, tintOf(src, "dark", strong), `palette.${key}-light`));
+      both(key, { light: tintOf(src, "light", strong), dark: tintOf(src, "dark", strong) }, src ? seedKey(src) : from);
       light.set(`${key}-foreground`, ref("light.foreground"));
       dark.set(`${key}-foreground`, ref("dark.foreground"));
     }
@@ -357,6 +406,8 @@ export function derivedShadcnRules(
       light.set(`chart-${n + 1}`, put(`chart-${n + 1}-light`, hex));
       dark.set(`chart-${n + 1}`, ref(`palette.chart-${n + 1}-light`));
     });
+  } else if (polarity === "dark") {
+    darkBasedCharts();
   } else {
     const sources = r.accents.length >= 3 ? r.accents.slice(0, 5) : [];
     const p0 = ok(r.accents[0] ?? seeds[0]!);
@@ -402,6 +453,51 @@ export function derivedShadcnRules(
       const src = sources.length ? sources.reduce((x, y) => (gap(ok(y).h, ok(hex).h) < gap(ok(x).h, ok(hex).h) ? y : x)) : undefined;
       light.set(key, put(`${key}-light`, hex, src ? seedKey(src) : r.accents[0] ? seedKey(r.accents[0]) : from));
       dark.set(key, put(`${key}-dark`, darks[n]!, `palette.${key}-light`));
+    });
+  }
+
+  /**
+   * The charts from a dark base: the light-based rules mirrored. Dark's bars are the accents (or
+   * steps of the primary's hue up from the lowest lightness that clears 3:1 on the dark pages),
+   * lightest first, each at least 0.05 above the one below; light's are dark's moved backwards,
+   * spread over the passing range and only ever darkened, so each clears the light pages.
+   */
+  function darkBasedCharts(): void {
+    const sources = r.accents.length >= 3 ? r.accents.slice(0, 5) : [];
+    const p0 = ok(r.accents[0] ?? seeds[0]!);
+    let lMin = 0.3;
+    while (lMin < 0.95 && !markOn("dark")(mk(lMin, p0.c, p0.h))) lMin += 0.01;
+    const lMax = Math.min(0.95, lMin + 0.4);
+    const steps = [0, 1, 2, 3, 4].map((i) => mk(lMax - ((lMax - lMin) * i) / 4, p0.c, p0.h));
+    const darks = [...sources.map((s) => nearestPassing(s, markOn("dark"))), ...steps.slice(sources.length)]
+      .slice(0, 5)
+      .sort((a, b) => ok(b).l - ok(a).l);
+    // From the darkest up, each sits at least 0.05 above the one below: a lift, so the dark floor holds.
+    for (let n = darks.length - 2; n >= 0; n--) {
+      const c = ok(darks[n]!), below = ok(darks[n + 1]!).l;
+      if (c.l < below + 0.05) darks[n] = mk(Math.min(0.97, below + 0.05), c.c, c.h);
+    }
+    const chartSet = sources.length >= 3 ? set : { ...set, b: 0, s: set.s || 0.12 };
+    const moved = darks.map((hex) => lightOf(hex, chartSet, () => true));
+    let lTop = 0.95;
+    while (lTop > 0.05 && !moved.every((h) => markOn("light")(mk(lTop, ok(h).c, ok(h).h)))) lTop -= 0.01;
+    const bottom = Math.max(0.25, Math.min(ok(moved.at(-1)!).l, lTop - 0.3));
+    const lights = moved.map((h, n) => {
+      const c = ok(h);
+      const spread = lTop - ((lTop - bottom) * n) / Math.max(1, moved.length - 1);
+      const l = Math.min(c.l, spread, ok(darks[n]!).l);
+      return lightOf(mk(l, c.c, c.h), { s: 0, b: 0, k: 1, fills: set.fills }, markOn("light"));
+    });
+    // From the lightest down, each sits at least 0.05 below the one above: darker only gains contrast.
+    for (let n = 1; n < lights.length; n++) {
+      const c = ok(lights[n]!), above = ok(lights[n - 1]!).l;
+      if (c.l > above - 0.05) lights[n] = mk(Math.max(0.03, above - 0.05), c.c, c.h);
+    }
+    darks.forEach((hex, n) => {
+      const key = `chart-${n + 1}`;
+      const src = sources.length ? sources.reduce((x, y) => (gap(ok(y).h, ok(hex).h) < gap(ok(x).h, ok(hex).h) ? y : x)) : undefined;
+      dark.set(key, put(`${key}-dark`, hex, src ? seedKey(src) : r.accents[0] ? seedKey(r.accents[0]) : from));
+      light.set(key, put(`${key}-light`, lights[n]!, `palette.${key}-dark`));
     });
   }
 }
