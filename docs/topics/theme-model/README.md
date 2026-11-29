@@ -2,7 +2,7 @@
 
 The theme model is the set of rules theme-book builds and checks every theme by: its roles, the class of each role, how each class moves between light and dark, and the floors, hierarchy and distinctness a theme must keep. This page declares it. Each rule names its evidence and whether theme-book follows it today or plans to. The words are defined in [`GLOSSARY.md`](../../../GLOSSARY.md); the evidence is the [theme survey](../theme-survey/README.md).
 
-[ADR 0003](../../adr/0003-declare-the-theme-model-and-evaluate-it-in-design-book.md) proposes making this declaration the single source: a versioned file that theme-book compiles into design-book rules and that the audit checks against. Until that lands, this page is the declaration, and the code follows it where the status column says "today".
+[ADR 0003](../../adr/0003-declare-the-theme-model-and-evaluate-it-in-design-book.md) makes this declaration the single source: a versioned file that theme-book compiles into design-book rules and that the audit checks against. Until that lands, this page is the declaration, and the code follows it where the status column says "today".
 
 ## Role classes
 
@@ -34,7 +34,7 @@ A move is how a class's colours change from one mode to the other. Within a clas
 | Fill ink | Re-chosen for contrast on its fill | The same | Radix re-chooses the text on step 9 per mode | Yes (`bestContrastWith`) |
 | Edge | Moves part of the way surfaces move | The same | Radix borders drop 0.20 to 0.47 (steps 6 to 8) | Yes, re-solved against the floor |
 | Focus | Follows its fill | The same | theme-book's derived moods set `tb.focus` to `tb.action` | Yes in the derived moods |
-| Mark | One shift for the whole class: lighter in dark | One shift: darker in light | Flexoki's accents rise 0.09 to 0.18 to dark; designer pairs' syntax colours fall 0.15 to 0.33 to light | Yes for charts in the derived moods (`accentMove`); the dark-to-light settings are #48 |
+| Mark | One move for the whole class: lighter in dark | One move for the whole class: darker in light | Flexoki's accents rise 0.09 to 0.18 to dark; designer pairs' syntax colours fall 0.15 to 0.33 to light | Yes for charts in the derived moods (`accentMove`); the dark-to-light settings are #48 |
 
 _Table 2. Moves by class, with the measurements behind them. Lightness is OKLCH L. "Designer pairs" are the 21 extensions in the survey that ship both a light and a dark theme._
 
@@ -45,7 +45,7 @@ A floor is the least contrast a pair must have in each mode. The model holds eac
 | Pair | WCAG 2 | APCA | Today |
 | --- | --- | --- | --- |
 | Ink on its surface | 4.5:1 | Lc 60 | One measure per run: WCAG under `wcag-aa`, APCA under `apca` |
-| Muted ink on the page | 4.5:1 | Lc 60 | As above |
+| Muted ink on the page, and on `tb.subtle` | 4.5:1 | Lc 60 | As above |
 | Fill ink on its fill | 4.5:1 | Lc 60 | As above |
 | Edge on its surface | 3:1 | Lc 45 | Advisory unless `--strict-borders` |
 | Focus on the page | 3:1 | Lc 45 | Required, as a non-text pair |
@@ -94,8 +94,8 @@ A pure white page is not one: 19 of 50 light themes and VS Code's default light 
 
 ## Profile
 
-A theme's profile is its own measured character in one mode: where its marks sit in lightness, how widely they spread, how far apart their hues are, and whether its marks outshine its ink. The survey showed that a fixed threshold for these fits only 26% to 56% of themes, depending on the set, so the model compares a theme with its own profile, and reports a colour that departs from it, rather than holding every theme to one number. A transform from one mode to the other keeps the profile.
+A theme's profile is its own measured character in one mode: where its marks sit in lightness, how widely they spread, how far apart their hues are, and whether its marks outshine its ink. The survey showed that a fixed threshold for these fits only 26% to 56% of themes, depending on the set, so the model compares a theme with its own profile, and reports a colour that departs from it, rather than holding every theme to one number. Moving a theme to the other mode keeps the relative parts of its profile: how widely its marks spread in lightness, how far apart their hues are, the order of their lightness, and whether they outshine its ink. Where its marks sit in lightness changes by the mark move, and only by it.
 
 ## How the model is evaluated
 
-theme-book builds themes in [design-book](https://www.npmjs.com/package/design-book), where each token stores the rule that chooses it. The classic moods are design-book rules today; the derived moods compute their moves in TypeScript and write the results into the book as fixed values. ADR 0003 proposes compiling this whole declaration into design-book rules, with registered functions where design-book has no built-in (a move per class, a floor in both measures, a distinctness check), so that every value is chosen by a declared rule and `book.inspect()` can say which.
+theme-book builds themes in [design-book](https://www.npmjs.com/package/design-book), where each token stores the rule that chooses it. The classic moods are design-book rules today; the derived moods compute their moves in TypeScript and write the results into the book as fixed values. ADR 0003 decides to compile this whole declaration into design-book rules, with registered functions where design-book has no built-in (a move per class, a floor in both measures, a distinctness check), so that every value is chosen by a declared rule and `book.inspect()` can say which.

@@ -4,7 +4,7 @@ summary: theme-book's rules for building and checking a theme become one version
 type: decision
 audience: maintainers of theme-book, and agents that build, derive or audit themes with it
 visibility: public
-status: proposed
+status: accepted
 authors: [James Ross, Claude Opus 5.5]
 created: 2026-11-29T12:00:00-08:00
 related: [0001-map-any-stylesheet-onto-theme-book-roles.md, 0002-either-polarity-can-be-the-base.md, ../topics/theme-model/README.md, ../topics/theme-survey/README.md, ../../GLOSSARY.md]
