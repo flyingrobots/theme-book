@@ -6,6 +6,10 @@ may change between minor versions.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The recipe records `--book` relative to the working directory** (flyingrobots/theme-book#27). `recipe.command`, and the first line of the CSS that repeats it, recorded the extension's absolute path, so a recipe replayed only on the machine and checkout that made it. The path is now relative to the working directory the run used, which is how a replay resolves it, so the recipe replays byte for byte from a checkout at any other path; `--book-sha256` still pins the content. A path outside the working directory is recorded with `..`, and a name starting with `-` as `./-…`.
+
 ### Added
 
 - **Three file formats for reading other people's stylesheets** (flyingrobots/theme-book#44, ADR 0001): `theme-book.dialect`, `theme-book.token-map` and `theme-book.role-file`, each a JSON Schema at `1.0.0` under `schemas/` with a valid example under `schemas/examples/`, described field by field in `docs/topics/stylesheet-formats/README.md`. No command reads or writes them yet; `map`, `import` and `export` will. `--schema` still lists only the messages commands print (flyingrobots/parley-vous#238).
