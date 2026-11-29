@@ -42,7 +42,8 @@
     N.pre2021Share = Math.round(100 * d3.sum(all.filter(function (t) { return t.published < "2021"; }), function (t) { return t.installs; }) / tot) + "%";
     N.extensions = all.length;
   })();
-  document.querySelectorAll("[data-n]").forEach(function (el) { var k = el.getAttribute("data-n"); if (k in N) el.textContent = N[k]; });
+  var fillN = function () { document.querySelectorAll("[data-n]").forEach(function (el) { var k = el.getAttribute("data-n"); if (k in N) el.textContent = N[k]; }); };
+  fillN();
 
   // ------------------------------------------------------------------ helpers
   function tipOf(el) {
@@ -344,6 +345,37 @@
     tips(dots, el, function (d) { return [d.t.name, d.row[0] + ": Lc " + f1(d.v) + (d.v >= d.row[2] ? " (passes " : " (below ") + d.row[2] + ")", d.t.polarity + " · #" + d.t.pos + " by installs"]; });
     svg.append("text").attr("x", w - m.r).attr("y", m.t + 10).attr("text-anchor", "end").text("● dark theme   ○ light theme");
     enter(dots.nodes(), { scale: 0, transformOrigin: "50% 50%", stagger: { amount: 1.2, from: "random" } });
+  };
+
+  // Same themes, two contrast metrics: each theme's weakest syntax accent, by WCAG 2 and by APCA.
+  var weakest = function (t, k) { return d3.min(ACC, function (c) { return t.cats[c][k]; }); };
+  N.flipWD = f2(d3.median(DARK, function (t) { return weakest(t, "wcag"); }));
+  N.flipWL = f2(d3.median(LIGHT, function (t) { return weakest(t, "wcag"); }));
+  N.flipAD = f1(d3.median(DARK, function (t) { return weakest(t, "lc"); }));
+  N.flipAL = f1(d3.median(LIGHT, function (t) { return weakest(t, "lc"); }));
+  VIZ.flip = function (el) {
+    var PANELS = [["WCAG 2 ratio", "wcag", [1, 8], function (v) { return f2(v) + ":1"; }], ["APCA |Lc|", "lc", [0, 90], function (v) { return "Lc " + f1(v); }]];
+    var w = el.clientWidth || 1100, gap = 40, pw = (w - gap) / 2, rowH = 92, m = { t: 34, b: 30, l: 56, r: 14 }, h = m.t + rowH * 2 + m.b, r = 4.2;
+    var svg = svgIn(el, w, h), dots = [];
+    PANELS.forEach(function (P, k) {
+      var x0 = k * (pw + gap), x = d3.scaleLinear(P[2], [x0 + m.l, x0 + pw - m.r]);
+      var med = { dark: d3.median(DARK, function (t) { return weakest(t, P[1]); }), light: d3.median(LIGHT, function (t) { return weakest(t, P[1]); }) };
+      var winner = med.dark > med.light ? "dark" : "light";
+      svg.append("text").attr("class", "lbl").attr("x", x0).attr("y", 14).text(P[0] + ": favours " + winner + " themes");
+      svg.append("g").attr("class", "axis").attr("transform", "translate(0," + (h - m.b) + ")").call(d3.axisBottom(x).ticks(6));
+      [["dark", DARK], ["light", LIGHT]].forEach(function (row, i) {
+        var cy = m.t + rowH * i + rowH / 2;
+        svg.append("text").attr("x", x0).attr("y", cy + 4).text(row[0]);
+        var pts = dodge(row[1].map(function (t) { return { t: t, v: weakest(t, P[1]), pol: row[0], P: P }; }), function (d) { return x(d.v); }, r);
+        pts.forEach(function (d) { d.cy += cy; dots.push(d); });
+        svg.append("line").attr("x1", x(med[row[0]])).attr("x2", x(med[row[0]])).attr("y1", cy - rowH / 2 + 8).attr("y2", cy + rowH / 2 - 8).attr("stroke", css("--foreground")).attr("stroke-width", 3);
+        svg.append("text").attr("class", "lbl").attr("x", x(med[row[0]]) + 6).attr("y", cy - rowH / 2 + 16).text("median " + P[3](med[row[0]]));
+      });
+    });
+    var c = svg.append("g").selectAll("circle").data(dots).join("circle").attr("cx", function (d) { return d.cx; }).attr("cy", function (d) { return d.cy; }).attr("r", r)
+      .attr("fill", function (d) { return d.pol === "dark" ? css("--foreground") : css("--background"); }).attr("stroke", css("--foreground")).attr("stroke-width", 1).attr("opacity", 0.75);
+    tips(c, el, function (d) { var acc = ACC.slice().sort(function (a, b) { return d.t.cats[a][d.P[1]] - d.t.cats[b][d.P[1]]; })[0]; return [d.t.name, d.P[0] + ": " + d.P[3](d.v) + " (" + acc + ", " + d.t.cats[acc].hex + ")", d.pol + " · #" + d.t.pos + " by installs"]; });
+    enter(c.nodes(), { scale: 0, transformOrigin: "50% 50%", stagger: { amount: 1, from: "random" } });
   };
 
   // Every token in every theme: colour on its own page, faded below Lc 60.
@@ -890,8 +922,8 @@
       [["body text", g.body], ["comments", g.comment], ["line numbers", g.line], ["colour-vision safety", g.cvd], ["page", g.page]].forEach(function (x) { if (x[1] === "good") strong.push(x[0]); if (x[1] === "poor") weak.push(x[0]); });
       var summary = document.getElementById("exVerdict");
       if (summary) summary.innerHTML = (strong.length ? "<span class=\"badge ok\">Good</span> " + esc(strong.join(", ")) : "") + (weak.length ? " <span class=\"badge warn\">Weak</span> " + esc(weak.join(", ")) : "") + (!strong.length && !weak.length ? "<span class=\"badge\">Borderline across the board</span>" : "");
-      stats.innerHTML = stat(f1(t.inkLc), "body text, APCA Lc", g.body, "good at Lc 75, minimum Lc 60") + stat(f1(t.commentLc), "comments, APCA Lc", g.comment, "good at Lc 45, minimum Lc 30")
-        + stat(t.lineNumberLc == null ? "not set" : f1(t.lineNumberLc), "line numbers, APCA Lc", g.line, "good at Lc 30, minimum Lc 15")
+      stats.innerHTML = stat(f1(t.inkLc), "body text, APCA Lc", g.body, "survey cutoffs: good at Lc 75, minimum Lc 60; APCA's own minimum depends on font size and weight") + stat(f1(t.commentLc), "comments, APCA Lc", g.comment, "survey cutoffs: good at Lc 45, minimum Lc 30")
+        + stat(t.lineNumberLc == null ? "not set" : f1(t.lineNumberLc), "line numbers, APCA Lc", g.line, "survey cutoffs: good at Lc 30, minimum Lc 15")
         + stat(t.cvd.deutan.pairs.length + " / " + t.cvd.protan.pairs.length, "syntax pairs merged: deutan / protan", g.cvd, "any merged pair loses a distinction for red-green colour-blind readers")
         + stat(f2(t.inkWcag) + ":1", "body text, WCAG", g.wcag, "good at 7:1 (AAA), minimum 4.5:1 (AA)") + stat(t.page, "page", g.page, pageWhy)
         + stat(fmt(t.installs), "installs") + stat(t.semantic.semanticTokenColors ? "yes" : "no", "semanticTokenColors");
@@ -919,6 +951,7 @@
     host.__done = true;
   }
 
+  fillN(); // the numbers computed by the chart definitions above
   // ------------------------------------------------------------------ wiring
   function drawSlide(slide) {
     if (!slide) return;

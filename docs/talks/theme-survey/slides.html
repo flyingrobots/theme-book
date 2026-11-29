@@ -105,7 +105,16 @@
   <div class="eyebrow r"><span class="badge solid">Readability</span> APCA, not just WCAG</div>
   <h2 class="r">Comments and line numbers fail in dark themes; body text mostly holds</h2>
   <div class="r" data-viz="audit"></div>
-  <div class="alert info r"><span class="ic">ℹ</span><p>APCA |Lc| thresholds used: body text 60, comments 45 (secondary text) and 30 (minimum for any text), line numbers 30. WCAG 2 overrates light text on dark pages, so the deck reads APCA first.</p></div>
+  <div class="alert info r"><span class="ic">ℹ</span><p>The lines are this survey's cutoffs for comparing themes, in APCA |Lc|: 60 for body text, 45 and 30 for comments, 30 for line numbers. They are not APCA's own thresholds: <a href="https://git.apcacontrast.com/documentation/APCA_in_a_Nutshell">APCA's guidance</a> sets minimums by font size and weight, and asks more than Lc 60 of body text.</p></div>
+</div>
+</section>
+
+<section class="slide" data-label="Metric flip">
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">Readability</span> WCAG 2 against APCA</div>
+  <h2 class="r">Same themes. Change the contrast metric and the result flips.</h2>
+  <div class="r" data-viz="flip"></div>
+  <p class="muted r cap">Each dot is one theme's weakest syntax accent on its own page. The bar marks the median. By WCAG 2 the dark themes' accents look stronger (<span data-n="flipWD">4.93</span>:1 against <span data-n="flipWL">2.79</span>:1); by APCA the light themes' do (Lc <span data-n="flipAL">50.0</span> against Lc <span data-n="flipAD">42.4</span>). WCAG 2 overrates light marks on a dark page.</p>
 </div>
 </section>
 
