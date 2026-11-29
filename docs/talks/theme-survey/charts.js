@@ -35,6 +35,8 @@
     darkComment45: count(DARK, function (t) { return t.commentLc >= 45; }),
     deutan: count(T, function (t) { return t.cvd.deutan.pairs.length > 0; }),
     normal: count(T, function (t) { return t.cvd.normal.pairs.length > 0; }),
+    bundledCount: count(T, function (t) { return !!t.bundled; }),
+    defaultDarkComment: f1(D.builtins[0].commentLc),
   };
   (function () {
     var ext = {}; T.forEach(function (t) { ext[t.extension] = t; });
@@ -52,11 +54,26 @@
     return t;
   }
   /** Bind a hover tip; lines(d) returns [title, line, line…] (plain text, codeified). */
+  // Move overlapping labels apart: try small vertical shifts, else hide the label (its mark keeps a tip).
+  function declutter(sel, width) {
+    var placed = [];
+    var hit = function (b) { return placed.some(function (p) { return b.x < p.x + p.width + 2 && p.x < b.x + b.width + 2 && b.y < p.y + p.height && p.y < b.y + b.height; }); };
+    sel.each(function () {
+      var node = this, y0 = +node.getAttribute("y"), shifts = [0, -11, 11, -22, 22];
+      for (var i = 0; i < shifts.length; i++) {
+        node.setAttribute("y", y0 + shifts[i]);
+        var b = node.getBBox();
+        if (width && b.x + b.width > width) { node.setAttribute("text-anchor", "end"); node.setAttribute("x", +node.getAttribute("x") - b.width - 18); b = node.getBBox(); }
+        if (!hit(b)) { placed.push(b); return; }
+      }
+      node.setAttribute("y", y0); node.style.display = "none";
+    });
+  }
   function tips(sel, el, lines) {
     var tip = tipOf(el);
     sel.attr("data-interactive", "").classed("hit", true)
       .on("pointerenter pointermove", function (ev, d) {
-        var L = lines(d, this);
+        var L = lines(d, this).filter(function (x) { return x !== ""; });
         tip.html("<b>" + esc(L[0]) + "</b>" + L.slice(1).map(function (s) { return "<br>" + cz(s); }).join("")).style("opacity", 1);
         window.placeTip(tip, d3.pointer(ev, el), el);
       })
@@ -321,7 +338,7 @@
   }
   VIZ.audit = function (el) {
     var ROWS = [["Body text", "inkLc", 60], ["Comments", "commentLc", 45], ["Line numbers", "lineNumberLc", 30]];
-    var w = el.clientWidth || 1000, rowH = 120, m = { t: 10, r: 20, b: 30, l: 120 }, h = m.t + m.b + rowH * ROWS.length, r = 4.5;
+    var w = Math.max(el.clientWidth || 1000, +(el.dataset.minw || 0)), rowH = 120, m = { t: 10, r: 20, b: 30, l: 120 }, h = m.t + m.b + rowH * ROWS.length, r = 4.5;
     var svg = svgIn(el, w, h);
     var x = d3.scaleLinear([0, 110], [m.l, w - m.r]);
     svg.append("g").attr("class", "axis").attr("transform", "translate(0," + (h - m.b) + ")").call(d3.axisBottom(x).ticks(11));
@@ -421,7 +438,8 @@
       .attr("cx", function (d) { return x(d.C); }).attr("cy", function (d) { return y(d.Lc); }).attr("r", function (d) { return rr(d.share); })
       .attr("fill", function (d) { return d.hex; }).attr("stroke", css("--foreground")).attr("stroke-width", 1).attr("stroke-dasharray", function (d) { return d.pol === "light" ? "3 2" : null; });
     svg.append("g").selectAll("text.n").data(pts.filter(function (d) { return d.pol === "dark"; })).join("text").attr("class", "lbl")
-      .attr("x", function (d) { return x(d.C) + rr(d.share) + 3; }).attr("y", function (d) { return y(d.Lc) + 4; }).text(function (d) { return d.c; });
+      .attr("x", function (d) { return x(d.C) + rr(d.share) + 3; }).attr("y", function (d) { return y(d.Lc) + 4; }).text(function (d) { return d.c; })
+      .call(function (sel) { declutter(sel, w); });
     svg.append("text").attr("x", w - m.r).attr("y", m.t + 8).attr("text-anchor", "end").text("solid: dark themes · dashed: light themes");
     tips(dots, el, function (d) { return [d.c + " (" + d.pol + ")", "median chroma " + f2(d.C) + " · median Lc " + f1(d.Lc), "median colour " + d.hex, f1(d.share * 100) + "% of the sample's characters"]; });
     enter(dots.nodes(), { scale: 0, transformOrigin: "50% 50%" });
@@ -521,7 +539,8 @@
       .attr("fill", function (t) { return t.polarity === "dark" ? t.page : "none"; }).attr("stroke", function (t) { return t.cats.keyword.hex; }).attr("stroke-width", 2.5)
       .classed("dim", function (t) { return q && !match(t); });
     svg.append("g").selectAll("text").data(T.filter(function (t) { return q ? match(t) : LABEL.test(t.name); })).join("text").attr("class", "lbl")
-      .attr("x", function (t) { return x(t.inkLc) + 9; }).attr("y", function (t) { return y(yk(t)) + 4; }).text(function (t) { return short(t.name); });
+      .attr("x", function (t) { return x(t.inkLc) + 9; }).attr("y", function (t) { return y(yk(t)) + 4; }).text(function (t) { return short(t.name); })
+      .call(function (sel) { declutter(sel.sort(function (a, b) { return b.installs - a.installs; }), w); });
     tips(dots, el, function (t) { return [t.name, t.polarity + " · #" + t.pos + " by installs · " + fmt(t.installs) + " installs", "body text Lc " + f1(t.inkLc) + " · accent chroma " + f2(t.accentChroma) + " · warmth " + f2(t.warmth)]; });
     var out = svg.append("text").attr("x", m.l + 4).attr("y", m.t + 24).attr("class", "lbl");
     var brush = d3.brush().extent([[m.l, m.t], [w - m.r, h - m.b]]).on("brush end", function (ev) {
@@ -538,7 +557,7 @@
   VIZ.polarity = function (el) {
     var M = [["body text", "inkLc"], ["comments", "commentLc"], ["line numbers", "lineNumberLc"]];
     var rows = M.map(function (r) { return { label: r[0], dark: d3.median(DARK, function (t) { return t[r[1]]; }), light: d3.median(LIGHT, function (t) { return t[r[1]]; }) }; });
-    var w = el.clientWidth || 480, h = 190, m = { t: 26, r: 16, b: 28, l: 92 };
+    var w = el.clientWidth || 480, h = 190, m = { t: 26, r: 96, b: 28, l: 92 };
     var svg = svgIn(el, w, h);
     var x = d3.scaleLinear([0, 100], [m.l, w - m.r]), y = d3.scaleBand(rows.map(function (r) { return r.label; }), [m.t, h - m.b]).padding(0.4);
     svg.append("g").attr("class", "axis").attr("transform", "translate(0," + (h - m.b) + ")").call(d3.axisBottom(x).ticks(5));
@@ -560,7 +579,7 @@
     var groupsCvd = [["The five most-installed dark themes", byInst(DARK)], ["The five most-installed light themes", byInst(LIGHT)]];
     var top = groupsCvd[0][1].concat(groupsCvd[1][1]);
     var cols = [["normal", "typical vision"], ["deutan", "deuteranopia"], ["protan", "protanopia"]];
-    var w = el.clientWidth || 1000, nameW = 190, rowH = 34, gapH = 30, h = 30 + rowH * top.length + gapH * 2, colW = (w - nameW) / 3;
+    var w = Math.max(el.clientWidth || 1000, +(el.dataset.minw || 0)), nameW = 190, rowH = 34, gapH = 30, h = 30 + rowH * top.length + gapH * 2, colW = (w - nameW) / 3;
     var svg = svgIn(el, w, h);
     cols.forEach(function (c, k) { svg.append("text").attr("class", "lbl").attr("x", nameW + k * colW + 4).attr("y", 14).text(c[1]); });
     var sw = [], links = [];
@@ -586,6 +605,19 @@
     enter(dots.nodes(), { scale: 0, transformOrigin: "50% 50%", stagger: { amount: 1 } });
   };
 
+  // VS Code's built-in themes, measured as a reference.
+  function drawBuiltins() {
+    var table = document.getElementById("builtins");
+    if (!table || table.__done) return;
+    var cell = function (v, cut) { return "<td>" + f1(v) + (v >= cut ? "" : " <span class=\"badge warn\">below " + cut + "</span>") + "</td>"; };
+    table.innerHTML = "<thead><tr><th>Theme</th><th>Page</th><th>Body Lc</th><th>Comment Lc</th><th>Line-number Lc</th><th>Merges (deutan)</th></tr></thead><tbody>"
+      + D.builtins.map(function (b) {
+        return "<tr><td><b>" + esc(b.name) + "</b><br><span class=\"muted\" style=\"font-size:.78rem\">" + esc(b.note) + "</span></td><td><span class=\"chips\" style=\"background:" + b.page + "\"><i style=\"background:" + b.ink + "\"></i><i style=\"background:" + b.comment + "\"></i><i style=\"background:" + b.lineNumber + "\"></i></span> <code>" + b.page + "</code></td>"
+          + cell(b.inkLc, 60) + cell(b.commentLc, 45) + cell(b.lineNumberLc, 30) + "<td>" + b.merges.deutan + "</td></tr>";
+      }).join("") + "</tbody>";
+    table.__done = true;
+  }
+
   // Hidden gems: a table and parallel coordinates.
   function score(t) { var merges = t.cvd.deutan.pairs.length + t.cvd.protan.pairs.length; return Math.min(90, t.inkLc) + Math.min(60, t.commentLc) - 15 * merges; }
   function drawGems() {
@@ -593,13 +625,13 @@
     if (!table || table.__done) return;
     var rows = [];
     [DARK, LIGHT].forEach(function (set) {
-      var bar = d3.mean(set.slice(0, 5), score);
-      set.filter(function (t) { return t.pos >= 30 && t.pos <= 50 && score(t) > bar; }).forEach(function (t) { rows.push({ t: t, bar: bar }); });
+      var bar = d3.median(set.slice(0, 5), score);
+      set.filter(function (t) { return t.pos >= 30 && t.pos <= 50 && !t.bundled && t.commentLc >= 30 && score(t) > bar; }).forEach(function (t) { rows.push({ t: t, bar: bar }); });
     });
     rows.sort(function (a, b) { return score(b.t) - score(a.t); });
-    var head = "<thead><tr><th>Theme</th><th>Rank</th><th>Body Lc</th><th>Comment Lc</th><th>CVD merges</th><th>Score</th><th>Top-5 mean</th></tr></thead>";
+    var head = "<thead><tr><th>Theme</th><th>Rank</th><th>Body Lc</th><th>Comment Lc</th><th>CVD merges</th><th>Score</th><th>Top-5 median</th></tr></thead>";
     var body = rows.length ? rows.map(function (r) { var t = r.t; return "<tr><td><span class=\"gemname\">" + esc(t.name) + chips(t) + "</span></td><td>" + t.polarity + " #" + t.pos + "</td><td>" + f1(t.inkLc) + "</td><td>" + f1(t.commentLc) + "</td><td>" + (t.cvd.deutan.pairs.length + t.cvd.protan.pairs.length) + "</td><td><b>" + f1(score(t)) + "</b></td><td>" + f1(r.bar) + "</td></tr>"; }).join("")
-      : "<tr><td colspan=\"7\">No theme ranked 30 to 50 beats its polarity's top 5 on this score.</td></tr>";
+      : "<tr><td colspan=\"7\">No theme ranked 30 to 50 keeps comments at Lc 30 and beats its polarity's top 5 on this score.</td></tr>";
     table.innerHTML = head + "<tbody>" + body + "</tbody>";
     table.__done = true;
   }
@@ -729,11 +761,13 @@
     var first = svg.empty() || !el.__nodes;
     if (first) {
       svg = svgIn(el, w, h);
+      // A mid-grey panel, so a white page and a black page both read without borders.
+      svg.append("rect").attr("width", w).attr("height", h).attr("rx", 8).attr("fill", css("--muted-foreground"));
       el.__nodes = T.map(function (t) { return { t: t, r: r(t.installs), x: w / 2 + (Math.random() - 0.5) * 40, y: h / 2 + (Math.random() - 0.5) * 40 }; });
       el.__labels = svg.append("g").attr("class", "glabels");
       el.__circles = svg.append("g").selectAll("circle").data(el.__nodes).join("circle")
         .attr("r", function (d) { return d.r; });
-      tips(el.__circles, el, function (d) { return [d.t.name, d.t.polarity + " · #" + d.t.pos + " by installs", fmt(d.t.installs) + " installs", "page " + d.t.page + " · keyword " + d.t.cats.keyword.hex, "click to see the deck in this theme"]; });
+      tips(el.__circles, el, function (d) { return [d.t.name, d.t.polarity + " · #" + d.t.pos + " by installs", fmt(d.t.installs) + " extension installs" + (d.t.installsShared ? " (shared with its other theme)" : ""), d.t.bundled ? "bundled: " + d.t.bundled : "", "page " + d.t.page + " · keyword " + d.t.cats.keyword.hex, "click to see the deck in this theme"]; });
       el.__circles.on("click", function (ev, d) { ev.stopPropagation(); applyPageTheme(d.t); });
       if (!reduce() && window.gsap) gsap.from(el.__circles.nodes(), { attr: { r: 0 }, duration: 0.9, ease: "back.out(1.6)", stagger: { amount: 0.9, from: "random" } });
     }
@@ -759,10 +793,17 @@
 
   // Where the installs go: a zoomable sunburst (polarity, keyword hue, theme).
   VIZ.sunburst = function (el) {
-    var data = { name: "100 themes", children: ["dark", "light"].map(function (pol) {
-      var set = pol === "dark" ? DARK : LIGHT;
-      return { name: pol, children: FAMILIES.map(function (f) {
-        return { name: f, children: set.filter(function (t) { return hueFamily(t.cats.keyword) === f; }).map(function (t) { return { name: t.name, t: t, value: t.installs }; }) };
+    // One leaf per extension (bundled ones left out), grouped by the modes it ships, then by keyword hue.
+    var byExt = {};
+    T.filter(function (t) { return !t.bundled; }).forEach(function (t) { (byExt[t.extension] = byExt[t.extension] || []).push(t); });
+    var exts = Object.keys(byExt).map(function (e) {
+      var ts = byExt[e], dk = ts.find(function (t) { return t.polarity === "dark"; });
+      return { t: dk || ts[0], modes: ts.length > 1 ? "dark and light" : ts[0].polarity + " only" };
+    });
+    var data = { name: "extensions", children: ["dark only", "dark and light", "light only"].map(function (mode) {
+      var set = exts.filter(function (x) { return x.modes === mode; });
+      return { name: mode, children: FAMILIES.map(function (f) {
+        return { name: f, children: set.filter(function (x) { return hueFamily(x.t.cats.keyword) === f; }).map(function (x) { return { name: x.t.name, t: x.t, value: x.t.installs }; }) };
       }).filter(function (g) { return g.children.length; }) };
     }) };
     var w = el.clientWidth || 900, size = Math.min(w, 640), radius = size / 8.4; // centre + three rings fit inside size/2
@@ -770,7 +811,7 @@
     d3.partition().size([2 * Math.PI, rootN.height + 1])(rootN);
     rootN.each(function (d) { d.current = d; });
     var fillOf = function (d) {
-      if (d.depth === 1) return d.data.name === "dark" ? D.average.dark.page : D.average.light.page;
+      if (d.depth === 1) return d.data.name === "dark only" ? D.average.dark.page : d.data.name === "light only" ? D.average.light.page : css("--muted-foreground");
       if (d.depth === 2) return familyColor(d.data.name);
       return d.data.t ? d.data.t.cats.keyword.hex : css("--muted");
     };
@@ -790,16 +831,16 @@
       .attr("pointer-events", function (d) { return visible(d.current) ? "auto" : "none"; })
       .attr("d", function (d) { return arc(d.current); });
     var total = rootN.value;
-    tips(path, el, function (d) { var chain = d.ancestors().reverse().slice(1).map(function (a) { return a.data.name; }).join(" › "); return [chain, fmt(d.value) + " installs (" + d3.format(".1%")(d.value / total) + " of all 100)", d.children ? d.leaves().length + " themes · click to zoom" : "page " + d.data.t.page + " · keyword " + d.data.t.cats.keyword.hex]; });
+    tips(path, el, function (d) { var chain = d.ancestors().reverse().slice(1).map(function (a) { return a.data.name; }).join(" › "); return [chain, fmt(d.value) + " extension installs (" + d3.format(".1%")(d.value / total) + " of the unbundled extensions)", d.children ? d.leaves().length + " themes · click to zoom" : "page " + d.data.t.page + " · keyword " + d.data.t.cats.keyword.hex]; });
     var label = g.append("g").attr("pointer-events", "none").attr("text-anchor", "middle").selectAll("text").data(rootN.descendants().slice(1)).join("text")
       .attr("dy", "0.35em").style("font-size", "10.5px").style("font-weight", 600).style("fill", function (d) { return inkOn(fillOf(d)); })
       .attr("fill-opacity", function (d) { return +labelVisible(d.current); }).attr("transform", function (d) { return labelTransform(d.current); })
       .text(function (d) { var n = d.data.name, room = Math.floor((d.y1 - d.y0) * radius / 6.2); return n.length > room ? n.slice(0, Math.max(3, room - 1)) + "…" : n; });
     var parent = g.append("circle").datum(rootN).attr("r", radius).attr("fill", "none").attr("pointer-events", "all").attr("data-interactive", "").style("cursor", "pointer");
-    var centreText = g.append("text").attr("text-anchor", "middle").attr("dy", "0.35em").attr("class", "lbl").text("100 themes");
+    var centreText = g.append("text").attr("text-anchor", "middle").attr("dy", "0.35em").attr("class", "lbl").text("extensions");
     function clicked(ev, p) {
       parent.datum(p.parent || rootN);
-      centreText.text(p.depth ? p.data.name + " · zoom out" : "100 themes");
+      centreText.text(p.depth ? p.data.name + " · zoom out" : "extensions");
       rootN.each(function (d) { d.target = { x0: Math.max(0, Math.min(1, (d.x0 - p.x0) / (p.x1 - p.x0))) * 2 * Math.PI, x1: Math.max(0, Math.min(1, (d.x1 - p.x0) / (p.x1 - p.x0))) * 2 * Math.PI, y0: Math.max(0, d.y0 - p.depth), y1: Math.max(0, d.y1 - p.depth) }; });
       var t = g.transition().duration(reduce() ? 0 : 750);
       path.transition(t).tween("data", function (d) { var i = d3.interpolate(d.current, d.target); return function (tt) { d.current = i(tt); }; })
@@ -826,7 +867,7 @@
   };
   VIZ.seriate = function (el) {
     // What changes from dark to light, role by role: the medians, then each extension that ships both.
-    var w = el.clientWidth || 1180, nameW = 190, prh = 15, top = 30;
+    var w = Math.max(el.clientWidth || 1180, +(el.dataset.minw || 0)), nameW = 190, prh = 15, top = 30;
     var pairs = DARK.filter(function (t) { return LIGHT.some(function (u) { return u.extension === t.extension; }); }).map(function (t) { return { dark: t, light: LIGHT.find(function (u) { return u.extension === t.extension; }) }; });
     var dcw = (w - nameW - 10) / MX_COLS.length;
     var medianOf = function (hexes) {
@@ -984,6 +1025,7 @@
     slide.querySelectorAll("[data-viz]").forEach(function (el) { var f = VIZ[el.getAttribute("data-viz")]; if (f) { try { f(el); } catch (e) { console.error("viz " + el.getAttribute("data-viz"), e); } } });
     if (slide.querySelector("#shame")) drawShame();
     if (slide.querySelector("#gems")) drawGems();
+    if (slide.querySelector("#builtins")) drawBuiltins();
     if (slide.querySelector("#explorer")) drawExplorer();
   }
   var current = null;

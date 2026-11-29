@@ -10,7 +10,7 @@
  * The packages are the ones `capture.ts --cache` downloaded; the Marketplace listing is queried
  * once more only for each extension's publish date. Writes `deck-data.json` beside this file.
  */
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { converter, differenceEuclidean, filterDeficiencyDeuter, filterDeficiencyProt, formatHex, wcagContrast } from "culori";
 import { apcaContrastExact, parseCssColorExact } from "../../../src/audit";
@@ -73,6 +73,25 @@ const UI_KEYS: Record<string, string> = {
   diffInserted: "diffEditor.insertedTextBackground", diffRemoved: "diffEditor.removedTextBackground",
 };
 
+/**
+ * What VS Code shows for a key a theme leaves unset, at release 1.148.0: the registry defaults in
+ * src/vs/editor/common/core/editorColorRegistry.ts (line numbers) and
+ * src/vs/platform/theme/common/colors/editorColors.ts (error and warning squiggles).
+ */
+const UI_DEFAULTS: Record<"dark" | "light", Record<string, string>> = {
+  dark: { lineNumber: "#858585", error: "#f14c4c", warning: "#cca700" },
+  light: { lineNumber: "#237893", error: "#e51400", warning: "#bf8803" },
+};
+
+/**
+ * Extensions whose installs are not a choice of theme: the theme arrives with a tool or a pack.
+ * Read from each package's own manifest (categories beyond Themes), except cpptools-themes, which
+ * the C/C++ Extension Pack (ms-vscode.cpptools-extension-pack) lists in its extensionPack.
+ */
+const PACK_MEMBERS: Record<string, string> = {
+  "ms-vscode.cpptools-themes": "installed by the C/C++ Extension Pack",
+};
+
 // ---------------------------------------------------------------- colour helpers
 const oklch = converter("oklch");
 const oklab = converter("oklab");
@@ -122,7 +141,12 @@ for (const t of survey.themes) {
   const page: string = t.page, ink: string = t.ink;
   const color = (scope: string) => (scope ? normalizeHex(resolveScope(tokens, scope, ANCESTORS), page) : null) ?? ink;
   const ui: Record<string, string | null> = {};
-  for (const [k, key] of Object.entries(UI_KEYS)) ui[k] = normalizeHex(colors[key], page);
+  const uiDefaulted: string[] = [];
+  for (const [k, key] of Object.entries(UI_KEYS)) {
+    ui[k] = normalizeHex(colors[key], page);
+    const d = UI_DEFAULTS[t.polarity as "dark" | "light"][k];
+    if (!ui[k] && d) { ui[k] = d; uiDefaulted.push(k); }
+  }
   const cats: Record<string, any> = {};
   for (const [cat, scope] of Object.entries(CATEGORY_SCOPE)) {
     const hex = color(scope);
@@ -147,7 +171,7 @@ for (const t of survey.themes) {
     pageLch: lch(page), inkLch: lch(ink), inkLc: apca(ink, page), inkWcag: r4(wcagContrast(ink, page)),
     commentLc: cats.comment.lc, commentWcag: cats.comment.wcag,
     lineNumberLc: ui.lineNumber ? apca(ui.lineNumber, page) : null,
-    ui, uiL: Object.fromEntries(Object.entries(ui).map(([k, v]) => [k, v ? lch(v).l : null])),
+    ui, uiDefaulted, uiL: Object.fromEntries(Object.entries(ui).map(([k, v]) => [k, v ? lch(v).l : null])),
     cats, sample, cvd,
     accentChroma: r4(accentHues.reduce((s, c) => s + c.c, 0) / Math.max(1, accentHues.length)),
     warmth,
@@ -162,6 +186,10 @@ for (const th of themes) {
   const files = packageFiles(join(CACHE, `${t.extension}-${t.version}.vsix`));
   let raw: any = {};
   try { raw = parseJsonc(files.read(t.path.replace(/^\.?\//, ""))); } catch { raw = {}; } // a .tmTheme has neither key
+  const manifest = JSON.parse(files.read("package.json"));
+  const tooling = (manifest.categories ?? []).filter((c: string) => c !== "Themes" && c !== "Other");
+  th.bundled = PACK_MEMBERS[th.extension] ?? (tooling.length ? `ships inside an extension that is also ${tooling.join(", ")}` : null);
+  th.installsShared = survey.themes.filter((x: any) => x.extension === th.extension).length > 1;
   th.semantic = { semanticHighlighting: raw.semanticHighlighting === true, semanticTokenColors: !!raw.semanticTokenColors && Object.keys(raw.semanticTokenColors).length > 0 };
 }
 
@@ -202,6 +230,36 @@ function tree(set: any[]) {
   return clusters[0]!.node;
 }
 
+// ---------------------------------------------------------------- VS Code's built-in themes (a reference, not ranked)
+const DEFAULTS_DIR = join(import.meta.dir, "vscode-defaults");
+const localFiles: ThemeFiles = { read: (path) => readFileSync(join(DEFAULTS_DIR, path), "utf8") };
+const BUILTINS = [
+  { name: "Dark 2026", file: "2026-dark.json", polarity: "dark", note: "the default dark theme at 1.148.0" },
+  { name: "Light 2026", file: "2026-light.json", polarity: "light", note: "the default light theme at 1.148.0" },
+  { name: "Dark Modern", file: "dark_modern.json", polarity: "dark", note: "the previous default" },
+  { name: "Light Modern", file: "light_modern.json", polarity: "light", note: "the previous default" },
+  { name: "Dark+", file: "dark_plus.json", polarity: "dark", note: "the default before Modern" },
+  { name: "Light+", file: "light_plus.json", polarity: "light", note: "the default before Modern" },
+] as const;
+const builtins = BUILTINS.map((b) => {
+  const { colors, tokens } = loadTheme(localFiles, b.file);
+  const page = normalizeHex(colors["editor.background"])!, ink = normalizeHex(colors["editor.foreground"], page)!;
+  const color = (scope: string) => normalizeHex(resolveScope(tokens, scope, ANCESTORS), page) ?? ink;
+  const lineNumber = normalizeHex(colors["editorLineNumber.foreground"], page) ?? UI_DEFAULTS[b.polarity].lineNumber;
+  const comment = color(CATEGORY_SCOPE.comment!);
+  const accents = [...new Set(ACCENTS.map((c) => color(CATEGORY_SCOPE[c]!)))].filter((h) => dist(h, ink) >= 0.02);
+  const merged = (f: (c: any) => any) => { const sim = accents.map((h) => formatHex(f(h))!); let n = 0; for (let i = 0; i < sim.length; i++) for (let j = i + 1; j < sim.length; j++) if (dist(sim[i]!, sim[j]!) < 0.05) n++; return n; };
+  return {
+    name: b.name, note: b.note, polarity: b.polarity, page, ink, comment, lineNumber,
+    pageLch: lch(page), inkLc: apca(ink, page), commentLc: apca(comment, page), lineNumberLc: apca(lineNumber, page),
+    cats: Object.fromEntries(Object.entries(CATEGORY_SCOPE).map(([c, sc]) => [c, color(sc)])),
+    merges: { normal: merged((h) => h), deutan: merged(deutan), protan: merged(protan) },
+  };
+});
+
+const extensions = new Map<string, number>();
+for (const t of themes) extensions.set(t.extension, t.installs);
+
 writeFileSync(join(import.meta.dir, "deck-data.json"), JSON.stringify({
   captured_at: survey.captured_at,
   source: "flyingrobots/theme-book scripts/benchmark/survey/data/vscode.json (selection) and the Marketplace packages it pinned",
@@ -210,6 +268,9 @@ writeFileSync(join(import.meta.dir, "deck-data.json"), JSON.stringify({
   sample: SAMPLE.map((line) => line.map(([text, cat]) => [text, cat])),
   // Radix Colors' light-to-dark move per step, as the survey measured it (the moves slide).
   radixSteps: JSON.parse(await Bun.file(join(ROOT, "scripts/benchmark/survey/data/summary.json")).text()).radix.steps,
+  vscodeRelease: "1.148.0", builtins,
+  installNote: "Installs are per extension. An extension that ships a light and a dark theme credits its whole count to both; sums below count each extension once.",
+  extensionCount: extensions.size, extensionInstalls: [...extensions.values()].reduce((a, b) => a + b, 0),
   themes, average, tree: { dark: tree(themes.filter((t) => t.polarity === "dark")), light: tree(themes.filter((t) => t.polarity === "light")) },
 }) + "\n");
 console.log(`wrote ${themes.length} themes`);

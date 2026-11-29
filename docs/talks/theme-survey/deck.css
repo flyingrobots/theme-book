@@ -42,7 +42,9 @@
 .ex-stats .stat b{font-size:1.25rem}
 /* QR */
 .qrrow{display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap}
-.qr{width:12rem;flex:none;border:1px solid var(--border);border-radius:var(--radius);padding:.6rem;background:var(--background)}
+/* Dark modules on a light ground in both modes: many scanners cannot read an inverted code. */
+.qr{--qr-light:var(--background);--qr-dark:var(--foreground);width:12rem;flex:none;border:1px solid var(--border);border-radius:var(--radius);padding:.6rem;background:var(--qr-light)}
+.dark .qr{--qr-light:var(--foreground);--qr-dark:var(--background)}
 .qr svg{display:block;width:100%;height:auto}
 /* Chart text and axes use tokens */
 [data-viz] text{fill:var(--muted-foreground);font-family:var(--font-sans);font-size:11px}
@@ -72,3 +74,6 @@
 .fam li{display:flex;align-items:center;gap:.5rem;font-size:.8rem;cursor:default}
 .fam li span:not(.chips){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fam li em{font-style:normal;color:var(--muted-foreground);font-size:.72rem}
+/* Dense charts keep a readable width on a phone and scroll sideways instead of shrinking. */
+.scroll-x{overflow-x:auto}
+.scroll-x[data-minw] svg{max-width:none}

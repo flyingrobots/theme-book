@@ -33,13 +33,16 @@ bun docs/talks/theme-survey/build.ts                                            
 - Piepenbrock, Mayr and Buchner (2014), [Positive display polarity is particularly advantageous for small character sizes](https://journals.sagepub.com/doi/abs/10.1177/0018720813515509), Human Factors.
 - Machado, Oliveira and Fernandes (2009), colour-vision-deficiency simulation, as implemented by [culori](https://culorijs.org/api/#filterDeficiencyDeuter).
 - APCA as implemented by theme-book's audit (`apcaContrastExact`).
+- VS Code 1.148.0 (`microsoft/vscode`, tag `1.148.0`): the built-in themes in [`vscode-defaults/`](vscode-defaults/README.md), and the registry defaults for colours a theme leaves unset (`editorLineNumber.foreground` in `src/vs/editor/common/core/editorColorRegistry.ts`; `editorError.foreground` and `editorWarning.foreground` in `src/vs/platform/theme/common/colors/editorColors.ts`).
+- The C/C++ Extension Pack's manifest (`ms-vscode.cpptools-extension-pack` 1.5.1), whose `extensionPack` lists `ms-vscode.cpptools-themes`: the reason that theme is marked bundled.
 - Chart forms adapted from Observable's D3 gallery: tree of life, chord diagram, zoomable sunburst, brushable scatterplot, beeswarm, parallel coordinates; *Methods of Comparison, Compared* for the paired comparison.
 
 ## Not verified
 
 - Whether room lighting changes the polarity result: the cited studies did not vary it. The deck says so on the slide.
 - The sample is 20 lines of TypeScript tokenized by hand into TextMate scopes under `source.ts`; real tokenization adds meta scopes that some themes target.
-- Only `tokenColors` are read; 26 of 100 themes also define `semanticTokenColors`, which VS Code applies when a language server provides semantic tokens.
+- Only `tokenColors` are read; 26 of 100 themes also define `semanticTokenColors`, which VS Code applies when a language server provides semantic tokens, and 13 enable semantic highlighting without defining any, so VS Code maps semantic tokens onto their TextMate scopes. The deck compares palettes on a controlled sample; a live editor can colour some tokens differently.
+- Installs are per extension. They measure an extension's reach, not which of its themes people use, and 6 themes arrive with a language tool or pack. The deck counts each extension once wherever it sums installs.
 
 ## Notices
 

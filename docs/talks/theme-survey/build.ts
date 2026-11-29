@@ -13,10 +13,10 @@ const skill = skillArg > 0 ? process.argv[skillArg + 1]! : join(homedir(), ".cla
 let html = await Bun.file(join(skill, "template.html")).text();
 const a = html.indexOf("<!-- SLIDES:"), b = html.indexOf("</main>");
 let slides = await Bun.file(join(here, "slides.html")).text();
-// The QR code: drop the XML prologue and paint it with theme tokens.
+// The QR code: drop the XML prologue and paint it with theme tokens, always dark modules on light (deck.css).
 const qr = (await Bun.file(join(here, "qr.svg")).text())
   .replace(/<\?xml[^>]*\?>/, "").replace(/<!DOCTYPE[^>]*>/, "")
-  .replace(/fill="#ffffff"/g, 'fill="var(--background)"').replace(/stroke="#000000"/g, 'stroke="var(--foreground)"')
+  .replace(/fill="#ffffff"/g, 'fill="var(--qr-light)"').replace(/stroke="#000000"/g, 'stroke="var(--qr-dark)"')
   .replace("<svg ", '<svg role="img" aria-label="QR code linking to the theme survey" ');
 slides = slides.replace("<!--QR-->", qr);
 html = html.slice(0, a) + slides + "\n" + html.slice(b);
