@@ -133,10 +133,37 @@ describe("the stylesheet file formats", () => {
     expect(refusal("theme-book.token-map", e)).toContain("/ is missing mode_rules");
   });
 
-  test("a token records the modes it was declared in, so an inherited colour is visible", () => {
+  test("a token records, per mode, which mode rule's block declares its value", () => {
     const e = clone(example("theme-book.token-map"));
-    delete e.tokens[0].declared_in;
-    expect(refusal("theme-book.token-map", e)).toContain("/tokens/0 is missing declared_in");
+    expect(Object.keys(e.tokens[0].declarations).sort()).toEqual(["dark", "light"]);
+    delete e.tokens[0].declarations;
+    expect(refusal("theme-book.token-map", e)).toContain("/tokens/0 is missing declarations");
+  });
+
+  test("a mode rule says which modes its block applies in, so a block shared by both is one rule", () => {
+    // shadcn: :root applies in light and in dark (where .dark overrides it); .dark only in dark.
+    const e = clone(example("theme-book.token-map"));
+    e.mode_rules = [{ selector: ":root", applies_in: ["light", "dark"] }, { selector: ".dark", applies_in: ["dark"] }];
+    e.tokens[0].declarations = { light: 0, dark: 0 }; // one declaration, shared by both modes
+    e.tokens[1].declarations = { light: 0, dark: 1 }; // overridden in dark
+    const r = check("theme-book.token-map", e);
+    expect(r.ok ? [] : r.errors).toEqual([]);
+    e.mode_rules[1] = { selector: ".dark", mode: "dark" };
+    expect(refusal("theme-book.token-map", e)).toContain("/mode_rules/1");
+  });
+
+  test("the example's exclusive mode classes give no token a colour its blocks do not declare", () => {
+    // .theme-light and .theme-dark are never on the page together, so neither inherits from the other.
+    const e = example("theme-book.token-map");
+    expect(e.mode_rules.map((r: { applies_in: string[] }) => r.applies_in)).toEqual([["light"], ["dark"]]);
+    for (const t of e.tokens) expect(Object.keys(t.colors).sort()).toEqual(Object.keys(t.declarations).sort());
+  });
+
+  test("a dialect may leave out its mode rules, to sit in front of one that has them", () => {
+    const e = clone(example("theme-book.dialect"));
+    delete e.modes;
+    const r = check("theme-book.dialect", e);
+    expect(r.ok ? [] : r.errors).toEqual([]);
   });
 
   test("a token may fill several roles, each with what decided it, or none", () => {
@@ -169,6 +196,11 @@ describe("the stylesheet file formats", () => {
     ok.patterns = [{ glob: "--chart-*", role: "tb.chart.*" }, { glob: "--accent-*", role: "tb.highlight" }];
     const r = check("theme-book.dialect", ok);
     expect(r.ok ? [] : r.errors).toEqual([]);
+    for (const bad of [{ glob: "--x-*-*", role: "tb.*.*" }, { glob: "--x-*", role: "tb.page*" }]) {
+      const e = clone(example("theme-book.dialect"));
+      e.patterns = [bad];
+      expect(refusal("theme-book.dialect", e)).toContain("/patterns/0");
+    }
   });
 
   test("a role file names the files it was made from as sources, not made_from", () => {
