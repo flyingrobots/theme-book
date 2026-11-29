@@ -1,0 +1,276 @@
+{
+  "pair": "GitHub",
+  "from": "light",
+  "options": {
+    "preset": "shadcn",
+    "mood": "corporate",
+    "generator": "rampensau"
+  },
+  "seeds": [
+    "#0969da",
+    "#8250df",
+    "#1a7f37",
+    "#9a6700",
+    "#bc4c00",
+    "#cf222e",
+    "#ffffff",
+    "#1f2328"
+  ],
+  "audit": {
+    "status": "pass",
+    "passed": 36,
+    "failed": 0
+  },
+  "light": {
+    "background": {
+      "hex": "#ffffff",
+      "oklch": "oklch(1 0 0)"
+    },
+    "foreground": {
+      "hex": "#2a2e34",
+      "oklch": "oklch(0.2997 0.0123 258.37)"
+    },
+    "card": {
+      "hex": "#ffffff",
+      "oklch": "oklch(1 0 0)"
+    },
+    "card-foreground": {
+      "hex": "#2a2e34",
+      "oklch": "oklch(0.2997 0.0123 258.37)"
+    },
+    "popover": {
+      "hex": "#ffffff",
+      "oklch": "oklch(1 0 0)"
+    },
+    "popover-foreground": {
+      "hex": "#2a2e34",
+      "oklch": "oklch(0.2997 0.0123 258.37)"
+    },
+    "primary": {
+      "hex": "#0969da",
+      "oklch": "oklch(0.5399 0.1906 257.48)"
+    },
+    "primary-foreground": {
+      "hex": "#ffffff",
+      "oklch": "oklch(1 0 0)"
+    },
+    "secondary": {
+      "hex": "#e9e3ff",
+      "oklch": "oklch(0.929 0.0381 295.47)"
+    },
+    "secondary-foreground": {
+      "hex": "#2a2e34",
+      "oklch": "oklch(0.2997 0.0123 258.37)"
+    },
+    "muted": {
+      "hex": "#f0f0f0",
+      "oklch": "oklch(0.9551 0 0)"
+    },
+    "muted-foreground": {
+      "hex": "#595e64",
+      "oklch": "oklch(0.4796 0.0115 252.9)"
+    },
+    "accent": {
+      "hex": "#bad6ff",
+      "oklch": "oklch(0.8692 0.0646 257.83)"
+    },
+    "accent-foreground": {
+      "hex": "#2a2e34",
+      "oklch": "oklch(0.2997 0.0123 258.37)"
+    },
+    "destructive": {
+      "hex": "#df202e",
+      "oklch": "oklch(0.58 0.2202 24.96)"
+    },
+    "border": {
+      "hex": "#dedede",
+      "oklch": "oklch(0.9006 0 0)"
+    },
+    "input": {
+      "hex": "#dedede",
+      "oklch": "oklch(0.9006 0 0)"
+    },
+    "ring": {
+      "hex": "#0969da",
+      "oklch": "oklch(0.5399 0.1906 257.48)"
+    },
+    "chart-1": {
+      "hex": "#8250df",
+      "oklch": "oklch(0.5631 0.2069 294.97)"
+    },
+    "chart-2": {
+      "hex": "#a84300",
+      "oklch": "oklch(0.5125 0.1473 44.68)"
+    },
+    "chart-3": {
+      "hex": "#784f00",
+      "oklch": "oklch(0.4618 0.0976 74.67)"
+    },
+    "chart-4": {
+      "hex": "#004699",
+      "oklch": "oklch(0.4107 0.1492 257.57)"
+    },
+    "chart-5": {
+      "hex": "#004b1a",
+      "oklch": "oklch(0.3601 0.1037 148.22)"
+    },
+    "sidebar": {
+      "hex": "#fafafa",
+      "oklch": "oklch(0.9851 0 0)"
+    },
+    "sidebar-foreground": {
+      "hex": "#2a2e34",
+      "oklch": "oklch(0.2997 0.0123 258.37)"
+    },
+    "sidebar-primary": {
+      "hex": "#0969da",
+      "oklch": "oklch(0.5399 0.1906 257.48)"
+    },
+    "sidebar-primary-foreground": {
+      "hex": "#ffffff",
+      "oklch": "oklch(1 0 0)"
+    },
+    "sidebar-accent": {
+      "hex": "#bad6ff",
+      "oklch": "oklch(0.8692 0.0646 257.83)"
+    },
+    "sidebar-accent-foreground": {
+      "hex": "#2a2e34",
+      "oklch": "oklch(0.2997 0.0123 258.37)"
+    },
+    "sidebar-border": {
+      "hex": "#dedede",
+      "oklch": "oklch(0.9006 0 0)"
+    },
+    "sidebar-ring": {
+      "hex": "#0969da",
+      "oklch": "oklch(0.5399 0.1906 257.48)"
+    }
+  },
+  "dark": {
+    "background": {
+      "hex": "#1f2328",
+      "oklch": "oklch(0.2542 0.0111 254.04)"
+    },
+    "foreground": {
+      "hex": "#cfd5dc",
+      "oklch": "oklch(0.8705 0.0117 252.1)"
+    },
+    "card": {
+      "hex": "#2b2f34",
+      "oklch": "oklch(0.3033 0.0106 254)"
+    },
+    "card-foreground": {
+      "hex": "#cfd5dc",
+      "oklch": "oklch(0.8705 0.0117 252.1)"
+    },
+    "popover": {
+      "hex": "#2b2f34",
+      "oklch": "oklch(0.3033 0.0106 254)"
+    },
+    "popover-foreground": {
+      "hex": "#cfd5dc",
+      "oklch": "oklch(0.8705 0.0117 252.1)"
+    },
+    "primary": {
+      "hex": "#67a5ff",
+      "oklch": "oklch(0.7196 0.1469 257.7)"
+    },
+    "primary-foreground": {
+      "hex": "#2a2e34",
+      "oklch": "oklch(0.2997 0.0123 258.37)"
+    },
+    "secondary": {
+      "hex": "#3a3154",
+      "oklch": "oklch(0.3394 0.061 294.76)"
+    },
+    "secondary-foreground": {
+      "hex": "#cfd5dc",
+      "oklch": "oklch(0.8705 0.0117 252.1)"
+    },
+    "muted": {
+      "hex": "#33373c",
+      "oklch": "oklch(0.3349 0.0104 253.98)"
+    },
+    "muted-foreground": {
+      "hex": "#a0a5ac",
+      "oklch": "oklch(0.7201 0.0116 256.71)"
+    },
+    "accent": {
+      "hex": "#304e78",
+      "oklch": "oklch(0.421 0.0792 256.99)"
+    },
+    "accent-foreground": {
+      "hex": "#cfd5dc",
+      "oklch": "oklch(0.8705 0.0117 252.1)"
+    },
+    "destructive": {
+      "hex": "#ff1e32",
+      "oklch": "oklch(0.6378 0.2476 25.11)"
+    },
+    "border": {
+      "hex": "#3f444b",
+      "oklch": "oklch(0.3847 0.0136 256.76)"
+    },
+    "input": {
+      "hex": "#3f444b",
+      "oklch": "oklch(0.3847 0.0136 256.76)"
+    },
+    "ring": {
+      "hex": "#67a5ff",
+      "oklch": "oklch(0.7196 0.1469 257.7)"
+    },
+    "chart-1": {
+      "hex": "#ddd4ff",
+      "oklch": "oklch(0.8908 0.0592 294.76)"
+    },
+    "chart-2": {
+      "hex": "#ffab86",
+      "oklch": "oklch(0.8148 0.1113 44.51)"
+    },
+    "chart-3": {
+      "hex": "#cca771",
+      "oklch": "oklch(0.7494 0.0831 76.37)"
+    },
+    "chart-4": {
+      "hex": "#6a9fec",
+      "oklch": "oklch(0.6984 0.1272 257.68)"
+    },
+    "chart-5": {
+      "hex": "#689e70",
+      "oklch": "oklch(0.6488 0.0891 148.21)"
+    },
+    "sidebar": {
+      "hex": "#25292e",
+      "oklch": "oklch(0.279 0.0109 254.02)"
+    },
+    "sidebar-foreground": {
+      "hex": "#cfd5dc",
+      "oklch": "oklch(0.8705 0.0117 252.1)"
+    },
+    "sidebar-primary": {
+      "hex": "#67a5ff",
+      "oklch": "oklch(0.7196 0.1469 257.7)"
+    },
+    "sidebar-primary-foreground": {
+      "hex": "#2a2e34",
+      "oklch": "oklch(0.2997 0.0123 258.37)"
+    },
+    "sidebar-accent": {
+      "hex": "#304e78",
+      "oklch": "oklch(0.421 0.0792 256.99)"
+    },
+    "sidebar-accent-foreground": {
+      "hex": "#cfd5dc",
+      "oklch": "oklch(0.8705 0.0117 252.1)"
+    },
+    "sidebar-border": {
+      "hex": "#3f444b",
+      "oklch": "oklch(0.3847 0.0136 256.76)"
+    },
+    "sidebar-ring": {
+      "hex": "#67a5ff",
+      "oklch": "oklch(0.7196 0.1469 257.7)"
+    }
+  }
+}

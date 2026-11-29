@@ -5,6 +5,9 @@
  * `bun scripts/benchmark/capture-famous-goldens.ts` writes them; `test/famous-themes.test.ts`
  * compares them.
  */
+import { buildThemeBook } from "../../src/books";
+import { FAMOUS_THEMES, type Side } from "./famous-themes";
+
 /** Which pole a side belongs to (GLOSSARY.md, Polarity). */
 export type Polarity = "light" | "dark";
 
@@ -25,15 +28,37 @@ export interface FamousGolden {
 
 /** The golden's file name under `test/fixtures/famous-themes/`. */
 export function goldenFileName(pair: string, from: Polarity): string {
-  throw new Error("not implemented");
+  const slug = pair.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return `${slug}-from-${from}.json`;
+}
+
+/** The seeds the scoreboard gives theme-book for one side: primary, accents, page, ink. */
+export function seedsOf(side: Side): string[] {
+  return [side.primary, ...side.accents, side.page, side.ink];
 }
 
 /** Build every pair from each side, in FAMOUS_THEMES order, light side first. */
 export function famousGoldens(): FamousGolden[] {
-  throw new Error("not implemented");
+  return FAMOUS_THEMES.flatMap((pair) =>
+    (["light", "dark"] as const).map((from) => {
+      const seeds = seedsOf(pair[from]);
+      const t = buildThemeBook({ seeds, ...GOLDEN_OPTIONS });
+      const tokens = (mode: typeof t.light, keys: string[]) =>
+        Object.fromEntries(keys.map((k) => [k, { hex: mode[k]!.hex, oklch: mode[k]!.oklch }]));
+      return {
+        pair: pair.name,
+        from,
+        options: GOLDEN_OPTIONS,
+        seeds,
+        audit: { status: t.audit.status, passed: t.audit.passed, failed: t.audit.failed },
+        light: tokens(t.light, t.lightKeys),
+        dark: tokens(t.dark, t.darkKeys),
+      };
+    }),
+  );
 }
 
 /** The golden's exact bytes on disk. */
 export function serializeGolden(golden: FamousGolden): string {
-  throw new Error("not implemented");
+  return JSON.stringify(golden, null, 2) + "\n";
 }
