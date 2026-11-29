@@ -42,8 +42,50 @@ describe("reading a VS Code theme", () => {
     ];
     expect(resolveScope(rules, "keyword.control")).toBe("#444444");
     expect(resolveScope(rules, "keyword.operator")).toBe("#111111");
-    expect(resolveScope(rules, "keyword.control.flow.js")).toBe("#333333");
+    // A qualified selector applies only when its ancestors are on the scope stack.
+    expect(resolveScope(rules, "keyword.control.flow.js")).toBe("#444444");
+    expect(resolveScope(rules, "keyword.control.flow.js", ["source.js"])).toBe("#333333");
     expect(resolveScope(rules, "comment")).toBeUndefined();
+  });
+
+  test("a qualified rule never applies to a bare scope, however late it comes", () => {
+    const rules = [
+      { scope: "string", settings: { foreground: "#ff0000" } },
+      { scope: "markup.inline.raw string", settings: { foreground: "#0000ff" } },
+      { scope: "source.python keyword.control", settings: { foreground: "#00ff00" } },
+      { scope: "keyword.control", settings: { foreground: "#111111" } },
+    ];
+    expect(resolveScope(rules, "string.quoted.double")).toBe("#ff0000");
+    expect(resolveScope(rules, "string.quoted.double", ["markup.inline.raw.md"])).toBe("#0000ff");
+    expect(resolveScope(rules, "keyword.control")).toBe("#111111");
+  });
+
+  test("a trailing comma is removed only outside a string", () => {
+    expect(parseJsonc(`{"include": "base,].json", "a": [1,], }`)).toEqual({ include: "base,].json", a: [1] });
+  });
+
+  test("unscoped settings merge in rule order, later properties over earlier ones", () => {
+    const theme = readTheme(files({ "t.tmTheme": `<plist><dict><key>settings</key><array>
+      <dict><key>settings</key><dict><key>background</key><string>#ffffff</string><key>foreground</key><string>#000000</string></dict></dict>
+      <dict><key>settings</key><dict><key>foreground</key><string>#aa0000</string></dict></dict>
+    </array></dict></plist>` }), "t.tmTheme", "dark");
+    expect({ page: theme.page, ink: theme.ink }).toEqual({ page: "#ffffff", ink: "#aa0000" });
+  });
+
+  test("an included theme's unscoped settings are overridden by the including theme's", () => {
+    const theme = readTheme(files({
+      "base.json": JSON.stringify({ tokenColors: [{ settings: { background: "#111111", foreground: "#eeeeee" } }] }),
+      "child.json": JSON.stringify({ include: "./base.json", tokenColors: [{ settings: { background: "#ffffff" } }] }),
+    }), "child.json", "dark");
+    expect({ page: theme.page, ink: theme.ink }).toEqual({ page: "#ffffff", ink: "#eeeeee" });
+  });
+
+  test("a legacy JSON theme's top-level settings array is read like a plist's", () => {
+    const theme = readTheme(files({ "t.json": JSON.stringify({ settings: [
+      { settings: { background: "#ffffff", foreground: "#000000" } },
+      { scope: "keyword", settings: { foreground: "#ff0000" } },
+    ] }) }), "t.json", "dark");
+    expect({ page: theme.page, ink: theme.ink, keyword: theme.marks.keyword, defaults: theme.defaults }).toEqual({ page: "#ffffff", ink: "#000000", keyword: "#ff0000", defaults: [] });
   });
 
   test("short and alpha hex colours become #rrggbb, alpha composited over the page", () => {
@@ -78,6 +120,8 @@ describe("measuring a mode", () => {
 describe("the survey data", () => {
   const vscode = existsSync(join(DATA, "vscode.json")) ? data("vscode.json") : { themes: [] };
   const base16 = existsSync(join(DATA, "base16.json")) ? data("base16.json") : { schemes: [] };
+  const flexoki = existsSync(join(DATA, "flexoki.json")) ? data("flexoki.json") : {};
+  const radix = existsSync(join(DATA, "radix.json")) ? data("radix.json") : {};
 
   test("the Marketplace set holds 50 light and 50 dark themes, at most one per extension per polarity", () => {
     const by = (p: string) => vscode.themes.filter((t: any) => t.polarity === p);
@@ -92,7 +136,10 @@ describe("the survey data", () => {
     const records = [
       ...vscode.themes.map((t: any) => ({ source: t.extension, version: t.version, license: t.license })),
       ...base16.schemes.map((s: any) => ({ source: s.file, version: base16.commit, license: base16.license })),
+      ...["light", "dark"].map((m) => ({ source: flexoki[m]?.file, version: flexoki.commit, license: flexoki.license })),
+      ...Object.keys(radix.light ?? {}).map((n) => ({ source: `${radix.source}#${n}`, version: radix.commit, license: radix.license })),
     ];
+    expect(Object.keys(radix.light ?? {}).length).toBeGreaterThan(20);
     expect(records.length).toBeGreaterThan(300);
     for (const r of records) for (const k of ["source", "version", "license"]) expect(typeof r[k] === "string" && r[k].length > 0, `${r.source} ${k}`).toBe(true);
   });

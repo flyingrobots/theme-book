@@ -107,7 +107,7 @@ export function parsePlist(text: string): unknown {
 }
 
 /** The foreground the theme's token rules give `scope`, by TextMate precedence. */
-export function resolveScope(tokenColors: readonly unknown[], scope: string): string | undefined {
+export function resolveScope(tokenColors: readonly unknown[], scope: string, ancestors: readonly string[] = []): string | undefined {
   let best: string | undefined;
   let bestLength = -1;
   for (const rule of tokenColors) {
