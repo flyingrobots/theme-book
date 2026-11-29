@@ -4,7 +4,7 @@ summary: How theme-book reads a CSS file whose tokens are not shadcn's, through 
 type: decision
 audience: maintainers of theme-book, and agents that run it on other people's themes
 visibility: public
-status: draft
+status: accepted
 authors: [James Ross, Claude Opus 5.5]
 created: 2026-11-28T17:12:07-08:00
 related: [../topics/cli/README.md, ../topics/contrast-auditing/README.md]
@@ -12,10 +12,10 @@ related: [../topics/cli/README.md, ../topics/contrast-auditing/README.md]
 
 # Map any stylesheet onto theme-book's roles, work on the roles, and map back
 
-theme-book will read a stylesheet in any token vocabulary by mapping its tokens onto theme-book's own roles, which are named as shadcn names them. It works on those roles, then maps the result back onto the file's own tokens. The mapping is a file that a person or an agent approves before anything uses it, and each stage is its own command that reads and writes files bound to one another by their SHA-256. This is decided so that theme-book works on any theme, not only shadcn's, without guessing what a token means and without a prompt that would break its output contract.
+theme-book will read a stylesheet in any token vocabulary by mapping its tokens onto theme-book's own internal roles, named in a `tb.` namespace (`tb.page`, `tb.page.ink`, …) that belongs to no outside vocabulary. It works on those roles, then maps the result back onto the file's own tokens. The mapping is a file that a person or an agent approves before anything uses it, and each stage is its own command that reads and writes files bound to one another by their SHA-256. This is decided so that theme-book works on any theme, not only shadcn's, without guessing what a token means and without a prompt that would break its output contract.
 
 > [!NOTE]
-> Agent-written on 2026-11-28 for the owner's approval, from the owner's design in conversation. Not yet reviewed by a human.
+> Agent-written on 2026-11-28 from the owner's design in conversation, and accepted by the owner the same day with one change: the internal roles take their own `tb.` names instead of shadcn's.
 
 ## Context
 
@@ -59,7 +59,7 @@ _Figure 1. The five stages. The mapping is made once, approved once, and used tw
 | --- | --- | --- | --- |
 | 1. Map | `theme-book map in.css [--rules <file>] [--dialect <name>]` | The CSS, and any mapping rules | `in.map.json`: every token found, its colour in each mode, its proposed role, what decided the role, and the CSS's SHA-256 |
 | 2. Approve | None. A person or an agent reviews the map and edits it | `in.map.json` | `in.map.json`, approved |
-| 3. Remap | `theme-book remap in.css --map in.map.json` | The CSS and the approved map | `in.canonical.json`: the colours under theme-book's role names, per mode, with the SHA-256s of the CSS and the map |
+| 3. Remap | `theme-book remap in.css --map in.map.json` | The CSS and the approved map | `in.canonical.json`: the colours under theme-book's `tb.` role names, per mode, with the SHA-256s of the CSS and the map |
 | 4. Work | The existing commands, given a canonical file: `audit`, `audit --fix`, `theme --from`, and later ones | `in.canonical.json` | A new canonical file, or a report |
 | 5. Unmap | `theme-book unmap in.css --map in.map.json --from <result>.canonical.json` | The CSS, the approved map and a canonical result | A table of every changed token (its name in the CSS, old value, new value) and the CSS with only those values replaced |
 
@@ -73,14 +73,14 @@ A mapping comes in two kinds, and keeping them apart is what lets a user bring t
 
 | | Mapping rules | Approved map |
 | --- | --- | --- |
-| Says | How token names become roles: exact names (`--text-normal` is `foreground`), patterns (`--background-*`), which selectors are which mode (`.theme-dark` is dark), and any pairs to check beyond the model's own (`--text-*` on `--background-secondary`) | What each token in one file is: its colour in each mode, its role, and which rule decided it |
+| Says | How token names become roles: exact names (`--text-normal` is `tb.page.ink`), patterns (`--background-*`), which selectors are which mode (`.theme-dark` is dark), and any pairs to check beyond the model's own (`--text-*` on `--background-secondary`) | What each token in one file is: its colour in each mode, its role, and which rule decided it |
 | Bound to a file | No. One rules file serves every theme of a kind | Yes, by the SHA-256 of the CSS it describes |
 | Written by | The user, an agent, or shipped with theme-book (`shadcn`, `obsidian`, …) | `theme-book map`, then edited in approval |
 | Read by | `map` | `remap` and `unmap` |
 
 _Table 3. Mapping rules against an approved map. A user's custom mapping is a rules file; the approved map is the record of applying it to one stylesheet._
 
-`map` decides each token's role in a fixed order: the user's rules first, then a shipped dialect (named with `--dialect`, or detected from the token names), then a fixed ladder of name keywords (`bg`, `background` and `surface` for a background; `text`, `fg`, `foreground` and `ink` for text; `accent`; `link`), and anything left is unmapped. A user may also write an approved map by hand; `remap` checks it against its schema and the CSS's SHA-256 exactly as it checks a generated one.
+`map` decides each token's role in a fixed order: the user's rules first, then a shipped dialect (named with `--dialect`, or detected from the token names), then a fixed ladder of name keywords (`bg`, `background` and `surface` for a surface; `text`, `fg`, `foreground` and `ink` for the ink on one; `accent`; `link`), and anything left is unmapped. A user may also write an approved map by hand; `remap` checks it against its schema and the CSS's SHA-256 exactly as it checks a generated one.
 
 ### Determinism, and where an agent comes in
 
@@ -120,17 +120,35 @@ The codes are part of the contract: each is in the schema of the line that carri
 
 ### Writing the result back
 
-`unmap` changes values and nothing else. It keeps the stylesheet's comments, order, selectors and every token the map does not cover. A role that several tokens fill writes the same value to each of them, and the map names which tokens those are. A role the result has but the input never had (shadcn's `--chart-5` in a theme without charts) is reported and not added to the CSS. A fix that would change a token which also fills another role is reported, not written, because the reverse mapping cannot change one meaning of a shared token without the other.
+`unmap` changes values and nothing else. It keeps the stylesheet's comments, order, selectors and every token the map does not cover. A role that several tokens fill writes the same value to each of them, and the map names which tokens those are. A role the result has but the input never had (`tb.series.5` in a theme without charts) is reported and not added to the CSS. A fix that would change a token which also fills another role is reported, not written, because the reverse mapping cannot change one meaning of a shared token without the other.
 
 The stylesheet that comes back is the one that went in, with only the mapped values changed.
 
 ### theme-book's roles
 
-The model the engine works on is theme-book's roles and the pairs between them, not shadcn's exact token list. The roles keep shadcn's names (`background`, `foreground`, `primary`, `muted-foreground`, …), and the shipped `shadcn` dialect maps a shadcn file onto them one to one, so today's behaviour is that dialect. Other vocabularies have surfaces shadcn does not (Obsidian's sidebar, code blocks and six heading colours), so mapping rules may declare extra pairs to check, and the model may grow roles for them. Today's audit, `--fix` and `theme` become the engine behind stage 4 rather than features of one vocabulary.
+The model the engine works on is a set of internal roles with names of theme-book's own, in a `tb.` namespace, and the pairs between them. The names are deliberately not shadcn's, although the set began as shadcn's: an internal role must never be mistaken for a token in any stylesheet, shadcn's included, and the model must be free to grow roles that shadcn lacks. A dotted name such as `tb.page.ink` cannot be a CSS custom property, so it is plain in any file, log or report that it is theme-book's internal name. Each surface role has a matching `.ink` role for the text on it, and the pairs follow from that. Table 6 lists the roles with the shadcn token the shipped `shadcn` dialect maps to each.
+
+| Role | What it is | `shadcn` dialect |
+| --- | --- | --- |
+| `tb.page`, `tb.page.ink` | The page and its body text | `--background`, `--foreground` |
+| `tb.raised`, `tb.raised.ink` | A raised surface, such as a card, and its text | `--card`, `--card-foreground` |
+| `tb.overlay`, `tb.overlay.ink` | A surface floating over the page, such as a popover, and its text | `--popover`, `--popover-foreground` |
+| `tb.action`, `tb.action.ink` | The main action colour and the text on it | `--primary`, `--primary-foreground` |
+| `tb.action.quiet`, `tb.action.quiet.ink` | A secondary action and the text on it | `--secondary`, `--secondary-foreground` |
+| `tb.subtle`, `tb.subtle.ink` | A muted surface, and muted text (also checked on `tb.page`) | `--muted`, `--muted-foreground` |
+| `tb.highlight`, `tb.highlight.ink` | A highlighted surface, such as a hovered item, and its text | `--accent`, `--accent-foreground` |
+| `tb.danger`, `tb.danger.ink` | A destructive action and the text on it | `--destructive`, `--destructive-foreground` |
+| `tb.edge`, `tb.edge.field`, `tb.focus` | Borders, input borders and the focus ring | `--border`, `--input`, `--ring` |
+| `tb.series.1` … `tb.series.5` | Chart series | `--chart-1` … `--chart-5` |
+| `tb.side`, `tb.side.ink`, and `tb.side.action`, `tb.side.highlight`, `tb.side.edge`, `tb.side.focus` with their `.ink` roles where they have text | A side panel and its own surfaces | `--sidebar`, `--sidebar-foreground`, `--sidebar-primary`, `--sidebar-accent`, `--sidebar-border`, `--sidebar-ring` and their `-foreground` tokens |
+
+_Table 6. theme-book's internal roles and the `shadcn` dialect. The set starts as shadcn's, under names that tie it to no vocabulary; shadcn becomes one dialect among others._
+
+Other vocabularies have surfaces this set does not cover yet (Obsidian's code blocks and six heading colours), so mapping rules may declare extra pairs to check, and the model may grow `tb.` roles for them; adding a role never renames one. Today's audit, `--fix` and `theme` become the engine behind stage 4, working on `tb.` roles, rather than features of one vocabulary, and their shadcn output becomes the `shadcn` dialect mapping those roles back.
 
 ## Considered options
 
-Four shapes were considered. Table 6 compares them.
+Four shapes were considered. Table 7 compares them.
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -139,18 +157,18 @@ Four shapes were considered. Table 6 compares them.
 | Let an agent map every token | Handles any naming | Not deterministic: the same file can map two ways; no reviewable record |
 | A mapping layer with separate stages and approved files (chosen) | Deterministic; user rules and shipped dialects alike; every command works on any vocabulary; approval is an auditable file | More commands and two file formats to keep as contracts |
 
-_Table 6. The options considered. The chosen shape costs more files but is the only one that is deterministic, reviewable and open to vocabularies theme-book does not ship._
+_Table 7. The options considered. The chosen shape costs more files but is the only one that is deterministic, reviewable and open to vocabularies theme-book does not ship._
 
 The cost of the chosen option is real but fixed: two file formats and five stages, against a mapping problem that would otherwise grow inside every command.
 
 ## Consequences
 
-The decision changes what the CLI is made of, and several things follow from it. The approved map and the canonical file are contracts: each gets a published JSON Schema, versioned on its own, listed by `theme-book --schema`. Today's shadcn-only paths in `src/audit.ts` become the `shadcn` dialect and are tested as one. Every stage-4 command must accept a canonical file, which `audit` largely does already through theme-book JSON. The first other dialect is Obsidian, with Owl Coral as its first test. What stage 4 does with a theme (repair failing pairs, regenerate from the palette, both) is decided by the command run there, not by the pipeline.
+The decision changes what the CLI is made of, and several things follow from it. The approved map and the canonical file are contracts: each gets a published JSON Schema, versioned on its own, listed by `theme-book --schema`. Today's shadcn-only paths in `src/audit.ts` become the `shadcn` dialect and are tested as one, and the engine's code names roles only by their `tb.` names. Every stage-4 command must accept a canonical file, which `audit` largely does already through theme-book JSON. The first other dialect is Obsidian, with Owl Coral as its first test. What stage 4 does with a theme (repair failing pairs, regenerate from the palette, both) is decided by the command run there, not by the pipeline.
 
 The open questions this decision leaves for the issues that implement it:
 
 - Whether `unmap` may also take stage 4's output directly, without writing a canonical file in between.
 - The exact keyword ladder, and how a dialect is detected from a file.
-- How far theme-book's roles grow beyond shadcn's for vocabularies such as Obsidian's.
+- Which `tb.` roles to add for vocabularies such as Obsidian's.
 
 Once accepted, the stages, the two file formats and the Obsidian dialect become their own issues, filed as a Taskalisk task graph.

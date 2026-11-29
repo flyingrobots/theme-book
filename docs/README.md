@@ -12,6 +12,7 @@ archived; git history is the archive.
 | [Contrast auditing](topics/contrast-auditing/README.md) | What `theme-book audit` checks, which standard to ask for, and how to read the result |
 | [Contrast auditing test plan](topics/contrast-auditing/test-plan.md) | Requirements and evidence for the above |
 | [Derived moods](topics/derived-moods/README.md) | How `corporate` and `freak` build light and dark from one palette, and how the rules were fitted to famous themes |
+| [ADR 0001: map any stylesheet onto theme-book's roles](adr/0001-map-any-stylesheet-onto-theme-book-roles.md) | The decision to read any stylesheet through an approved mapping onto internal `tb.` roles, work on the roles, and map the result back |
 
 ## Elsewhere in the repository
 
