@@ -69,8 +69,13 @@ export const PRESET_RULES_VERSION: Record<ThemePreset, string> = {
   "slide-deck": "1.0.0",
 };
 
+/** Which pole a theme is built from (GLOSSARY.md, Base polarity). */
+export type Polarity = "light" | "dark";
+
 export interface ThemeBuildOptions {
   seeds: string[];
+  /** The base polarity: its mode is solved from the seeds and the other derived from it. Light when omitted. */
+  polarity?: Polarity;
   preset: ThemePreset;
   mood: Mood;
   generator: GeneratorKind;
@@ -85,6 +90,8 @@ export interface ThemeRecipe {
   toolVersion: string;
   designBookVersion: string;
   rawSeeds: string[];
+  /** The base polarity; a recipe without it reads as light. */
+  polarity?: Polarity;
   preset: ThemePreset;
   mood: Mood;
   generator: GeneratorKind;
@@ -457,6 +464,7 @@ export function buildThemeBook(opts: ThemeBuildOptions): BuiltTheme {
   if (isDerived(opts.mood) && opts.preset !== "shadcn") {
     throw new Error(`the ${opts.mood} mood has rules for the shadcn preset only, not "${opts.preset}"`);
   }
+  if (opts.polarity === "dark") throw new Error("not implemented: a dark base polarity");
   const standard = resolveEffectiveStandard(opts.mood, opts.standard);
   const pools = generatePools(opts.seeds, opts.mood, opts.generator, standard);
   const profile = MOOD_PROFILES[opts.mood];

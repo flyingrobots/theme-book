@@ -13,13 +13,18 @@ export type Polarity = "light" | "dark";
 
 /** The options every scoreboard build uses. */
 export const GOLDEN_OPTIONS = { preset: "shadcn", mood: "corporate", generator: "rampensau" } as const;
+/** The options of the dark-based builds: the same, from a dark base. */
+export const DARK_BASE_GOLDEN_OPTIONS = { ...GOLDEN_OPTIONS, polarity: "dark" } as const;
+
+/** The directory under `test/fixtures/` that holds the goldens built from each base polarity. */
+export const GOLDEN_DIRS: Record<Polarity, string> = { light: "famous-themes", dark: "famous-themes-dark-base" };
 
 export interface GoldenToken { hex: string; oklch: string }
 export interface FamousGolden {
   pair: string;
   /** The side of the famous pair whose colours were given to theme-book. */
   from: Polarity;
-  options: typeof GOLDEN_OPTIONS;
+  options: typeof GOLDEN_OPTIONS | typeof DARK_BASE_GOLDEN_OPTIONS;
   seeds: string[];
   audit: { status: string; passed: number; failed: number };
   light: Record<string, GoldenToken>;
@@ -37,18 +42,19 @@ export function seedsOf(side: Side): string[] {
   return [side.primary, ...side.accents, side.page, side.ink];
 }
 
-/** Build every pair from each side, in FAMOUS_THEMES order, light side first. */
-export function famousGoldens(): FamousGolden[] {
+/** Build every pair from each side, in FAMOUS_THEMES order, light side first, from one base polarity. */
+export function famousGoldens(base: Polarity = "light"): FamousGolden[] {
+  const options = base === "dark" ? DARK_BASE_GOLDEN_OPTIONS : GOLDEN_OPTIONS;
   return FAMOUS_THEMES.flatMap((pair) =>
     (["light", "dark"] as const).map((from) => {
       const seeds = seedsOf(pair[from]);
-      const t = buildThemeBook({ seeds, ...GOLDEN_OPTIONS });
+      const t = buildThemeBook({ seeds, ...options });
       const tokens = (mode: typeof t.light, keys: string[]) =>
         Object.fromEntries(keys.map((k) => [k, { hex: mode[k]!.hex, oklch: mode[k]!.oklch }]));
       return {
         pair: pair.name,
         from,
-        options: GOLDEN_OPTIONS,
+        options,
         seeds,
         audit: { status: t.audit.status, passed: t.audit.passed, failed: t.audit.failed },
         light: tokens(t.light, t.lightKeys),
