@@ -92,7 +92,7 @@ theme-book theme --seed "#2563eb" --preset shadcn --mood corporate --audit --hex
 _Listing 2. A first theme from one seed. Without `--human`, theme-book writes [Parley-vous](https://github.com/flyingrobots/parley-vous) JSON Lines for a program to parse: the theme is the `text` of its `theme-book.theme.result` line. To save the theme, pass `--out <path>`: redirecting stdout without `--human` saves JSON Lines, not CSS._
 
 ```text
-/* theme-book v0.5.0 · design-book v0.26.0+main.2d80b33 · audit=pass (wcag-aa) */
+/* theme-book v0.6.0 · design-book v0.26.0+main.2d80b33 · audit=pass (wcag-aa) */
 :root {
   --background: #f4f7fc;
   --foreground: #262e3d;
@@ -109,7 +109,7 @@ _Listing 2. A first theme from one seed. Without `--human`, theme-book writes [P
 Contrast Audit [PASS] (wcag-aa): 36 passed, 0 failed, 0 unverified, 6 advisory
 ```
 
-_Listing 3. Output of Listing 2 with theme-book v0.5.0, abridged to a few tokens per mode. The CSS goes to standard output and the audit summary to standard error; the CSS's first line, omitted here, is the command that reproduces it._
+_Listing 3. Output of Listing 2 with theme-book v0.6.0, abridged to a few tokens per mode. The CSS goes to standard output and the audit summary to standard error; the CSS's first line, omitted here, is the command that reproduces it._
 
 The blue stays exactly `#2563eb` as the light primary, the dark page takes the blue's hue at a deep navy, and all 36 required pairs pass. The [CLI reference](docs/topics/cli/README.md) covers every option, the other presets and moods, auditing your own files, and extensions.
 
