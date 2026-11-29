@@ -21,18 +21,23 @@ Polarity is measured, not declared: a page with OKLCH lightness below 0.5 is dar
 | --- | --- | --- | --- | --- |
 | The page is nearly grey (OKLCH chroma ≤ 0.055) | 48/50 | 47/50 | 94/96 | 235/243 |
 | Ink clears 4.5:1 on the page | 44/50 | 49/50 | 90/96 | 229/243 |
+| Ink clears APCA Lc 60 on the page | 46/50 | 40/50 | 92/96 | 168/243 |
 | Comments are dimmer than ink | 48/50 | 50/50 | 95/96 | 239/243 |
 | Every accent clears 3:1 on the page | 20/50 | 50/50 | 35/95 | 192/242 |
+| Every accent clears APCA Lc 45 on the page | 30/50 | 13/50 | 49/95 | 43/242 |
 | Ink out-contrasts every accent | 41/50 | 23/50 | 82/95 | 139/242 |
+| Ink out-contrasts every accent, in APCA | 42/50 | 23/50 | 84/95 | 139/242 |
 | Accents share a lightness band (spread ≤ 0.06) | 20/50 | 13/50 | 53/95 | 103/242 |
 | No two hued accents within 17° | 23/50 | 33/50 | 54/92 | 124/237 |
 
-_Table 2. Themes that keep each rule, over the themes where it can be measured. WCAG 2 contrast; OKLCH lightness and chroma._
+_Table 2. Themes that keep each rule, over the themes where it can be measured. Contrast in WCAG 2 and in APCA (|Lc|, at theme-book's audit thresholds: 60 for text, 45 for non-text); OKLCH lightness and chroma._
 
-Three rules hold almost everywhere: the page is nearly grey, ink is readable, and comments are dimmer than ink. Two rules differ by polarity, and the difference is the survey's main finding:
+Three rules hold almost everywhere: the page is nearly grey, comments are dimmer than ink, and ink clears 4.5:1 in WCAG (in APCA, fewer dark themes clear Lc 60; see below). Two findings concern the polarities, and they show why contrast must be read in both measures (`AGENTS.md`):
 
-- **Accents are weaker in light.** The weakest accent's median contrast on the page is 2.66:1 in light Marketplace themes and 4.60:1 in dark ones (base16: 2.45:1 and 4.34:1). Designers let light accents fall below 3:1; they rarely do in dark.
-- **Ink stops being the strongest mark in dark.** In light themes the ink out-contrasts every accent in 82% (Marketplace) and 86% (base16); in dark themes, 46% and 57%.
+- **WCAG and APCA disagree about accents.** By WCAG the weakest accent is far stronger in dark: its median contrast on the page is 2.66:1 in light Marketplace themes and 4.60:1 in dark ones. By APCA it is weaker in dark: Lc 49 in light and Lc 41 in dark (base16: Lc 46 and Lc 34). WCAG 2 overrates light marks on a dark page, so its apparent asymmetry is the measure's, not the designers'. Perceptually, designers keep accents no stronger in dark than in light, and often weaker.
+- **Ink stops being the strongest mark in dark, in both measures.** In light themes the ink out-contrasts every accent in 84% (Marketplace) and 88% (base16) by APCA; in dark themes, 46% and 57%. WCAG gives nearly the same counts.
+
+Dark ink is also weaker in APCA: its median is Lc 79 in dark Marketplace themes against Lc 88 in light ones, and 10 of 50 dark themes fall below Lc 60 while passing WCAG's 4.5:1 almost everywhere.
 
 The accents sit in a band of lightness that is higher in dark (median accent lightness 0.60 in light Marketplace themes, 0.78 in dark; base16 0.60 and 0.72), but how tight the band is varies: its median spread is 0.056 to 0.072 across the four sets, and a fixed threshold of 0.06 fits only 26% to 56% of themes, depending on the set. Hue spacing is not a rule at all: code themes often give related scopes two shades of one hue.
 

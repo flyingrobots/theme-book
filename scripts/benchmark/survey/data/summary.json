@@ -35,6 +35,14 @@
           "p75": 14.859,
           "max": 21
         },
+        "inkLc": {
+          "n": 50,
+          "min": 27.9922,
+          "p25": 79.1773,
+          "median": 88.441,
+          "p75": 98.0965,
+          "max": 106.0407
+        },
         "marks": {
           "n": 50,
           "min": 3,
@@ -83,6 +91,22 @@
           "p75": 8.8968,
           "max": 15.297
         },
+        "weakestMarkLc": {
+          "n": 50,
+          "min": 0,
+          "p25": 42.0024,
+          "median": 49.0679,
+          "p75": 60.8391,
+          "max": 74.3112
+        },
+        "strongestMarkLc": {
+          "n": 50,
+          "min": 53.6334,
+          "p25": 66.0961,
+          "median": 73.9436,
+          "p75": 82.5523,
+          "max": 99.972
+        },
         "closestHueGap": {
           "n": 50,
           "min": 0,
@@ -106,6 +130,14 @@
           "median": 2.7691,
           "p75": 3.7326,
           "max": 7.4392
+        },
+        "commentLc": {
+          "n": 50,
+          "min": 15.0569,
+          "p25": 43.5258,
+          "median": 49.3729,
+          "p75": 62.3173,
+          "max": 85.1323
         }
       },
       "rules": [
@@ -137,6 +169,31 @@
         {
           "rule": "ink out-contrasts every accent",
           "holds": 41,
+          "of": 50
+        },
+        {
+          "rule": "ink clears APCA Lc 60 on the page",
+          "holds": 46,
+          "of": 50
+        },
+        {
+          "rule": "every accent clears APCA Lc 45 on the page",
+          "holds": 30,
+          "of": 50
+        },
+        {
+          "rule": "every accent clears APCA Lc 60 on the page",
+          "holds": 13,
+          "of": 50
+        },
+        {
+          "rule": "ink out-contrasts every accent in APCA",
+          "holds": 42,
+          "of": 50
+        },
+        {
+          "rule": "comment is dimmer than ink in APCA",
+          "holds": 47,
           "of": 50
         },
         {
@@ -191,6 +248,14 @@
           "p75": 12.7682,
           "max": 20.263
         },
+        "inkLc": {
+          "n": 50,
+          "min": 21.445,
+          "p25": 68.1573,
+          "median": 78.5574,
+          "p75": 87.7984,
+          "max": 107.5238
+        },
         "marks": {
           "n": 50,
           "min": 4,
@@ -239,6 +304,22 @@
           "p75": 12.9396,
           "max": 18.2748
         },
+        "weakestMarkLc": {
+          "n": 50,
+          "min": 22.3888,
+          "p25": 37.9395,
+          "median": 41.2798,
+          "p75": 45.4909,
+          "max": 61.9404
+        },
+        "strongestMarkLc": {
+          "n": 50,
+          "min": 56.884,
+          "p25": 76.1364,
+          "median": 82.0988,
+          "p75": 90.3664,
+          "max": 101.2787
+        },
         "closestHueGap": {
           "n": 50,
           "min": 0.064,
@@ -262,6 +343,14 @@
           "median": 3.3442,
           "p75": 3.962,
           "max": 7.0039
+        },
+        "commentLc": {
+          "n": 50,
+          "min": 13.5505,
+          "p25": 21.6543,
+          "median": 25.4856,
+          "p75": 33.9342,
+          "max": 55.3696
         }
       },
       "rules": [
@@ -293,6 +382,31 @@
         {
           "rule": "ink out-contrasts every accent",
           "holds": 23,
+          "of": 50
+        },
+        {
+          "rule": "ink clears APCA Lc 60 on the page",
+          "holds": 40,
+          "of": 50
+        },
+        {
+          "rule": "every accent clears APCA Lc 45 on the page",
+          "holds": 13,
+          "of": 50
+        },
+        {
+          "rule": "every accent clears APCA Lc 60 on the page",
+          "holds": 1,
+          "of": 50
+        },
+        {
+          "rule": "ink out-contrasts every accent in APCA",
+          "holds": 23,
+          "of": 50
+        },
+        {
+          "rule": "comment is dimmer than ink in APCA",
+          "holds": 50,
           "of": 50
         },
         {
@@ -349,6 +463,14 @@
           "p75": 11.2639,
           "max": 19.0281
         },
+        "inkLc": {
+          "n": 96,
+          "min": 32.1494,
+          "p25": 75.6209,
+          "median": 85.4872,
+          "p75": 92.783,
+          "max": 105.4522
+        },
         "marks": {
           "n": 96,
           "min": 2,
@@ -397,6 +519,22 @@
           "p75": 7.2068,
           "max": 16.0097
         },
+        "weakestMarkLc": {
+          "n": 95,
+          "min": 0,
+          "p25": 32.2529,
+          "median": 46.2513,
+          "p75": 59.3044,
+          "max": 77.5124
+        },
+        "strongestMarkLc": {
+          "n": 95,
+          "min": 31.4774,
+          "p25": 66.1203,
+          "median": 72.8323,
+          "p75": 80.5434,
+          "max": 100.9237
+        },
         "closestHueGap": {
           "n": 92,
           "min": 0,
@@ -420,6 +558,14 @@
           "median": 2.7316,
           "p75": 3.6885,
           "max": 12.6347
+        },
+        "commentLc": {
+          "n": 96,
+          "min": 19.214,
+          "p25": 34.3448,
+          "median": 50.7815,
+          "p75": 62.0957,
+          "max": 98.6708
         }
       },
       "rules": [
@@ -452,6 +598,31 @@
           "rule": "ink out-contrasts every accent",
           "holds": 82,
           "of": 95
+        },
+        {
+          "rule": "ink clears APCA Lc 60 on the page",
+          "holds": 92,
+          "of": 96
+        },
+        {
+          "rule": "every accent clears APCA Lc 45 on the page",
+          "holds": 49,
+          "of": 95
+        },
+        {
+          "rule": "every accent clears APCA Lc 60 on the page",
+          "holds": 23,
+          "of": 95
+        },
+        {
+          "rule": "ink out-contrasts every accent in APCA",
+          "holds": 84,
+          "of": 95
+        },
+        {
+          "rule": "comment is dimmer than ink in APCA",
+          "holds": 95,
+          "of": 96
         },
         {
           "rule": "accents share a lightness band (spread <= 0.06)",
@@ -505,6 +676,14 @@
           "p75": 12.7354,
           "max": 21
         },
+        "inkLc": {
+          "n": 243,
+          "min": 15.1698,
+          "p25": 55.2874,
+          "median": 70.8362,
+          "p75": 82.914,
+          "max": 107.8847
+        },
         "marks": {
           "n": 243,
           "min": 2,
@@ -553,6 +732,22 @@
           "p75": 12.4582,
           "max": 20.2315
         },
+        "weakestMarkLc": {
+          "n": 242,
+          "min": 0,
+          "p25": 25.0545,
+          "median": 34.2888,
+          "p75": 43.2123,
+          "max": 76.2624
+        },
+        "strongestMarkLc": {
+          "n": 242,
+          "min": 33.8584,
+          "p25": 60.877,
+          "median": 71.3055,
+          "p75": 83.7594,
+          "max": 105.0322
+        },
         "closestHueGap": {
           "n": 237,
           "min": 0,
@@ -576,6 +771,14 @@
           "median": 2.7731,
           "p75": 3.8189,
           "max": 13.6788
+        },
+        "commentLc": {
+          "n": 243,
+          "min": 0,
+          "p25": 12.202,
+          "median": 20.7252,
+          "p75": 28.8348,
+          "max": 91.8504
         }
       },
       "rules": [
@@ -610,6 +813,31 @@
           "of": 242
         },
         {
+          "rule": "ink clears APCA Lc 60 on the page",
+          "holds": 168,
+          "of": 243
+        },
+        {
+          "rule": "every accent clears APCA Lc 45 on the page",
+          "holds": 43,
+          "of": 242
+        },
+        {
+          "rule": "every accent clears APCA Lc 60 on the page",
+          "holds": 6,
+          "of": 242
+        },
+        {
+          "rule": "ink out-contrasts every accent in APCA",
+          "holds": 139,
+          "of": 242
+        },
+        {
+          "rule": "comment is dimmer than ink in APCA",
+          "holds": 239,
+          "of": 243
+        },
+        {
           "rule": "accents share a lightness band (spread <= 0.06)",
           "holds": 103,
           "of": 242
@@ -635,15 +863,19 @@
       "pageC": 0.0161,
       "inkL": 0.1696,
       "inkOnPage": 18.6231,
+      "inkLc": 103.6016,
       "marks": 6,
       "markL": 0.5416,
       "markLSpread": 0.0588,
       "markC": 0.1297,
       "weakestMarkOnPage": 3.3923,
       "strongestMarkOnPage": 7.5791,
+      "weakestMarkLc": 60.2519,
+      "strongestMarkLc": 84.7905,
       "closestHueGap": 37.1132,
       "inkPageHueGap": null,
-      "commentOnPage": 4.9716
+      "commentOnPage": 4.9716,
+      "commentLc": 73.3561
     },
     "dark": {
       "name": "Flexoki dark",
@@ -652,15 +884,19 @@
       "pageC": 0.0017,
       "inkL": 0.8463,
       "inkOnPage": 11.9798,
+      "inkLc": 75.5922,
       "marks": 6,
       "markL": 0.6579,
       "markLSpread": 0.041,
       "markC": 0.1241,
       "weakestMarkOnPage": 4.8641,
       "strongestMarkOnPage": 8.0755,
+      "weakestMarkLc": 34.759,
+      "strongestMarkLc": 55.1769,
       "closestHueGap": 31.9249,
       "inkPageHueGap": null,
-      "commentOnPage": 5.1919
+      "commentOnPage": 5.1919,
+      "commentLc": 36.8097
     },
     "accentMoves": [
       {
