@@ -247,6 +247,7 @@ Each command takes the options in Table 8, and every command but `eval` also tak
 | `audit` | `--fix` | flag | Propose pair-local repairs, each verified against the standard. |
 | `audit` | `--strict-borders` | flag | Require `border`, `input` and `sidebar-border` contrast instead of reporting it as advisory. |
 | `audit` | `--charts-advisory` | flag | Report chart bars against the page without requiring them. |
+| `audit` | `--strict-distinctness` | flag | Require chart distinctness (theme model rule D1: chart colours at least OKLab 0.05 apart with typical vision, deuteranopia and protanopia) instead of reporting it as advisory. See [chart distinctness](../contrast-auditing/README.md#chart-distinctness). |
 
 _Table 8. Every option, by command. `theme-book <command> --help` does not list them, so this table is the reference for options._
 

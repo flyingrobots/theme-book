@@ -59,6 +59,24 @@ decision either way.
 
 In JSON output the advisories are the `polarityAdvisories` array.
 
+## Chart distinctness
+
+The audit checks that a theme's chart colours can be told apart, by people with typical colour vision and by people with the two common red-green deficiencies. This is rule D1 of the [theme model](../theme-model/README.md#distinctness): in each mode, every pair of `chart-1` to `chart-5` stays at least OKLab 0.05 apart with typical vision, with simulated deuteranopia and with simulated protanopia. A pair below that floor reads as one colour. The check is advisory by default and required with `--strict-distinctness`.
+
+| Vision | How it is simulated |
+| --- | --- |
+| Typical | The colours as written, after compositing a translucent chart colour over the page |
+| Deuteranopia | Machado et al. (2009) at full severity, as culori's `filterDeficiencyDeuter(1)` computes it, clamped to sRGB and rounded to 8 bits per channel |
+| Protanopia | Machado et al. (2009) at full severity, as culori's `filterDeficiencyProt(1)` computes it, clamped to sRGB and rounded to 8 bits per channel |
+
+_Table 2. The three visions the distinctness check measures. The simulation and the 8-bit rounding are the ones the [theme survey](../theme-survey/README.md) used, so the audit finds exactly the pairs the survey counted._
+
+Each mode gets one check per vision. A check names the closest pair and its distance, and lists every pair below the floor. Tritanopia is not checked: the model does not declare it, and it is far rarer than the red-green deficiencies.
+
+Without `--strict-distinctness` a failed check never changes the status or the exit code, and `--human` prints nothing for it, so the 0.5.0 text is unchanged. With the flag, a failed check fails the audit (exit `1`), a chart colour that could not be verified makes it incomplete (exit `5`), and `--human` prints a `Distinctness` section. Many themes theme-book builds today have chart colours that merge under deuteranopia, because its moods give every chart colour the same lightness; that is why the check is not yet required by default.
+
+In JSON output the checks are under `distinctness`. A theme built by `theme-book theme` also reports each mode's closest distance per vision in `chartDiagnostics.<mode>.distinctness`.
+
 ## Exit codes
 
 | Code | Meaning |
