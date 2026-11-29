@@ -30,8 +30,8 @@
         }
       }
     },
-    "made_from": {
-      "description": "The stylesheet and token map `import` read. `export` refuses either when its bytes no longer have this digest. Absent from a role file theme-book built without a stylesheet.",
+    "sources": {
+      "description": "The stylesheet and token map this role file was made from. `import` writes it, and a command that writes a result role file from another copies it unchanged. `export` refuses either file when its bytes no longer have this digest. Absent from a role file theme-book built without a stylesheet.",
       "type": "object",
       "required": [
         "stylesheet_sha256",
@@ -60,6 +60,18 @@
         "enum": [
           "light",
           "dark"
+        ]
+      },
+      "not": {
+        "enum": [
+          [
+            "light",
+            "light"
+          ],
+          [
+            "dark",
+            "dark"
+          ]
         ]
       }
     },

@@ -5,7 +5,7 @@
   },
   "stylesheet": {
     "path": "stylesheet.example.css",
-    "sha256": "cf43da043516f1bcf073f0ce040a6119db3ba36fe771f4bb7bcf33a3d9dfaf8c"
+    "sha256": "f370b914d3f7c7e78264ee62a30a828a418278b76f87b61174389dc066d23acd"
   },
   "dialects": [
     {
@@ -17,6 +17,16 @@
     "light",
     "dark"
   ],
+  "mode_rules": [
+    {
+      "selector": ".theme-light",
+      "mode": "light"
+    },
+    {
+      "selector": ".theme-dark",
+      "mode": "dark"
+    }
+  ],
   "tokens": [
     {
       "name": "--background-primary",
@@ -24,12 +34,20 @@
         "light": "#fbf7f0",
         "dark": "#1d1a17"
       },
-      "role": "tb.page",
-      "decided_by": {
-        "kind": "dialect",
-        "dialect": "my-notes",
-        "rule": "--background-primary"
-      }
+      "declared_in": [
+        "light",
+        "dark"
+      ],
+      "roles": [
+        {
+          "role": "tb.page",
+          "decided_by": {
+            "kind": "dialect",
+            "dialect": "my-notes",
+            "rule": "--background-primary"
+          }
+        }
+      ]
     },
     {
       "name": "--background-secondary",
@@ -37,12 +55,20 @@
         "light": "#f1ebe1",
         "dark": "#26221e"
       },
-      "role": "tb.side",
-      "decided_by": {
-        "kind": "dialect",
-        "dialect": "my-notes",
-        "rule": "--background-secondary"
-      }
+      "declared_in": [
+        "light",
+        "dark"
+      ],
+      "roles": [
+        {
+          "role": "tb.side",
+          "decided_by": {
+            "kind": "dialect",
+            "dialect": "my-notes",
+            "rule": "--background-secondary"
+          }
+        }
+      ]
     },
     {
       "name": "--text-normal",
@@ -50,12 +76,20 @@
         "light": "#2b2622",
         "dark": "#e6ded3"
       },
-      "role": "tb.page.ink",
-      "decided_by": {
-        "kind": "dialect",
-        "dialect": "my-notes",
-        "rule": "--text-normal"
-      }
+      "declared_in": [
+        "light",
+        "dark"
+      ],
+      "roles": [
+        {
+          "role": "tb.page.ink",
+          "decided_by": {
+            "kind": "dialect",
+            "dialect": "my-notes",
+            "rule": "--text-normal"
+          }
+        }
+      ]
     },
     {
       "name": "--interactive-accent",
@@ -63,25 +97,40 @@
         "light": "#b4553b",
         "dark": "#e08a6f"
       },
-      "role": "tb.action",
-      "decided_by": {
-        "kind": "dialect",
-        "dialect": "my-notes",
-        "rule": "--interactive-accent"
-      }
+      "declared_in": [
+        "light",
+        "dark"
+      ],
+      "roles": [
+        {
+          "role": "tb.action",
+          "decided_by": {
+            "kind": "dialect",
+            "dialect": "my-notes",
+            "rule": "--interactive-accent"
+          }
+        }
+      ]
     },
     {
       "name": "--text-on-accent",
       "colors": {
         "light": "#ffffff",
-        "dark": "#1d1a17"
+        "dark": "#ffffff"
       },
-      "role": "tb.action.ink",
-      "decided_by": {
-        "kind": "dialect",
-        "dialect": "my-notes",
-        "rule": "--text-on-accent"
-      }
+      "declared_in": [
+        "light"
+      ],
+      "roles": [
+        {
+          "role": "tb.action.ink",
+          "decided_by": {
+            "kind": "dialect",
+            "dialect": "my-notes",
+            "rule": "--text-on-accent"
+          }
+        }
+      ]
     },
     {
       "name": "--h1-color",
@@ -89,10 +138,11 @@
         "light": "#8a3b2a",
         "dark": "#f0a58c"
       },
-      "role": null,
-      "decided_by": {
-        "kind": "none"
-      }
+      "declared_in": [
+        "light",
+        "dark"
+      ],
+      "roles": []
     },
     {
       "name": "--h2-color",
@@ -100,10 +150,11 @@
         "light": "#6b4f2a",
         "dark": "#e0c08f"
       },
-      "role": null,
-      "decided_by": {
-        "kind": "none"
-      }
+      "declared_in": [
+        "light",
+        "dark"
+      ],
+      "roles": []
     },
     {
       "name": "--c1",
@@ -111,10 +162,18 @@
         "light": "#3b7f8a",
         "dark": "#7cc3cc"
       },
-      "role": "tb.chart.1",
-      "decided_by": {
-        "kind": "edit"
-      }
+      "declared_in": [
+        "light",
+        "dark"
+      ],
+      "roles": [
+        {
+          "role": "tb.chart.1",
+          "decided_by": {
+            "kind": "edit"
+          }
+        }
+      ]
     }
   ],
   "extra_pairs": [

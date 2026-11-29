@@ -3,9 +3,9 @@
     "id": "theme-book.role-file",
     "version": "1.0.0"
   },
-  "made_from": {
-    "stylesheet_sha256": "cf43da043516f1bcf073f0ce040a6119db3ba36fe771f4bb7bcf33a3d9dfaf8c",
-    "token_map_sha256": "80974fcc8cc9047e05bd907e204aa08c9c4297188bea84e34fe4b0267c531ad6"
+  "sources": {
+    "stylesheet_sha256": "f370b914d3f7c7e78264ee62a30a828a418278b76f87b61174389dc066d23acd",
+    "token_map_sha256": "9ef2bc0f732d9d8c6ede2980c0d125575d96c4963f73f49c73602847e2cf63f3"
   },
   "modes": [
     "light",
@@ -30,7 +30,7 @@
     },
     "tb.action.ink": {
       "light": "#ffffff",
-      "dark": "#1d1a17"
+      "dark": "#ffffff"
     },
     "tb.chart.1": {
       "light": "#3b7f8a",

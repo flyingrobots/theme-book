@@ -135,9 +135,50 @@
             "pattern": "^--[A-Za-z0-9_*-]+$"
           },
           "role": {
-            "description": "A role, or a role pattern whose `*` the glob fills; the result must be a role.",
-            "type": "string",
-            "pattern": "^tb(\\.[a-z0-9*]+)+$"
+            "description": "A role, or a role pattern containing `*` that the glob fills; `map` checks that each result is a role.",
+            "anyOf": [
+              {
+                "description": "One of theme-book's roles (ADR 0001, Table 6).",
+                "enum": [
+                  "tb.page",
+                  "tb.page.ink",
+                  "tb.raised",
+                  "tb.raised.ink",
+                  "tb.overlay",
+                  "tb.overlay.ink",
+                  "tb.action",
+                  "tb.action.ink",
+                  "tb.action.quiet",
+                  "tb.action.quiet.ink",
+                  "tb.subtle",
+                  "tb.subtle.ink",
+                  "tb.highlight",
+                  "tb.highlight.ink",
+                  "tb.danger",
+                  "tb.danger.ink",
+                  "tb.edge",
+                  "tb.edge.field",
+                  "tb.focus",
+                  "tb.chart.1",
+                  "tb.chart.2",
+                  "tb.chart.3",
+                  "tb.chart.4",
+                  "tb.chart.5",
+                  "tb.side",
+                  "tb.side.ink",
+                  "tb.side.action",
+                  "tb.side.action.ink",
+                  "tb.side.highlight",
+                  "tb.side.highlight.ink",
+                  "tb.side.edge",
+                  "tb.side.focus"
+                ]
+              },
+              {
+                "type": "string",
+                "pattern": "^tb(\\.[a-z0-9*]+)*\\.[a-z0-9]*\\*[a-z0-9*]*(\\.[a-z0-9*]+)*$"
+              }
+            ]
           }
         }
       }

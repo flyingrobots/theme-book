@@ -16,13 +16,19 @@ _Table 1. The three formats. A dialect is reusable; a token map and a role file 
 
 - **`_schema`** names the file's format and version, `{ "id": "theme-book.token-map", "version": "1.0.0" }`, so a reader can check a file before trusting it.
 - **No other fields.** Each object lists its fields, and an unknown field is refused, so a misspelled field fails instead of being ignored.
-- **Roles** are theme-book's own names in the `tb.` namespace (ADR 0001, Table 6), and a field that holds a role accepts only those 32 names, so a misspelled role (`tb.paeg`) is refused.
+- **Roles** are theme-book's own names in the `tb.` namespace (ADR 0001, Table 6). Every field that holds a role accepts only those 32 names, so a misspelled role (`tb.paeg`) is refused; the one exception is a dialect pattern's role that contains `*`, which `map` checks after filling it in.
 - **Tokens** are custom properties under the names their stylesheet gives them, `--` included.
 - **A colour** is a CSS colour as the stylesheet resolves it, with every `var()` followed: `#1a1b26`, `oklch(0.98 0.01 90)`, `hsl(220 15% 20%)`. It is kept as written, so nothing is lost to a conversion.
-- **Colours by mode** are an object with `light`, `dark` or both. A file may describe one mode only ([ADR 0002](../../adr/0002-either-polarity-can-be-the-base.md)); `modes` lists which it has.
+- **Colours by mode** are an object with `light`, `dark` or both. A file may describe one mode only ([ADR 0002](../../adr/0002-either-polarity-can-be-the-base.md)); `modes` lists which it has, each once.
 - **A SHA-256** is the digest of a file's exact bytes, in 64 lowercase hex digits.
 
-The schemas use only the JSON Schema keywords that parley-vous's checker evaluates (no `$ref`, `patternProperties` or `uniqueItems`), so theme-book checks these files with the same code that checks its output. Two rules the schemas cannot state are checked by the commands that read the files: every colour's modes are among the file's `modes`, and an extra pair names tokens the same file has.
+The schemas use only the JSON Schema keywords that parley-vous's checker evaluates (no `$ref`, `patternProperties`, `propertyNames` or `uniqueItems`), so theme-book checks these files with the same code that checks its output. A file that passes its schema can still break these rules, which the commands that read it check:
+
+- Keys of a dialect's `names` and of a role file's `extra_tokens` are custom properties (`--text-normal`, not `text-normal`).
+- Every colour's modes are among the file's `modes`, and a token's `declared_in` modes are among them too.
+- A `decided_by` that names a dialect, and an extra pair's `declared_by`, name a dialect in the token map's `dialects`.
+- An extra pair names tokens the token map has, and a role-file pair side names a role in `roles` or a token in `extra_tokens`.
+- A dialect pattern's role, once its `*` is filled in, is one of the roles.
 
 ## Dialect
 
@@ -32,10 +38,10 @@ A dialect says how one vocabulary's token names become roles. A user writes thei
 | --- | --- | --- |
 | `name` | Yes | The dialect's name: lowercase letters, digits and hyphens (`my-notes`) |
 | `description` | No | What vocabulary it reads, for people |
-| `modes` | Yes | Which rule blocks hold which mode: each entry is a `selector` as written (`.theme-dark`), an optional `media` query it must be inside (`(prefers-color-scheme: dark)`), and the `mode` |
+| `modes` | Yes | The mode rules: which rule blocks hold which mode. Each is a `selector` as written (`.theme-dark`), an optional `media` query it must be inside (`(prefers-color-scheme: dark)`), and the `mode` |
 | `detect` | No | Token names that identify the vocabulary: with no dialect named, `map` uses a shipped dialect when the stylesheet has every one of them |
 | `names` | No | Exact token names and the role each fills (`"--text-normal": "tb.page.ink"`) |
-| `patterns` | No | Name patterns, tried in order after `names`. `*` in `glob` matches one run of letters, digits and hyphens, and a `*` in `role` is replaced by what it matched: `--chart-*` to `tb.chart.*` |
+| `patterns` | No | Name patterns, tried in order after `names`. `*` in `glob` matches one run of letters, digits and hyphens. The `role` is either a role, or a pattern whose `*` is replaced by what the glob matched: `--chart-*` to `tb.chart.*` |
 | `extra_pairs` | No | Pairs to check beyond the model's own: an `ink` token or glob, a `surface` token and a `kind`, `text` or `non-text`. A glob `ink` adds the pair for every token it matches |
 
 _Table 2. A dialect's fields._
@@ -49,6 +55,7 @@ A token map is the record of applying dialects to one stylesheet. `map` writes i
 | `stylesheet` | Yes | `sha256`, the digest of the stylesheet's bytes, and optionally the `path` `map` was given (for people; never used to find the file). `import` and `export` refuse a stylesheet whose digest no longer matches |
 | `dialects` | Yes | The dialects applied, in the order tried, each with its `name` and the `sha256` of its file. Empty when only the keyword ladder decided |
 | `modes` | Yes | The modes the stylesheet has |
+| `mode_rules` | Yes | The mode rules `map` applied, in a dialect's form: copied from the dialect that decided, or theme-book's own defaults. `export` uses them to find the block it writes each mode's value into, without reading a dialect |
 | `tokens` | Yes | Every custom property whose value resolves to a colour in at least one mode, in stylesheet order (below) |
 | `extra_pairs` | Yes | Each extra pair, resolved to two tokens: `ink`, `surface`, `kind`, and `declared_by`, the dialect that declared it (absent for one added by hand) |
 
@@ -58,14 +65,13 @@ Each entry in `tokens` has four fields:
 
 - **`name`**: the token.
 - **`colors`**: its colour in each mode.
-- **`role`**: the role it fills, or `null` for none.
-- **`decided_by`**: what gave it that role:
+- **`declared_in`**: the modes whose blocks declare it. A colour for any other mode was inherited: in the example, `--text-on-accent` is declared only in `.theme-light`, so its dark colour is the light one and there is no dark declaration for `export` to change.
+- **`roles`**: the roles it fills, each with `decided_by`, what gave it that role:
   - `{ "kind": "dialect", "dialect": "my-notes", "rule": "--text-normal" }`: a dialect's `names` key or `patterns` glob;
   - `{ "kind": "keyword", "keyword": "background" }`: the keyword ladder;
-  - `{ "kind": "edit" }`: a role set by hand during approval;
-  - `{ "kind": "none" }`: no role.
+  - `{ "kind": "edit" }`: a role set by hand during approval.
 
-A token with `role: null` is either unmapped, which `map` reports as `token.unmapped`, or carried only as an extra token because an extra pair names it. A token whose value never resolves to a colour is reported as `token.unresolved` and is not listed.
+Most tokens fill one role. A token may fill two, such as an accent that is also the focus ring; it then holds the same colour in both, and `export` refuses a fix that would change one and not the other (ADR 0001, "Writing the result back"). A token with no roles is either unmapped, which `map` reports as `token.unmapped`, or carried only as an extra token because an extra pair names it. A token whose value never resolves to a colour is reported as `token.unresolved` and is not listed.
 
 ## Role file
 
@@ -73,7 +79,7 @@ A role file holds a theme's colours under theme-book's roles, which is all the c
 
 | Field | Required | Holds |
 | --- | --- | --- |
-| `made_from` | No | `stylesheet_sha256` and `token_map_sha256`, the digests of the files `import` read. `export` refuses either when it no longer matches. Absent from a role file theme-book built without a stylesheet |
+| `sources` | No | `stylesheet_sha256` and `token_map_sha256`, the digests of the files the role file was made from. `import` writes it, and a command that writes a result role file from another copies it unchanged, so `export` can check a result against the stylesheet and token map it came from. `export` refuses either file when its digest no longer matches. Absent from a role file theme-book built without a stylesheet |
 | `modes` | Yes | The modes the file has colours for |
 | `roles` | Yes | Each role the theme fills, with its colour in each mode. A role the stylesheet never filled is absent |
 | `extra_tokens` | Yes | Tokens with no role that an extra pair needs, by their stylesheet names, each with its colour in each mode. Kept apart from the roles |

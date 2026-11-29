@@ -9,6 +9,7 @@
     "stylesheet",
     "dialects",
     "modes",
+    "mode_rules",
     "tokens",
     "extra_pairs"
   ],
@@ -84,6 +85,49 @@
           "light",
           "dark"
         ]
+      },
+      "not": {
+        "enum": [
+          [
+            "light",
+            "light"
+          ],
+          [
+            "dark",
+            "dark"
+          ]
+        ]
+      }
+    },
+    "mode_rules": {
+      "description": "The rules that decided which block of the stylesheet holds which mode, as `map` applied them (copied from the dialect that decided, or theme-book's defaults). `export` uses them to find the block it writes each mode's value into.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "selector",
+          "mode"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "selector": {
+            "description": "A selector as written in the stylesheet: `:root`, `.theme-dark`, `[data-theme=\"dark\"]`.",
+            "type": "string",
+            "minLength": 1
+          },
+          "media": {
+            "description": "A media query the block must be inside, as written: `(prefers-color-scheme: dark)`.",
+            "type": "string",
+            "minLength": 1
+          },
+          "mode": {
+            "enum": [
+              "light",
+              "dark"
+            ]
+          }
+        }
       }
     },
     "tokens": {
@@ -94,8 +138,8 @@
         "required": [
           "name",
           "colors",
-          "role",
-          "decided_by"
+          "declared_in",
+          "roles"
         ],
         "additionalProperties": false,
         "properties": {
@@ -122,113 +166,137 @@
               }
             }
           },
-          "role": {
-            "description": "The role the token fills, or null for none: an unmapped token, or one carried only as an extra token.",
-            "enum": [
-              "tb.page",
-              "tb.page.ink",
-              "tb.raised",
-              "tb.raised.ink",
-              "tb.overlay",
-              "tb.overlay.ink",
-              "tb.action",
-              "tb.action.ink",
-              "tb.action.quiet",
-              "tb.action.quiet.ink",
-              "tb.subtle",
-              "tb.subtle.ink",
-              "tb.highlight",
-              "tb.highlight.ink",
-              "tb.danger",
-              "tb.danger.ink",
-              "tb.edge",
-              "tb.edge.field",
-              "tb.focus",
-              "tb.chart.1",
-              "tb.chart.2",
-              "tb.chart.3",
-              "tb.chart.4",
-              "tb.chart.5",
-              "tb.side",
-              "tb.side.ink",
-              "tb.side.action",
-              "tb.side.action.ink",
-              "tb.side.highlight",
-              "tb.side.highlight.ink",
-              "tb.side.edge",
-              "tb.side.focus",
-              null
-            ]
+          "declared_in": {
+            "description": "The modes whose blocks declare the token. A colour in `colors` for another mode was inherited (a dark mode that does not redeclare a light token), so there is no declaration for `export` to change in that mode.",
+            "type": "array",
+            "maxItems": 2,
+            "items": {
+              "enum": [
+                "light",
+                "dark"
+              ]
+            },
+            "not": {
+              "enum": [
+                [
+                  "light",
+                  "light"
+                ],
+                [
+                  "dark",
+                  "dark"
+                ]
+              ]
+            }
           },
-          "decided_by": {
-            "description": "What gave the token its role. `edit` is a role set by hand during approval; `none` leaves the token unmapped.",
-            "oneOf": [
-              {
-                "type": "object",
-                "required": [
-                  "kind",
-                  "dialect",
-                  "rule"
-                ],
-                "additionalProperties": false,
-                "properties": {
-                  "kind": {
-                    "const": "dialect"
-                  },
-                  "dialect": {
-                    "description": "A dialect's name: lowercase letters, digits and hyphens.",
-                    "type": "string",
-                    "pattern": "^[a-z0-9][a-z0-9-]*$"
-                  },
-                  "rule": {
-                    "description": "The dialect's `names` key or `patterns` glob that matched.",
-                    "type": "string",
-                    "minLength": 1
-                  }
-                }
-              },
-              {
-                "type": "object",
-                "required": [
-                  "kind",
-                  "keyword"
-                ],
-                "additionalProperties": false,
-                "properties": {
-                  "kind": {
-                    "const": "keyword"
-                  },
-                  "keyword": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                }
-              },
-              {
-                "type": "object",
-                "required": [
-                  "kind"
-                ],
-                "additionalProperties": false,
-                "properties": {
-                  "kind": {
-                    "const": "edit"
-                  }
-                }
-              },
-              {
-                "type": "object",
-                "required": [
-                  "kind"
-                ],
-                "additionalProperties": false,
-                "properties": {
-                  "kind": {
-                    "const": "none"
-                  }
+          "roles": {
+            "description": "The roles the token fills, each with what decided it. Usually one; empty for a token with no role (unmapped, or carried only as an extra token). A token that fills two roles holds the same colour in both, so `export` refuses a fix that would change one and not the other.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "role",
+                "decided_by"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "role": {
+                  "description": "One of theme-book's roles (ADR 0001, Table 6).",
+                  "enum": [
+                    "tb.page",
+                    "tb.page.ink",
+                    "tb.raised",
+                    "tb.raised.ink",
+                    "tb.overlay",
+                    "tb.overlay.ink",
+                    "tb.action",
+                    "tb.action.ink",
+                    "tb.action.quiet",
+                    "tb.action.quiet.ink",
+                    "tb.subtle",
+                    "tb.subtle.ink",
+                    "tb.highlight",
+                    "tb.highlight.ink",
+                    "tb.danger",
+                    "tb.danger.ink",
+                    "tb.edge",
+                    "tb.edge.field",
+                    "tb.focus",
+                    "tb.chart.1",
+                    "tb.chart.2",
+                    "tb.chart.3",
+                    "tb.chart.4",
+                    "tb.chart.5",
+                    "tb.side",
+                    "tb.side.ink",
+                    "tb.side.action",
+                    "tb.side.action.ink",
+                    "tb.side.highlight",
+                    "tb.side.highlight.ink",
+                    "tb.side.edge",
+                    "tb.side.focus"
+                  ]
+                },
+                "decided_by": {
+                  "description": "What gave the token this role. `edit` is a role set by hand during approval.",
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "kind",
+                        "dialect",
+                        "rule"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "kind": {
+                          "const": "dialect"
+                        },
+                        "dialect": {
+                          "description": "A dialect's name: lowercase letters, digits and hyphens.",
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9-]*$"
+                        },
+                        "rule": {
+                          "description": "The dialect's `names` key or `patterns` glob that matched.",
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "kind",
+                        "keyword"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "kind": {
+                          "const": "keyword"
+                        },
+                        "keyword": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "kind"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "kind": {
+                          "const": "edit"
+                        }
+                      }
+                    }
+                  ]
                 }
               }
-            ]
+            }
           }
         }
       }
