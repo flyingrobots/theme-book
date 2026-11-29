@@ -3,6 +3,10 @@
 The general rules — the documentation standard, the delivery loop, the issue templates — live in
 `~/.agents/AGENTS.md` and apply here. This file records only what is specific to `theme-book`.
 
+## Vocabulary
+
+Use the terms in [`GLOSSARY.md`](GLOSSARY.md) in code, flags, documents and messages, and none of the words it lists under _Avoid_. A new concept gets a glossary entry before it gets a flag.
+
 ## The local gate
 
 ```bash
