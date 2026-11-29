@@ -50,6 +50,11 @@ export function normalizeCssColorInput(raw: string): string {
  */
 export function parseCssColorExact(raw: string): ParsedColorResult {
   const normalized = normalizeCssColorInput(raw);
+  // culori reads bare hex digits ("700") as a hex colour; CSS needs the "#" (CSS Color 4 §5.2),
+  // and a bare number is a weight, a hue or a size.
+  if (/^[0-9a-f]+$/i.test(normalized)) {
+    return { ok: false, raw, reason: "unparseable-color" };
+  }
   const parsed = parse(normalized);
   if (!parsed) {
     return { ok: false, raw, reason: "unparseable-color" };
