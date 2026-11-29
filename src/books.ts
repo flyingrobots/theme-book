@@ -401,6 +401,7 @@ function chartDiagnosticsOf(
   const chroma = bars.reduce((sum, b) => sum + parseToOklch(b).c, 0) / bars.length;
   return {
     minOklabDist: Number(min.toFixed(4)),
+    distinctness: { typical: 0, deuteranopia: 0, protanopia: 0 },
     effectiveChroma: Number(chroma.toFixed(4)),
     thresholdRatio: 0,
     syntheticCount: syntheticKeys.length,

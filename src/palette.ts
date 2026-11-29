@@ -6,6 +6,7 @@ import {
   type Oklch,
 } from "culori";
 import { Poline, positionFunctions } from "poline";
+import type { Vision } from "./distinctness";
 import { generateColorRamp } from "rampensau";
 import {
   apcaContrastExact,
@@ -300,6 +301,8 @@ export function oklabDistance(colorA: string, colorB: string): number {
 
 export interface ChartPolarityDiagnostics {
   minOklabDist: number;
+  /** The closest pairwise OKLab distance of chart-1..5 under each vision (theme model rule D1). */
+  distinctness: Record<Vision, number>;
   effectiveChroma: number;
   thresholdRatio: number;
   syntheticCount: number;
@@ -700,6 +703,7 @@ function buildChartSeries(
     scopeEntries,
     diagnostics: {
       minOklabDist: Number(stats.minOklabDist.toFixed(4)),
+      distinctness: { typical: 0, deuteranopia: 0, protanopia: 0 },
       effectiveChroma: Number(stats.effectiveChroma.toFixed(4)),
       thresholdRatio,
       syntheticCount: syntheticKeys.length,

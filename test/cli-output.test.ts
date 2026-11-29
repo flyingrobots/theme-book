@@ -354,3 +354,39 @@ describe("exit statuses match the documented table (F-6)", () => {
     expect(String(err.problem)).toContain("injected engine defect");
   });
 });
+
+describe("audit --strict-distinctness (theme model rule D1, flyingrobots/theme-book#3)", () => {
+  const DISTINCT = join(ROOT, "test", "fixtures", "chart-distinctness.css");
+
+  test("requires distinctness: chart colours that merge under deuteranopia fail the audit, exit 1", () => {
+    const r = cli(["audit", DISTINCT, "--strict-distinctness"]);
+    expect(r.status).toBe(1);
+    const report = only(lines(r.stdout), "theme-book.audit.report").report as {
+      status: string;
+      distinctness: { required: boolean; failed: number };
+    };
+    expect([report.status, report.distinctness.required, report.distinctness.failed]).toEqual(["fail", true, 1]);
+    lines(r.stderr);
+  });
+
+  test("without the flag the same file passes, its distinctness reported but not required", () => {
+    const r = cli(["audit", DISTINCT]);
+    expect(r.status).toBe(0);
+    const report = only(lines(r.stdout), "theme-book.audit.report").report as { distinctness: { required: boolean; failed: number } };
+    expect([report.distinctness.required, report.distinctness.failed]).toEqual([false, 1]);
+  });
+
+  test("--human names the merged pair, the vision and the floor", () => {
+    const r = cli(["audit", DISTINCT, "--strict-distinctness", "--human"]);
+    expect(r.status).toBe(1);
+    const failures = r.stdout.split("\n").filter((l) => l.startsWith("[FAIL]"));
+    expect(failures).toEqual(["[FAIL] (light · deuteranopia) chart-1 and chart-2 are OKLab 0.000 apart, below 0.05"]);
+    expect(r.stdout).toContain("Distinctness (theme model rule D1");
+  });
+
+  test("--human without the flag prints no distinctness section, as 0.5.0 did not", () => {
+    const r = cli(["audit", DISTINCT, "--human"]);
+    expect(r.status).toBe(0);
+    expect(r.stdout).not.toContain("Distinctness");
+  });
+});

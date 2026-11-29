@@ -1,0 +1,22 @@
+/* Chart colours that are distinct with typical vision but merge under deuteranopia in the light
+   mode (chart-1 and chart-2 simulate to the same colour); the dark mode's Okabe-Ito colours stay
+   distinct under all three visions. Every pair clears WCAG AA. See test/distinctness.test.ts. */
+:root {
+  --background: #ffffff;
+  --foreground: #000000;
+  --chart-1: #c0504d;
+  --chart-2: #63774a;
+  --chart-3: #0072b2;
+  --chart-4: #cc79a7;
+  --chart-5: #5b3a8c;
+}
+
+.dark {
+  --background: #000000;
+  --foreground: #ffffff;
+  --chart-1: #56b4e9;
+  --chart-2: #e69f00;
+  --chart-3: #f0e442;
+  --chart-4: #cc79a7;
+  --chart-5: #ffffff;
+}

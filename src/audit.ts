@@ -1,4 +1,5 @@
 import { converter, formatHex, parse } from "culori";
+import { DISTINCTNESS_FLOOR, DISTINCTNESS_SIMULATION, type DistinctPair, type SrgbColor, type Vision } from "./distinctness";
 import {
   SRGB_GAMUT_EPSILON,
   formatOklchCss,
@@ -312,6 +313,36 @@ export interface PolarityAdvisory {
   note: string;
 }
 
+/**
+ * Theme model rule D1 for one mode under one vision: every pair of chart colours stays at least
+ * the floor apart in OKLab. A chart colour that could not be parsed, or whose backdrop is
+ * unknown, is listed in `unverifiedTokens` and left out of the measure.
+ */
+export interface DistinctnessCheck {
+  mode: "light" | "dark";
+  vision: Vision;
+  required: boolean;
+  /** The chart tokens measured, in order. */
+  tokens: string[];
+  unverifiedTokens: string[];
+  closest: DistinctPair;
+  /** Every pair closer than the floor. */
+  belowFloor: DistinctPair[];
+  pass: boolean;
+}
+
+/** Chart distinctness (theme model rule D1). Advisory unless `strictDistinctness`. */
+export interface DistinctnessReport {
+  rule: "D1";
+  floor: number;
+  simulation: string;
+  required: boolean;
+  /** One check per mode with at least two chart colours, and per vision. */
+  checks: DistinctnessCheck[];
+  /** Checks that failed, required or not. */
+  failed: number;
+}
+
 export interface AuditReport {
   status: AuditStatus;
   exitCode: 0 | 1 | 5;
@@ -326,6 +357,8 @@ export interface AuditReport {
   pairs: PairAudit[];
   /** WCAG-passing pairs that APCA rates below fluent reading. Advisory; see PolarityAdvisory. */
   polarityAdvisories: PolarityAdvisory[];
+  /** Chart distinctness, theme model rule D1. */
+  distinctness: DistinctnessReport;
   coverage: {
     assessedPairs: {
       text: number;
@@ -460,6 +493,11 @@ export interface AuditOptions {
    * theme built that way opts in. Off by default: every other audit holds charts to 3:1.
    */
   chartsAdvisory?: boolean;
+  /**
+   * Chart distinctness (theme model rule D1) is required, not advisory: a failed check fails the
+   * audit and an unverified chart colour makes it incomplete. Off by default.
+   */
+  strictDistinctness?: boolean;
 }
 
 const COLOR_TOKEN_NAME_RE =
@@ -1157,6 +1195,14 @@ export function evaluateAudit(
 
   return {
     polarityAdvisories,
+    distinctness: {
+      rule: "D1",
+      floor: DISTINCTNESS_FLOOR,
+      simulation: DISTINCTNESS_SIMULATION,
+      required: opts.strictDistinctness ?? false,
+      checks: [],
+      failed: 0,
+    },
     status,
     exitCode,
     standard,
