@@ -159,6 +159,20 @@ describe("map: arguments", () => {
     expect(err[0]!.problem).toContain("no-such-dialect");
   });
 
+  test("two dialects with one name are a usage error, since decided_by could not tell them apart", () => {
+    const r = run(["map", "in.css", "--dialect", DIALECT, "--dialect", DIALECT], { "in.css": ":root { --bg: #fff; }" });
+    expect(r.status).toBe(3);
+    const err = lines(r.stderr);
+    expect(err.map((l) => l._schema.id)).toEqual(["parley-vous.startup.failed"]);
+    expect(err[0]!.problem).toContain('two dialects are named "my-notes"');
+  });
+
+  test("a dialect file that is not a dialect is a usage error naming the file", () => {
+    const r = run(["map", "in.css", "--dialect", "./bad.json"], { "in.css": ":root { --bg: #fff; }", "bad.json": '{ "name": "x" }' });
+    expect(r.status).toBe(3);
+    expect(lines(r.stderr)[0]!.problem).toContain("./bad.json is not a theme-book.dialect 1.0.0");
+  });
+
   test("--help describes map and the schema of its result", () => {
     const r = run(["map", "--help"]);
     expect(r.status).toBe(0);

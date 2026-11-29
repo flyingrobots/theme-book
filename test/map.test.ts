@@ -214,7 +214,8 @@ describe("modes", () => {
   test("the mode rules come from the first dialect that has them", () => {
     const names = dialectOf({ name: "names-only", names: { "--x": "tb.page" } });
     const modes = dialectOf({ name: "modes", modes: [{ selector: "body", applies_in: ["light", "dark"] }] });
-    const { tokenMap } = ok(map("body { --x: #ffffff; }", [names, modes]));
+    const later = dialectOf({ name: "later-modes", modes: [{ selector: "html", applies_in: ["dark"] }] });
+    const { tokenMap } = ok(map("body { --x: #ffffff; }", [names, modes, later]));
     expect(tokenMap.mode_rules).toEqual([{ selector: "body", applies_in: ["light", "dark"] }]);
     expect(tokenNamed(tokenMap, "--x")!.roles[0]!.role).toBe("tb.page");
   });
@@ -229,6 +230,7 @@ describe("modes", () => {
       "@media (prefers-color-scheme: dark) and (min-width: 40em) { :root { --bg: #444444; } }",
       "@container (min-width: 1px) { .dark { --bg: #555555; } }",
       ".dark { .nested { --bg: #666666; } }",
+      ":root { .dark { --bg: #777777; } }",
     ].join("\n");
     const { tokenMap } = ok(map(sheet));
     expect(tokenNamed(tokenMap, "--bg")!.colors).toEqual({ light: "#ffffff", dark: "#ffffff" });
@@ -270,6 +272,9 @@ describe("refusals", () => {
       const outcome = map(text);
       expect([text, outcome.ok ? "ok" : outcome.refusal.code]).toEqual([text, "input.not_css"]);
     }
+    // Not UTF-8, though the rest would be CSS: a 0xff byte inside a comment.
+    const latin1 = buildTokenMap({ bytes: new Uint8Array([...css(":root { --bg: #fff; } /* "), 0xff, ...css(" */")]), named: [], shipped: [] });
+    expect(latin1.ok ? "ok" : latin1.refusal.code).toBe("input.not_css");
     const binary = buildTokenMap({ bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x00, 0xff, 0xfe]), named: [], shipped: [] });
     expect(binary.ok ? "ok" : binary.refusal.code).toBe("input.not_css");
   });
