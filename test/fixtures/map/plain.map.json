@@ -1,0 +1,177 @@
+{
+  "_schema": {
+    "id": "theme-book.token-map",
+    "version": "1.0.0"
+  },
+  "stylesheet": {
+    "path": "plain.css",
+    "sha256": "c4700004b0eb7ccbb9b66dd111852ee826f35698fe95de8d062d3ca472d38668"
+  },
+  "dialects": [],
+  "modes": [
+    "light",
+    "dark"
+  ],
+  "mode_rules": [
+    {
+      "selector": ":root",
+      "applies_in": [
+        "light",
+        "dark"
+      ]
+    },
+    {
+      "selector": ":root",
+      "media": "(prefers-color-scheme: light)",
+      "applies_in": [
+        "light"
+      ]
+    },
+    {
+      "selector": ":root",
+      "media": "(prefers-color-scheme: dark)",
+      "applies_in": [
+        "dark"
+      ]
+    },
+    {
+      "selector": ".light",
+      "applies_in": [
+        "light"
+      ]
+    },
+    {
+      "selector": ".dark",
+      "applies_in": [
+        "dark"
+      ]
+    },
+    {
+      "selector": "[data-theme=\"light\"]",
+      "applies_in": [
+        "light"
+      ]
+    },
+    {
+      "selector": "[data-theme=\"dark\"]",
+      "applies_in": [
+        "dark"
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--bg",
+      "colors": {
+        "light": "#fbf7f0",
+        "dark": "#1d1a17"
+      },
+      "declarations": {
+        "light": 0,
+        "dark": 2
+      },
+      "roles": [
+        {
+          "role": "tb.page",
+          "decided_by": {
+            "kind": "keyword",
+            "keyword": "bg"
+          }
+        }
+      ]
+    },
+    {
+      "name": "--fg",
+      "colors": {
+        "light": "#2b2622",
+        "dark": "#e6ded3"
+      },
+      "declarations": {
+        "light": 0,
+        "dark": 2
+      },
+      "roles": [
+        {
+          "role": "tb.page.ink",
+          "decided_by": {
+            "kind": "keyword",
+            "keyword": "fg"
+          }
+        }
+      ]
+    },
+    {
+      "name": "--accent",
+      "colors": {
+        "light": "#b4553b",
+        "dark": "#e08a6f"
+      },
+      "declarations": {
+        "light": 0,
+        "dark": 2
+      },
+      "roles": [
+        {
+          "role": "tb.action",
+          "decided_by": {
+            "kind": "keyword",
+            "keyword": "accent"
+          }
+        }
+      ]
+    },
+    {
+      "name": "--accent-fg",
+      "colors": {
+        "light": "#ffffff",
+        "dark": "#ffffff"
+      },
+      "declarations": {
+        "light": 0,
+        "dark": 0
+      },
+      "roles": [
+        {
+          "role": "tb.action.ink",
+          "decided_by": {
+            "kind": "keyword",
+            "keyword": "fg+accent"
+          }
+        }
+      ]
+    },
+    {
+      "name": "--link",
+      "colors": {
+        "light": "#b4553b",
+        "dark": "#e08a6f"
+      },
+      "declarations": {
+        "light": 0,
+        "dark": 0
+      },
+      "roles": [
+        {
+          "role": "tb.action",
+          "decided_by": {
+            "kind": "keyword",
+            "keyword": "link"
+          }
+        }
+      ]
+    },
+    {
+      "name": "--c1",
+      "colors": {
+        "light": "#3b7f8a",
+        "dark": "#7cc3cc"
+      },
+      "declarations": {
+        "light": 0,
+        "dark": 2
+      },
+      "roles": []
+    }
+  ],
+  "extra_pairs": []
+}
