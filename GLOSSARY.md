@@ -144,3 +144,29 @@ _Avoid_: Unmapped token (that one is only reported), orphan
 A file a command reads: a stylesheet, a token map, a role file or a book extension.
 _Avoid_: Input (in prose only, where it is fine), from, origin
 
+
+### The theme model
+
+**Theme model**:
+The declared rules theme-book builds and checks every theme by: its roles, each role's class, how each class moves between modes, and the floors, hierarchy and distinctness a theme must keep.
+_Avoid_: Spec, schema (that is a file format), design system
+
+**Role class**:
+The kind of job a role does (surface, ink, muted ink, fill, fill ink, edge, focus or mark), which decides how its colour moves between modes and what it must contrast with.
+_Avoid_: Role type, category, tier
+
+**Move**:
+How the colours of one role class change from one mode to the other, applied alike to every hue in that class.
+_Avoid_: Transform, mapping, shift (alone)
+
+**Hierarchy**:
+An ordering a theme keeps within one mode, such as muted ink reading quieter than ink, or an edge quieter than the ink beside it.
+_Avoid_: Ranking, priority
+
+**Distinctness**:
+How far apart the colours of a set must stay to be told apart, with typical colour vision and with a colour-vision deficiency.
+_Avoid_: Separation, contrast (that is ink against a surface)
+
+**Profile**:
+The measured character of one mode of a theme, such as where its accents sit in lightness and how they spread, which a theme is compared against rather than against a fixed threshold.
+_Avoid_: Signature, fingerprint, style
