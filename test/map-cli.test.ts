@@ -151,7 +151,9 @@ describe("map: arguments", () => {
     const r = run(["map", "in.css", "--dialect", "no-such-dialect"], { "in.css": ":root { --bg: #fff; }" });
     expect(r.status).toBe(3);
     expect(r.stdout).toBe("");
-    expect(lines(r.stderr).map((l) => l._schema.id)).toEqual(["parley-vous.startup.failed"]);
+    const err = lines(r.stderr);
+    expect(err.map((l) => l._schema.id)).toEqual(["parley-vous.startup.failed"]);
+    expect(err[0]!.problem).toContain("no-such-dialect");
   });
 
   test("--help describes map and the schema of its result", () => {
