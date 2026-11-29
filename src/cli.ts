@@ -434,11 +434,15 @@ async function cli(): Promise<number> {
   // interpretation and nothing runs twice. A --book extension therefore runs before the writer's
   // console capture starts (docs/topics/cli, Table 3). Exit 3 whether or not stderr takes the line.
   if (human && !split.discovery) {
-    if (split.command === undefined && split.unknown !== undefined) {
-      writeAll(2, `theme-book: unknown command "${split.unknown}". Run "theme-book --help" for usage.\n`);
+    if (split.command === undefined) {
+      // 0.5.0 took any first argument as a command, and a bare `theme-book` printed usage; it had no
+      // "no command" error. The line keeps 0.5.0's template, in the writer's words for the fault.
+      writeAll(2, split.unknown !== undefined
+        ? `theme-book: unknown command "${split.unknown}". Run "theme-book --help" for usage.\n`
+        : `theme-book: no command named. Run "theme-book --help" for usage.\n`);
       return 3;
     }
-    if (split.command !== undefined) {
+    {
       try {
         await interpreted([...split.rest], split.command);
       } catch (e) {
