@@ -57,12 +57,12 @@ describe("the stylesheet file formats", () => {
 
   test("a misspelled role is refused in a token map, a role file and a dialect", () => {
     const map = clone(example("theme-book.token-map"));
-    map.tokens[0].role = "tb.paeg";
+    map.tokens[0].roles[0].role = "tb.paeg";
     const roles = clone(example("theme-book.role-file"));
     roles.roles["tb.paeg"] = roles.roles["tb.page"];
     const dialect = clone(example("theme-book.dialect"));
     dialect.names[Object.keys(dialect.names)[0]!] = "tb.paeg";
-    expect(refusal("theme-book.token-map", map)).toContain("/tokens/0/role must be one of");
+    expect(refusal("theme-book.token-map", map)).toContain("/tokens/0/roles/0/role must be one of");
     expect(refusal("theme-book.role-file", roles)).toContain("/roles must not carry tb.paeg");
     expect(refusal("theme-book.dialect", dialect)).toMatch(/^\/names\/--[a-z-]+ must be one of/);
   });
@@ -113,13 +113,68 @@ describe("the stylesheet file formats", () => {
     expect({
       mapStylesheet: map.stylesheet.sha256,
       mapDialect: map.dialects[0].sha256,
-      rolesStylesheet: roles.made_from.stylesheet_sha256,
-      rolesMap: roles.made_from.token_map_sha256,
+      rolesStylesheet: roles.sources.stylesheet_sha256,
+      rolesMap: roles.sources.token_map_sha256,
     }).toEqual({
       mapStylesheet: sha("schemas/examples/stylesheet.example.css"),
       mapDialect: sha(examplePath("theme-book.dialect")),
       rolesStylesheet: sha("schemas/examples/stylesheet.example.css"),
       rolesMap: sha(examplePath("theme-book.token-map")),
     });
+  });
+
+  // Baker Street case theme-book-pr60-r1: H-F-1 (where each mode lives), H-F-2 (a token may fill
+  // several roles), H-F-3 (what the schemas can state), H-F-5 (`sources`, not `made_from`).
+
+  test("a token map records the mode rules map applied, which export needs to find each mode's block", () => {
+    const e = clone(example("theme-book.token-map"));
+    expect(e.mode_rules.length).toBeGreaterThan(0);
+    delete e.mode_rules;
+    expect(refusal("theme-book.token-map", e)).toContain("/ is missing mode_rules");
+  });
+
+  test("a token records the modes it was declared in, so an inherited colour is visible", () => {
+    const e = clone(example("theme-book.token-map"));
+    delete e.tokens[0].declared_in;
+    expect(refusal("theme-book.token-map", e)).toContain("/tokens/0 is missing declared_in");
+  });
+
+  test("a token may fill several roles, each with what decided it, or none", () => {
+    const e = clone(example("theme-book.token-map"));
+    e.tokens[0].roles.push({ role: "tb.raised", decided_by: { kind: "edit" } });
+    e.tokens[1].roles = [];
+    const r = check("theme-book.token-map", e);
+    expect(r.ok ? [] : r.errors).toEqual([]);
+  });
+
+  test("a role without what decided it is refused", () => {
+    const e = clone(example("theme-book.token-map"));
+    delete e.tokens[0].roles[0].decided_by;
+    expect(refusal("theme-book.token-map", e)).toContain("/tokens/0/roles/0 is missing decided_by");
+  });
+
+  test("a mode listed twice is refused in a token map and a role file", () => {
+    const map = clone(example("theme-book.token-map")), roles = clone(example("theme-book.role-file"));
+    map.modes = ["dark", "dark"];
+    roles.modes = ["light", "light"];
+    expect(refusal("theme-book.token-map", map)).toContain("/modes");
+    expect(refusal("theme-book.role-file", roles)).toContain("/modes");
+  });
+
+  test("a dialect pattern's role without * must be one of the roles; with * it is a pattern", () => {
+    const typo = clone(example("theme-book.dialect"));
+    typo.patterns = [{ glob: "--accent-*", role: "tb.paeg" }];
+    expect(refusal("theme-book.dialect", typo)).toContain("/patterns/0/role");
+    const ok = clone(example("theme-book.dialect"));
+    ok.patterns = [{ glob: "--chart-*", role: "tb.chart.*" }, { glob: "--accent-*", role: "tb.highlight" }];
+    const r = check("theme-book.dialect", ok);
+    expect(r.ok ? [] : r.errors).toEqual([]);
+  });
+
+  test("a role file names the files it was made from as sources, not made_from", () => {
+    const e = clone(example("theme-book.role-file"));
+    expect(Object.keys(e.sources).sort()).toEqual(["stylesheet_sha256", "token_map_sha256"]);
+    e.made_from = e.sources;
+    expect(refusal("theme-book.role-file", e)).toContain("/ must not carry made_from");
   });
 });
