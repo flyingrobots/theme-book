@@ -12,7 +12,7 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { converter, differenceEuclidean, filterDeficiencyDeuter, filterDeficiencyProt, formatHex, wcagContrast } from "culori";
+import { clampChroma, converter, differenceEuclidean, filterDeficiencyDeuter, filterDeficiencyProt, formatHex, wcagContrast } from "culori";
 import { apcaContrastExact, parseCssColorExact } from "../../../src/audit";
 import { loadTheme, normalizeHex, parseJsonc, resolveScope, type ThemeFiles } from "../../../scripts/benchmark/survey/theme-colors";
 
@@ -257,6 +257,34 @@ const builtins = BUILTINS.map((b) => {
   };
 });
 
+// ---------------------------------------------------------------- a worked repair (the live talk's payoff)
+/**
+ * One theme's comment colour, moved to the theme model's muted-ink floor (4.5:1 in WCAG 2 and Lc 60 in
+ * APCA on the page) while staying quieter than body text (hierarchy H1). The search is the one
+ * theme-book's derived moods use (nearestPassing in src/derived.ts): step OKLCH lightness away from
+ * the colour, nearest first, holding hue and chroma, with chroma reduced only to stay in sRGB. A
+ * worked example of the proposed model, not output of theme-book's CLI.
+ */
+const REPAIR_THEME = "Dracula Theme";
+const repair = (() => {
+  const t = themes.find((x) => x.name === REPAIR_THEME && x.polarity === "dark")!;
+  const pass = (h: string) => wcagContrast(h, t.page) >= 4.5 && apca(h, t.page)! >= 60 && apca(h, t.page)! < t.inkLc;
+  const c = oklch(t.comment)!;
+  let fixed = t.comment;
+  outer: for (let d = 0.01; d <= 1; d += 0.01) for (const l of [c.l - d, c.l + d]) {
+    if (l <= 0.02 || l >= 0.99) continue;
+    const cand = formatHex(clampChroma({ mode: "oklch", l, c: c.c, h: c.h }, "oklch"))!;
+    if (pass(cand)) { fixed = cand; break outer; }
+  }
+  const before = { hex: t.comment, ...lch(t.comment), lc: apca(t.comment, t.page), wcag: r4(wcagContrast(t.comment, t.page)) };
+  const after = { hex: fixed, ...lch(fixed), lc: apca(fixed, t.page), wcag: r4(wcagContrast(fixed, t.page)) };
+  return {
+    theme: t.name, rank: t.rank, page: t.page, ink: t.ink, inkLc: t.inkLc, before, after,
+    sample: t.sample.map((line: any[]) => line.map(([text, cat, hex]: any[]) => [text, cat, cat === "comment" ? fixed : hex])),
+    unchanged: ACCENTS.length + 2,
+  };
+})();
+
 const extensions = new Map<string, number>();
 for (const t of themes) extensions.set(t.extension, t.installs);
 
@@ -268,7 +296,7 @@ writeFileSync(join(import.meta.dir, "deck-data.json"), JSON.stringify({
   sample: SAMPLE.map((line) => line.map(([text, cat]) => [text, cat])),
   // Radix Colors' light-to-dark move per step, as the survey measured it (the moves slide).
   radixSteps: JSON.parse(await Bun.file(join(ROOT, "scripts/benchmark/survey/data/summary.json")).text()).radix.steps,
-  vscodeRelease: "1.148.0", builtins,
+  vscodeRelease: "1.148.0", builtins, repair,
   installNote: "Installs are per extension. An extension that ships a light and a dark theme credits its whole count to both; sums below count each extension once.",
   extensionCount: extensions.size, extensionInstalls: [...extensions.values()].reduce((a, b) => a + b, 0),
   themes, average, tree: { dark: tree(themes.filter((t) => t.polarity === "dark")), light: tree(themes.filter((t) => t.polarity === "light")) },

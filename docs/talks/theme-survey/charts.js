@@ -618,6 +618,20 @@
     table.__done = true;
   }
 
+  // The worked repair: the same specimen before and after one declared rule.
+  function drawRepair() {
+    var R = D.repair, before = document.getElementById("repairBefore"), after = document.getElementById("repairAfter");
+    var colourOf = function (sample) { return function (cat, i, j) { return sample[i][j][2] || R.ink; }; };
+    var t = T.find(function (x) { return x.name === R.theme && x.polarity === "dark"; });
+    document.querySelectorAll('[data-repair="name"]').forEach(function (n) { n.textContent = R.theme; });
+    paintSample(before, R.page, colourOf(t.sample), false);
+    paintSample(after, R.page, colourOf(t.sample), false); // starts as shipped, then eases to the repair
+    setTimeout(function () { paintSample(after, R.page, colourOf(R.sample), true, 1.4); }, reduce() ? 0 : 900);
+    document.getElementById("repairBadge").textContent = "1 colour changed";
+    document.getElementById("repairWhy").innerHTML = cz("Comments " + R.before.hex + " → " + R.after.hex + ": Lc " + f1(R.before.lc) + " → " + f1(R.after.lc) + ", WCAG " + f2(R.before.wcag) + " → " + f2(R.after.wcag) + ":1. APCA was the binding floor: WCAG already rated the old colour " + f2(R.before.wcag) + ":1. Lightness " + f2(R.before.l) + " → " + f2(R.after.l) + "; hue and chroma held. Still quieter than body text (Lc " + f1(R.inkLc) + ").");
+    document.getElementById("repairKept").innerHTML = cz("The page, the body text and every syntax colour: " + R.unchanged + " colours unchanged. Line numbers are editor chrome, outside the model's roles, so they are left as shipped.");
+  }
+
   // Hidden gems: a table and parallel coordinates.
   function score(t) { var merges = t.cvd.deutan.pairs.length + t.cvd.protan.pairs.length; return Math.min(90, t.inkLc) + Math.min(60, t.commentLc) - 15 * merges; }
   function drawGems() {
@@ -1026,6 +1040,7 @@
     if (slide.querySelector("#shame")) drawShame();
     if (slide.querySelector("#gems")) drawGems();
     if (slide.querySelector("#builtins")) drawBuiltins();
+    if (slide.querySelector("#repairBefore")) drawRepair();
     if (slide.querySelector("#explorer")) drawExplorer();
   }
   var current = null;

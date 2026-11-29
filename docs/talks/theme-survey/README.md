@@ -17,6 +17,13 @@ Open `theme-survey.html` in a browser. Press `s` for each slide's notes, `?` for
 | `qr.svg` | The QR code on the Explore slide, generated with `qrcode` 1.5.4, painted with theme tokens at build. |
 | `build.ts` | Assembles the deck into the skill's template and builds `theme-survey.html`. |
 
+## Two cuts from one file
+
+`theme-survey.html` is the full companion deck, for reading and exploring: 41 slides in four parts.
+`theme-survey.html?live` is the cut for a talk: the ten slides marked `data-live` in `slides.html`,
+from the median theme to a worked repair of one theme, ending on the rubric and a QR code to the
+full deck. Both read the same data and charts.
+
 ## Rebuild
 
 ```bash

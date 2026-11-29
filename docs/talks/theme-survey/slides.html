@@ -43,9 +43,10 @@
 </div>
 </section>
 
-<section class="slide" data-label="The average theme">
+<section class="slide" data-label="The average theme" data-live>
 <div class="wrap wide">
   <div class="eyebrow r"><span class="badge solid">Hook</span> 50 dark themes, one median</div>
+  <h1 class="r live-only" style="margin:0 0 .2rem">Fifty Rooms</h1>
   <h2 class="r">Meet the theme nobody made: the median of the field</h2>
   <div class="hook r" data-viz="hook">
     <div class="hook-bar"><span class="muted" id="hookName">The median dark theme</span><div class="seg-tabs" role="tablist"><button class="btn sm on" data-hook="dark" role="tab">Dark</button><button class="btn sm" data-hook="light" role="tab">Light</button><button class="btn sm" data-hook="replay" role="tab">Replay</button></div><button class="btn sm" data-reset-theme hidden>Deck colours</button></div>
@@ -66,7 +67,7 @@
 </div>
 </section>
 
-<section class="slide" data-label="Method">
+<section class="slide" data-label="Method" data-live>
 <div class="wrap wide">
   <div class="eyebrow r"><span class="badge solid">Method</span> From Marketplace to numbers</div>
   <h2 class="r">Measure every theme the same way, in a space that matches the eye</h2>
@@ -78,7 +79,7 @@
 </div>
 </section>
 
-<section class="slide" data-label="Lightness map">
+<section class="slide" data-label="Lightness map" data-live>
 <div class="wrap wide">
   <div class="eyebrow r"><span class="badge solid">Backgrounds</span> Every editor background, stacked by lightness</div>
   <h2 class="r">Nobody picks pure black; many pick pure white</h2>
@@ -100,7 +101,7 @@
 </div>
 </section>
 
-<section class="slide" data-label="APCA audit">
+<section class="slide" data-label="APCA audit" data-live>
 <div class="wrap wide">
   <div class="eyebrow r"><span class="badge solid">Readability</span> APCA, not just WCAG</div>
   <h2 class="r">Comments and line numbers fail in dark themes; body text mostly holds</h2>
@@ -118,7 +119,7 @@
 </div>
 </section>
 
-<section class="slide" data-label="Metric flip">
+<section class="slide" data-label="Metric flip" data-live>
 <div class="wrap wide">
   <div class="eyebrow r"><span class="badge solid">Readability</span> WCAG 2 against APCA</div>
   <h2 class="r">Same themes. Change the contrast metric and the result flips.</h2>
@@ -231,7 +232,7 @@
 </div>
 </section>
 
-<section class="slide" data-label="Colour vision">
+<section class="slide" data-label="Colour vision" data-live>
 <div class="wrap wide">
   <div class="eyebrow r"><span class="badge solid">Accessibility</span> Deuteranopia and protanopia</div>
   <h2 class="r"><span data-n="deutan">57</span> of 100 themes merge two syntax colours under simulated deuteranopia</h2>
@@ -316,7 +317,7 @@
 </div>
 </section>
 
-<section class="slide" data-label="Explorer">
+<section class="slide" data-label="Explorer" data-live>
 <div class="wrap wide">
   <div class="eyebrow r"><span class="badge solid">Explorer</span> Every theme, every number</div>
   <h2 class="r">Inspect any theme for yourself</h2>
@@ -404,7 +405,24 @@
 </div>
 </section>
 
-<section class="slide" data-label="Rubric" data-desc="The 30-second theme rubric">
+<section class="slide" data-label="Repair" data-live>
+<div class="wrap wide">
+  <div class="eyebrow r"><span class="badge solid">Worked example</span> The proposed model, applied to one theme</div>
+  <h2 class="r">Repair the theme, keep its character: one colour changes</h2>
+  <div class="grid2 r">
+    <div><p class="muted" style="margin:0 0 .4rem;font-size:.85rem"><b data-repair="name">Dracula</b> as shipped</p><pre class="specimen" id="repairBefore"></pre></div>
+    <div><p class="muted" style="margin:0 0 .4rem;font-size:.85rem">With the declared floor for comments</p><pre class="specimen" id="repairAfter"></pre></div>
+  </div>
+  <div class="item-group outline r" role="list" style="margin-top:.8rem">
+    <div class="item" role="listitem"><div class="item-content"><div class="item-title">The rule: muted ink clears 4.5:1 and Lc 60 on the page, and stays quieter than body text</div><div class="item-desc" id="repairWhy"></div></div><div class="item-actions"><span class="badge warn" id="repairBadge"></span></div></div>
+    <div class="item-sep" role="separator"></div>
+    <div class="item" role="listitem"><div class="item-content"><div class="item-title">What stayed</div><div class="item-desc" id="repairKept"></div></div></div>
+  </div>
+  <p class="muted r cap">Computed when the deck's data was built, by the lightness search theme-book's derived moods use (<code>nearestPassing</code>): step OKLCH lightness, nearest first, hue and chroma held. A worked example of ADR 0003's proposal, not output of theme-book's CLI.</p>
+</div>
+</section>
+
+<section class="slide" data-label="Rubric" data-live data-desc="The 30-second theme rubric">
 <div class="wrap">
   <div class="eyebrow r"><span class="badge ok">Take home</span></div>
   <h2 class="r">The 30-second theme rubric</h2>
@@ -436,7 +454,7 @@
 </div>
 </section>
 
-<section class="slide" data-label="Summary" data-desc="What we found, what to remember and what comes next">
+<section class="slide" data-label="Summary" data-live data-desc="What we found, what to remember and what comes next">
 <pre class="ascii-bg" aria-hidden="true"></pre>
 <div class="wrap">
   <div class="eyebrow r"><span class="badge ok">Done</span></div>
@@ -446,6 +464,17 @@
     <div class="card"><h3>What we found</h3><ul style="margin:0"><li>One median palette: slate page, violet keywords, green strings, blue functions.</li><li>Dark themes' comments and line numbers fall below this survey's cutoffs: <span data-n="darkComment45">4</span> of 50 dark themes reach Lc 45 for comments.</li><li>VS Code's own default dark theme does too (Lc <span data-n="defaultDarkComment">43</span>).</li><li>57 of 100 themes merge two syntax colours under simulated deuteranopia.</li></ul></div>
     <div class="card"><h3>What to remember</h3><ul style="margin:0"><li>Read contrast in APCA as well as WCAG.</li><li>Check comments, line numbers and colour vision before you commit to a theme.</li></ul></div>
   </div>
+  <div class="qrrow r live-only" style="margin-bottom:.8rem"><div class="qr" style="width:8rem"><!--QR--></div><p class="muted" style="margin:0">The full deck, its data and the explorer: scan, or open this page without <code>?live</code>.</p></div>
   <div class="card r"><h3>Next</h3><ul style="margin:0"><li>theme-book declares its theme model once (<a href="https://github.com/flyingrobots/theme-book/blob/main/docs/topics/theme-model/README.md">the theme model</a>) and evaluates it in design-book, as ADR 0003 proposes: moves by role class, floors in WCAG and APCA, hierarchy and distinctness.</li></ul></div>
 </div>
 </section>
+
+<script>
+// The live cut: with ?live in the URL, keep only the slides marked data-live (ten of them) and show
+// the live-only parts. Runs before the deck script counts the slides.
+(function () {
+  if (!/[?&]live\b/.test(location.search)) return;
+  document.documentElement.classList.add("live");
+  document.querySelectorAll("main.stage section.slide:not([data-live])").forEach(function (s) { s.remove(); });
+})();
+</script>

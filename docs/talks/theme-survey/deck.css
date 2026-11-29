@@ -77,3 +77,7 @@
 /* Dense charts keep a readable width on a phone and scroll sideways instead of shrinking. */
 .scroll-x{overflow-x:auto}
 .scroll-x[data-minw] svg{max-width:none}
+/* The live cut (?live): parts shown only there. */
+.live-only{display:none!important}
+html.live .live-only{display:revert!important}
+html.live .qrrow.live-only{display:flex!important}

@@ -18,7 +18,7 @@ const qr = (await Bun.file(join(here, "qr.svg")).text())
   .replace(/<\?xml[^>]*\?>/, "").replace(/<!DOCTYPE[^>]*>/, "")
   .replace(/fill="#ffffff"/g, 'fill="var(--qr-light)"').replace(/stroke="#000000"/g, 'stroke="var(--qr-dark)"')
   .replace("<svg ", '<svg role="img" aria-label="QR code linking to the theme survey" ');
-slides = slides.replace("<!--QR-->", qr);
+slides = slides.replaceAll("<!--QR-->", qr);
 html = html.slice(0, a) + slides + "\n" + html.slice(b);
 
 const notesJson = JSON.stringify(notes, null, 1).replaceAll("<", "\\u003c");
