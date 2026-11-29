@@ -145,7 +145,12 @@ function ours(from: Side, mode: "light" | "dark") {
 
 export function renderScoreboard(): Record<string, string> {
   const files: Record<string, string> = {};
-  const put = (name: string, text: string) => { files[name] = text; };
+  // Coordinates are written to 2 decimals: at full precision their last digits differ between
+  // platforms (Math.cbrt and pow are not correctly rounded), and the committed files must regenerate
+  // byte for byte on any machine. Every number in the output with more decimals is a coordinate.
+  const put = (name: string, text: string) => {
+    files[name] = text.replace(/\d+\.\d{3,}/g, (n) => String(Math.round(Number(n) * 100) / 100));
+  };
   let y = 50;
   const out: string[] = [];
   const header = (text: string) => { out.push(`<text x="16" y="${y}" font-size="20" font-weight="700" fill="#222">${esc(text)}</text>`); y += 18; };
