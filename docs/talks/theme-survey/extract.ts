@@ -257,17 +257,17 @@ const builtins = BUILTINS.map((b) => {
   };
 });
 
-// ---------------------------------------------------------------- a worked repair (the live talk's payoff)
+// ---------------------------------------------------------------- a worked fix (the live talk's payoff)
 /**
  * One theme's comment colour, moved to the theme model's muted-ink floor (4.5:1 in WCAG 2 and Lc 60 in
  * APCA on the page) while staying quieter than body text (hierarchy H1). The search is the one
  * theme-book's derived moods use (nearestPassing in src/derived.ts): step OKLCH lightness away from
  * the colour, nearest first, holding hue and chroma, with chroma reduced only to stay in sRGB. A
- * worked example of the proposed model, not output of theme-book's CLI.
+ * worked example of the declared model (ADR 0003), not output of theme-book's CLI.
  */
-const REPAIR_THEME = "Dracula Theme";
-const repair = (() => {
-  const t = themes.find((x) => x.name === REPAIR_THEME && x.polarity === "dark")!;
+const FIX_THEME = "Dracula Theme";
+const fix = (() => {
+  const t = themes.find((x) => x.name === FIX_THEME && x.polarity === "dark")!;
   const pass = (h: string) => wcagContrast(h, t.page) >= 4.5 && apca(h, t.page)! >= 60 && apca(h, t.page)! < t.inkLc;
   const c = oklch(t.comment)!;
   let fixed = t.comment;
@@ -296,7 +296,7 @@ writeFileSync(join(import.meta.dir, "deck-data.json"), JSON.stringify({
   sample: SAMPLE.map((line) => line.map(([text, cat]) => [text, cat])),
   // Radix Colors' light-to-dark move per step, as the survey measured it (the moves slide).
   radixSteps: JSON.parse(await Bun.file(join(ROOT, "scripts/benchmark/survey/data/summary.json")).text()).radix.steps,
-  vscodeRelease: "1.148.0", builtins, repair,
+  vscodeRelease: "1.148.0", builtins, fix,
   installNote: "Installs are per extension. An extension that ships a light and a dark theme credits its whole count to both; sums below count each extension once.",
   extensionCount: extensions.size, extensionInstalls: [...extensions.values()].reduce((a, b) => a + b, 0),
   themes, average, tree: { dark: tree(themes.filter((t) => t.polarity === "dark")), light: tree(themes.filter((t) => t.polarity === "light")) },

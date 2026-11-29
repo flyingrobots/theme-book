@@ -21,7 +21,7 @@ Open `theme-survey.html` in a browser. Press `s` for each slide's notes, `?` for
 
 `theme-survey.html` is the full companion deck, for reading and exploring: 41 slides in four parts.
 `theme-survey.html?live` is the cut for a talk: the ten slides marked `data-live` in `slides.html`,
-from the median theme to a worked repair of one theme, ending on the rubric and a QR code to the
+from the median theme to a worked fix of one theme, ending on the rubric and a QR code to the
 full deck. Both read the same data and charts.
 
 ## Rebuild

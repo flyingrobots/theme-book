@@ -96,7 +96,16 @@
     return { l: 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * q, a: 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * q, b: 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * q };
   }
   function oklch(hex) { var o = oklab(hex); return { l: o.l, c: Math.hypot(o.a, o.b), h: (Math.atan2(o.b, o.a) * 180 / Math.PI + 360) % 360 }; }
+  // OKLCH to linear sRGB, or null when the colour is outside sRGB.
+  function oklchLinear(L, C, H) {
+    var a = C * Math.cos(H * Math.PI / 180), b = C * Math.sin(H * Math.PI / 180);
+    var l = Math.pow(L + 0.3963377774 * a + 0.2158037573 * b, 3), m = Math.pow(L - 0.1055613458 * a - 0.0638541728 * b, 3), q = Math.pow(L - 0.0894841775 * a - 1.291485548 * b, 3);
+    var rgb = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * q, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * q, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * q];
+    return rgb.every(function (v) { return v >= -1e-6 && v <= 1 + 1e-6; }) ? rgb : null;
+  }
+  /** OKLCH to hex, gamut-mapped like culori's clampChroma: lightness and hue held, chroma reduced only as far as sRGB needs. */
   function oklchHex(L, C, H) {
+    if (!oklchLinear(L, C, H)) { var lo = 0, hi = C; for (var k = 0; k < 24; k++) { var mid = (lo + hi) / 2; if (oklchLinear(L, mid, H)) lo = mid; else hi = mid; } C = lo; }
     var a = C * Math.cos(H * Math.PI / 180), b = C * Math.sin(H * Math.PI / 180);
     var l = Math.pow(L + 0.3963377774 * a + 0.2158037573 * b, 3), m = Math.pow(L - 0.1055613458 * a - 0.0638541728 * b, 3), q = Math.pow(L - 0.0894841775 * a - 1.291485548 * b, 3);
     var r = fromLin(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * q), g = fromLin(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * q), bb = fromLin(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * q);
@@ -191,6 +200,10 @@
     var back = {}; THEME_VARS.forEach(function (k) { if (deckColours && deckColours[k]) back[k] = deckColours[k]; });
     tweenVars(back, 0.5, function () { if (!themedBy) { THEME_VARS.forEach(function (k) { root.style.removeProperty(k); }); document.body.classList.remove("themed"); } });
     document.querySelectorAll("[data-reset-theme]").forEach(function (el) { el.hidden = true; });
+    // The explorer's "dress the page" toggle no longer holds once the deck's colours are back.
+    var exBtn = document.getElementById("exPage"), exHost = document.getElementById("explorer");
+    if (exBtn) { exBtn.classList.remove("on"); exBtn.setAttribute("aria-pressed", "false"); }
+    if (exHost) exHost.__themePage = false;
   }
   /** The median theme as a theme-shaped object, for pageTheme(). */
   function medianTheme(mode) {
@@ -212,7 +225,7 @@
     var pre = el.querySelector("#hookCode"), name = el.querySelector("#hookName"), legend = el.querySelector("#hookLegend");
     var mode = el.__mode || "dark";
     var avg = D.average[mode];
-    var median = function () { paintSample(pre, avg.page, function (cat) { return cat === "plain" || cat === "variable" ? avg.ink : (avg.cats[cat] || avg.ink); }, true, 1.1); name.textContent = "The median " + mode + " theme"; applyPageTheme(medianTheme(mode), null, 1.1); };
+    var median = function () { paintSample(pre, avg.page, function (cat) { return cat === "plain" ? avg.ink : (avg.cats[cat] || avg.ink); }, true, 1.1); name.textContent = "The median " + mode + " theme"; applyPageTheme(medianTheme(mode), null, 1.1); };
     legend.innerHTML = "";
     var set = mode === "dark" ? DARK : LIGHT;
     ["keyword", "string", "function", "type", "number", "constant", "comment", "punctuation"].forEach(function (cat) {
@@ -618,18 +631,18 @@
     table.__done = true;
   }
 
-  // The worked repair: the same specimen before and after one declared rule.
-  function drawRepair() {
-    var R = D.repair, before = document.getElementById("repairBefore"), after = document.getElementById("repairAfter");
+  // The worked fix: the same specimen before and after one declared rule.
+  function drawFix() {
+    var R = D.fix, before = document.getElementById("fixBefore"), after = document.getElementById("fixAfter");
     var colourOf = function (sample) { return function (cat, i, j) { return sample[i][j][2] || R.ink; }; };
     var t = T.find(function (x) { return x.name === R.theme && x.polarity === "dark"; });
-    document.querySelectorAll('[data-repair="name"]').forEach(function (n) { n.textContent = R.theme; });
+    document.querySelectorAll('[data-fix="name"]').forEach(function (n) { n.textContent = R.theme; });
     paintSample(before, R.page, colourOf(t.sample), false);
-    paintSample(after, R.page, colourOf(t.sample), false); // starts as shipped, then eases to the repair
+    paintSample(after, R.page, colourOf(t.sample), false); // starts as shipped, then eases to the fix
     setTimeout(function () { paintSample(after, R.page, colourOf(R.sample), true, 1.4); }, reduce() ? 0 : 900);
-    document.getElementById("repairBadge").textContent = "1 colour changed";
-    document.getElementById("repairWhy").innerHTML = cz("Comments " + R.before.hex + " → " + R.after.hex + ": Lc " + f1(R.before.lc) + " → " + f1(R.after.lc) + ", WCAG " + f2(R.before.wcag) + " → " + f2(R.after.wcag) + ":1. APCA was the binding floor: WCAG already rated the old colour " + f2(R.before.wcag) + ":1. Lightness " + f2(R.before.l) + " → " + f2(R.after.l) + "; hue and chroma held. Still quieter than body text (Lc " + f1(R.inkLc) + ").");
-    document.getElementById("repairKept").innerHTML = cz("The page, the body text and every syntax colour: " + R.unchanged + " colours unchanged. Line numbers are editor chrome, outside the model's roles, so they are left as shipped.");
+    document.getElementById("fixBadge").textContent = "1 colour changed";
+    document.getElementById("fixWhy").innerHTML = cz("Comments " + R.before.hex + " → " + R.after.hex + ": Lc " + f1(R.before.lc) + " → " + f1(R.after.lc) + ", WCAG " + f2(R.before.wcag) + " → " + f2(R.after.wcag) + ":1. APCA was the binding floor: WCAG already rated the old colour " + f2(R.before.wcag) + ":1. Lightness " + f2(R.before.l) + " → " + f2(R.after.l) + "; hue and chroma held. Still quieter than body text (Lc " + f1(R.inkLc) + ").");
+    document.getElementById("fixKept").innerHTML = cz("The page, the body text and every syntax colour: " + R.unchanged + " colours unchanged. Line numbers are editor chrome, outside the model's roles, so they are left as shipped.");
   }
 
   // Hidden gems: a table and parallel coordinates.
@@ -996,11 +1009,11 @@
       var g = {
         body: grade(t.inkLc, 75, 60), comment: grade(t.commentLc, 45, 30), line: grade(t.lineNumberLc, 30, 15),
         cvd: merges === 0 ? "good" : "poor", wcag: grade(t.inkWcag, 7, 4.5),
-        page: t.page === "#ffffff" ? "poor" : t.page === "#000000" ? "poor" : "good",
+        page: "info",
       };
-      var pageWhy = t.page === "#ffffff" ? "pure white: the most glare a light page can have" : t.page === "#000000" ? "pure black: maximum glow of light text" : "an off-white or off-black page";
+      var pageWhy = "the page colour, shown for reference: the survey measures no verdict on it";
       var strong = [], weak = [];
-      [["body text", g.body], ["comments", g.comment], ["line numbers", g.line], ["colour-vision safety", g.cvd], ["page", g.page]].forEach(function (x) { if (x[1] === "good") strong.push(x[0]); if (x[1] === "poor") weak.push(x[0]); });
+      [["body text", g.body], ["comments", g.comment], ["line numbers", g.line], ["colour-vision safety", g.cvd]].forEach(function (x) { if (x[1] === "good") strong.push(x[0]); if (x[1] === "poor") weak.push(x[0]); });
       var summary = document.getElementById("exVerdict");
       if (summary) summary.innerHTML = (strong.length ? "<span class=\"badge ok\">Good</span> " + esc(strong.join(", ")) : "") + (weak.length ? " <span class=\"badge warn\">Weak</span> " + esc(weak.join(", ")) : "") + (!strong.length && !weak.length ? "<span class=\"badge\">Borderline across the board</span>" : "");
       stats.innerHTML = stat(f1(t.inkLc), "body text, APCA Lc", g.body, "survey cutoffs: good at Lc 75, minimum Lc 60; APCA's own minimum depends on font size and weight") + stat(f1(t.commentLc), "comments, APCA Lc", g.comment, "survey cutoffs: good at Lc 45, minimum Lc 30")
@@ -1040,7 +1053,7 @@
     if (slide.querySelector("#shame")) drawShame();
     if (slide.querySelector("#gems")) drawGems();
     if (slide.querySelector("#builtins")) drawBuiltins();
-    if (slide.querySelector("#repairBefore")) drawRepair();
+    if (slide.querySelector("#fixBefore")) drawFix();
     if (slide.querySelector("#explorer")) drawExplorer();
   }
   var current = null;

@@ -388,7 +388,7 @@
 
 <section class="slide" data-label="Declared in design-book">
 <div class="wrap wide">
-  <div class="eyebrow r"><span class="badge solid">Model</span> Proposed in ADR 0003</div>
+  <div class="eyebrow r"><span class="badge solid">Model</span> Decided in ADR 0003, accepted 2026-11-29</div>
   <h2 class="r">One declaration builds the theme and checks it</h2>
   <figure class="diagram r"><pre class="mermaid">flowchart LR
   decl([theme model declaration]) --&gt; compile[compile into rules]
@@ -400,25 +400,25 @@
   audit --&gt; report([floors, hierarchy, distinctness, profile])</pre><figcaption>Figure 1. The model is declared once. design-book builds every role by a rule, so <code>book.inspect()</code> can say why any colour won, and the audit checks the same declaration.</figcaption></figure>
   <div class="grid2 r">
     <div class="card"><h3>Today</h3><ul style="margin:0"><li>Classic moods: design-book rules.</li><li>Derived moods: colours computed in TypeScript, written into the book as fixed values.</li><li>The audit: its own pair list.</li></ul></div>
-    <div class="card"><h3>Proposed</h3><ul style="margin:0"><li>Moves, dual floors and distinctness become registered design-book functions.</li><li>The audit reads the declaration.</li><li>Every theme records the model version it was built with.</li></ul></div>
+    <div class="card"><h3>Decided, not yet built</h3><ul style="margin:0"><li>Moves, dual floors and distinctness become registered design-book functions.</li><li>The audit reads the declaration.</li><li>Every theme records the model version it was built with.</li></ul></div>
   </div>
 </div>
 </section>
 
-<section class="slide" data-label="Repair" data-live>
+<section class="slide" data-label="Fix" data-live>
 <div class="wrap wide">
-  <div class="eyebrow r"><span class="badge solid">Worked example</span> The proposed model, applied to one theme</div>
-  <h2 class="r">Repair the theme, keep its character: one colour changes</h2>
+  <div class="eyebrow r"><span class="badge solid">Worked example</span> The declared model, applied to one theme</div>
+  <h2 class="r">Fix the theme, keep its character: one colour changes</h2>
   <div class="grid2 r">
-    <div><p class="muted" style="margin:0 0 .4rem;font-size:.85rem"><b data-repair="name">Dracula</b> as shipped</p><pre class="specimen" id="repairBefore"></pre></div>
-    <div><p class="muted" style="margin:0 0 .4rem;font-size:.85rem">With the declared floor for comments</p><pre class="specimen" id="repairAfter"></pre></div>
+    <div><p class="muted" style="margin:0 0 .4rem;font-size:.85rem"><b data-fix="name">Dracula</b> as shipped</p><pre class="specimen" id="fixBefore"></pre></div>
+    <div><p class="muted" style="margin:0 0 .4rem;font-size:.85rem">With the declared floor for comments</p><pre class="specimen" id="fixAfter"></pre></div>
   </div>
   <div class="item-group outline r" role="list" style="margin-top:.8rem">
-    <div class="item" role="listitem"><div class="item-content"><div class="item-title">The rule: muted ink clears 4.5:1 and Lc 60 on the page, and stays quieter than body text</div><div class="item-desc" id="repairWhy"></div></div><div class="item-actions"><span class="badge warn" id="repairBadge"></span></div></div>
+    <div class="item" role="listitem"><div class="item-content"><div class="item-title">The rule: muted ink clears 4.5:1 and Lc 60 on the page, and stays quieter than body text</div><div class="item-desc" id="fixWhy"></div></div><div class="item-actions"><span class="badge warn" id="fixBadge"></span></div></div>
     <div class="item-sep" role="separator"></div>
-    <div class="item" role="listitem"><div class="item-content"><div class="item-title">What stayed</div><div class="item-desc" id="repairKept"></div></div></div>
+    <div class="item" role="listitem"><div class="item-content"><div class="item-title">What stayed</div><div class="item-desc" id="fixKept"></div></div></div>
   </div>
-  <p class="muted r cap">Computed when the deck's data was built, by the lightness search theme-book's derived moods use (<code>nearestPassing</code>): step OKLCH lightness, nearest first, hue and chroma held. A worked example of ADR 0003's proposal, not output of theme-book's CLI.</p>
+  <p class="muted r cap">Computed when the deck's data was built, by the lightness search theme-book's derived moods use (<code>nearestPassing</code>): step OKLCH lightness, nearest first, hue and chroma held. A worked example of ADR 0003, which is accepted but not yet built: not output of theme-book's CLI.</p>
 </div>
 </section>
 
@@ -465,7 +465,7 @@
     <div class="card"><h3>What to remember</h3><ul style="margin:0"><li>Read contrast in APCA as well as WCAG.</li><li>Check comments, line numbers and colour vision before you commit to a theme.</li></ul></div>
   </div>
   <div class="qrrow r live-only" style="margin-bottom:.8rem"><div class="qr" style="width:8rem"><!--QR--></div><p class="muted" style="margin:0">The full deck, its data and the explorer: scan, or open this page without <code>?live</code>.</p></div>
-  <div class="card r"><h3>Next</h3><ul style="margin:0"><li>theme-book declares its theme model once (<a href="https://github.com/flyingrobots/theme-book/blob/main/docs/topics/theme-model/README.md">the theme model</a>) and evaluates it in design-book, as ADR 0003 proposes: moves by role class, floors in WCAG and APCA, hierarchy and distinctness.</li></ul></div>
+  <div class="card r"><h3>Next</h3><ul style="margin:0"><li>theme-book declares its theme model once (<a href="https://github.com/flyingrobots/theme-book/blob/main/docs/topics/theme-model/README.md">the theme model</a>) and evaluates it in design-book, as ADR 0003 decides: moves by role class, floors in WCAG and APCA, hierarchy and distinctness.</li></ul></div>
 </div>
 </section>
 
