@@ -96,7 +96,7 @@ The tool stays deterministic, and judgement enters only as a visible edit to a f
 
 ### Approval without a prompt
 
-Approval is passing the reviewed token map to the next command, not answering a prompt. theme-book's output contract (`~/.agents/CLI_OUTPUT.md`) forbids output that changes with whether a terminal is attached, and a prompt would hang an agent. Instead each file records the SHA-256 of what it was made from, and each command refuses inputs that no longer match, as Table 4 shows.
+Approval is passing the reviewed token map to the next command, not answering a prompt. theme-book's output contract (see [the CLI reference](../topics/cli/README.md)) forbids output that changes with whether a terminal is attached, and a prompt would hang an agent. Instead each file records the SHA-256 of what it was made from, and each command refuses inputs that no longer match, as Table 4 shows.
 
 | Command | Refuses when |
 | --- | --- |

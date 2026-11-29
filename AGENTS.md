@@ -1,7 +1,9 @@
 # Working agreement
 
-The general rules — the documentation standard, the delivery loop, the issue templates — live in
-`~/.agents/AGENTS.md` and apply here. This file records only what is specific to `theme-book`.
+The delivery loop, the local gate, the two changelogs and the documentation standard are stated in
+[`CONTRIBUTING.md`](CONTRIBUTING.md), which applies here. A maintainer's private general rules also
+apply, but nothing in this repository depends on them. This file records only what is specific to
+`theme-book` and to agents working on it.
 
 ## Vocabulary
 

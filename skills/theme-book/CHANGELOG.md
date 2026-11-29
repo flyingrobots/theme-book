@@ -4,7 +4,7 @@ Changes to the **skill** specifically: the guidance an agent loads. The CLI and 
 their own entries in the [repository changelog](../../CHANGELOG.md); this file records only what
 changed about how an agent is told to use them.
 
-The skill is distributed by being synced into an agent hub (`~/.agents/skills/theme-book`), so it
+The skill is distributed by being synced into an agent hub, so it
 travels apart from the repository and needs its own history.
 
 Versions track the tool's releases.
