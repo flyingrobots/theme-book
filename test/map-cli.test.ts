@@ -157,8 +157,10 @@ describe("map: arguments", () => {
   test("--help describes map and the schema of its result", () => {
     const r = run(["map", "--help"]);
     expect(r.status).toBe(0);
-    const ids = lines(r.stdout).map((l) => l._schema.id);
-    expect(ids).toContain("parley-vous.command");
+    // Without `map`, `map --help` is the tool's help, which lists the other commands: name map.
+    const commands = lines(r.stdout).filter((l) => l._schema.id === "parley-vous.command");
+    expect(commands.map((l) => l.name)).toEqual(["map"]);
+    expect((commands[0]!.emits as { id: string }[]).map((e) => e.id)).toContain("theme-book.map.result");
   });
 });
 
