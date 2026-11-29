@@ -335,7 +335,8 @@ describe("the keyword ladder", () => {
       }
       const roleSet = new Set<string>(ROLES);
       let mapped = 0, unmapped = 0;
-      const sheet = ":root {\n" + [...names].map((n) => `  ${n}: #808080;`).join("\n") + "\n}";
+      // `body`: the example dialect's mode rules apply, and they have no `:root`.
+      const sheet = "body {\n" + [...names].map((n) => `  ${n}: #808080;`).join("\n") + "\n}";
       const { tokenMap } = ok(map(sheet, [TEST_DIALECT(), EXAMPLE_DIALECT()]));
       for (const t of tokenMap.tokens) {
         expect([seed, t.name, t.roles.length <= 1]).toEqual([seed, t.name, true]);

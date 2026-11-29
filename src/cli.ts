@@ -28,6 +28,11 @@ import pkg from "../package.json" with { type: "json" };
 import SUGGEST_SCHEMA from "../schemas/theme-book.suggest.result.schema.json" with { type: "json" };
 import THEME_SCHEMA from "../schemas/theme-book.theme.result.schema.json" with { type: "json" };
 import AUDIT_SCHEMA from "../schemas/theme-book.audit.report.schema.json" with { type: "json" };
+import MAP_SCHEMA from "../schemas/theme-book.map.result.schema.json" with { type: "json" };
+import { DialectError, readDialect, type LoadedDialect } from "./map/dialect";
+import { SHIPPED_DIALECTS } from "./map/shipped";
+import { buildTokenMap, serializeTokenMap, type TokenMap } from "./map/token-map";
+import { formatMapText, formatMapWarning, refusalDiagnostic, warningDiagnostic, warningLists } from "./map/report";
 
 const VALID_MOODS = new Set<Mood>(["neutral", "muted", "vivid", "editorial", "high-contrast", "freak", "corporate"]);
 const VALID_GENERATORS = new Set<GeneratorKind>(["oklch", "poline", "rampensau"]);
@@ -104,7 +109,44 @@ const COMMAND_SCHEMAS: Record<string, FlagSchema> = {
     valueFlags: new Set(["standard"]),
     boolFlags: new Set(["fix", "strict-borders", "charts-advisory"]),
   },
+  map: {
+    valueFlags: new Set(["dialect", "out"]),
+    boolFlags: new Set(),
+  },
 };
+
+/** A `--dialect` value that is a dialect's name names a shipped dialect; anything else is a path. */
+const DIALECT_NAME = /^[a-z0-9][a-z0-9-]*$/;
+
+/** The dialects `--dialect` names, in order: each a shipped dialect by name or a dialect file by path. */
+function loadNamedDialects(values: readonly string[]): { dialects: LoadedDialect[]; paths: string[] } {
+  const dialects: LoadedDialect[] = [];
+  const paths: string[] = [];
+  for (const value of values) {
+    if (DIALECT_NAME.test(value)) {
+      const shipped = SHIPPED_DIALECTS.find((d) => d.dialect.name === value);
+      if (shipped === undefined) {
+        const names = SHIPPED_DIALECTS.map((d) => d.dialect.name);
+        fail(`no shipped dialect is named "${value}" (${names.length === 0 ? "none ships yet" : `shipped: ${names.join(", ")}`}); give a dialect file by its path, such as ./${value}.json`);
+      }
+      dialects.push(shipped);
+      continue;
+    }
+    if (!existsSync(value)) fail(`dialect file not found: ${value}`);
+    try {
+      dialects.push(readDialect(new Uint8Array(readFileSync(value)), value));
+    } catch (e) {
+      fail(e instanceof DialectError ? e.message : `cannot read dialect ${value}: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    paths.push(value);
+  }
+  const seen = new Set<string>();
+  for (const d of dialects) {
+    if (seen.has(d.dialect.name)) fail(`two dialects are named "${d.dialect.name}"; a token map could not say which one decided a role`);
+    seen.add(d.dialect.name);
+  }
+  return { dialects, paths };
+}
 
 function parseFlags(
   args: string[],
@@ -324,6 +366,54 @@ async function interpret(command: string, args: string[], human: boolean): Promi
     };
   }
 
+  if (command === "map") {
+    const stylesheet = positionals[0];
+    if (!stylesheet) fail("map requires a <stylesheet.css> argument");
+    if (positionals.length > 1) fail(`map takes one stylesheet, and was given ${positionals.length}`);
+    const dialectValues = flags.dialect ?? [];
+    const { dialects, paths } = loadNamedDialects(dialectValues);
+    const out = getOne(flags, "out");
+    return {
+      resolved: { stylesheet, dialects: dialectValues, out: out ?? null },
+      inputs: [{ path: stylesheet, role: "stylesheet" }, ...paths.map((path) => ({ path, role: "dialect" }))],
+      run: (run) => {
+        let bytes: Buffer;
+        try {
+          bytes = run.readInput(stylesheet);
+        } catch (e) {
+          run.error({
+            code: "input.not_found",
+            problem: `no stylesheet can be read at ${stylesheet}: ${e instanceof Error ? e.message : String(e)}`,
+            remedy: "pass the path of a CSS file that exists",
+          });
+          run.end(3);
+          return;
+        }
+        const outcome = buildTokenMap({ bytes: new Uint8Array(bytes), path: stylesheet, named: dialects, shipped: SHIPPED_DIALECTS });
+        if (!outcome.ok) {
+          run.error(refusalDiagnostic(outcome.refusal, stylesheet));
+          run.end(3);
+          return;
+        }
+        for (const w of outcome.warnings) run.warning(warningDiagnostic(w));
+        const record: Record<string, unknown> = { event: "result", stylesheet };
+        if (out && !run.dryRun) {
+          try {
+            writeFileSync(out, serializeTokenMap(outcome.tokenMap), "utf8");
+          } catch (e) {
+            run.error({ code: "out.unwritable", problem: e instanceof Error ? e.message : String(e), remedy: "pass an --out path in a directory that exists and that you can write" });
+            return;
+          }
+          record.path = out;
+        } else {
+          record.token_map = plain(outcome.tokenMap);
+        }
+        record.warnings = warningLists(outcome.warnings);
+        run.result(record, RESULT("theme-book.map.result"));
+      },
+    };
+  }
+
   // audit
   const filePath = positionals[0];
   if (!filePath) fail("audit requires a <file.css|file.json> argument");
@@ -379,6 +469,13 @@ const tool = defineTool({
       effects: { reads: ["<file>"], writes: [], network: false, idempotent: true },
       emits: [{ ...RESULT("theme-book.audit.report"), schema: AUDIT_SCHEMA }],
     },
+    map: {
+      intent:
+        "Read a stylesheet and write its token map: each token's colour per mode and the role --dialect files or the keyword ladder give it. " +
+        "Errors input.not_found, input.not_css, input.no_tokens (exit 3); warnings token.unmapped, role.unfilled, token.unresolved",
+      effects: { reads: ["<stylesheet>", "<--dialect>"], writes: ["<--out>"], network: false, idempotent: true },
+      emits: [{ ...RESULT("theme-book.map.result"), schema: MAP_SCHEMA }],
+    },
   },
   retention: { count: 50 },
   // --human is 0.5.0's prose byte for byte: the renderer's text is written as it is
@@ -389,9 +486,9 @@ const tool = defineTool({
     // 0.5.0 said nothing on starting or ending; a failure shows in its own error line or in the
     // audit's [FAIL], and the exit status. The receipt is not named (documented in the CLI reference).
     if (line.event === "run" || line.event === "end") return "";
-    // Every warning is the writer's own (theme-book raises none), such as a relocated receipt;
-    // 0.5.0 had no receipt and printed nothing of the kind.
-    if (line.event === "warning") return "";
+    // map's warnings are theme-book lines; every other warning is the writer's own, such as a
+    // relocated receipt, which 0.5.0 had no receipt for and printed nothing of the kind.
+    if (line.event === "warning") return formatMapWarning(String(line.code), String(line.problem)) ?? "";
     if (line.event === "error") {
       // An output failure, such as a closed pipe: 0.5.0 printed nothing, and the exit status (4) says it.
       if (line.code === "sink.write_failed" || line.code === "sink.sidecar_failed") return "";
@@ -404,6 +501,9 @@ const tool = defineTool({
     const id = (line._schema as { id: string }).id;
     if (id === "theme-book.suggest.result") return formatSuggestText(line.suggestion as SuggestResult);
     if (id === "theme-book.audit.report") return formatAuditText(line.report as AuditReport);
+    if (id === "theme-book.map.result") {
+      return formatMapText(String(line.stylesheet), line.token_map as TokenMap | undefined, line.warnings as Record<string, string[]>, line.path as string | undefined);
+    }
     if (id === "theme-book.theme.result") {
       // As 0.5.0 printed it: the theme alone when it is on stdout (the handler writes the audit
       // to stderr), and with --out the audit, or nothing (the handler writes the note to stderr).

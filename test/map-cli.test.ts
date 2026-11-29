@@ -52,14 +52,14 @@ function lines(stream: string): Line[] {
     });
 }
 
-/** Runs the CLI in a fresh working directory holding `files`. */
-function run(args: string[], files: Record<string, string | Uint8Array> = {}) {
+/** Runs the CLI in a fresh working directory holding `files`, and reads back the files named in `readBack`. */
+function run(args: string[], files: Record<string, string | Uint8Array> = {}, readBack: string[] = []) {
   const cwd = mkdtempSync(join(tmpdir(), "theme-book-map-"));
   try {
     for (const [name, content] of Object.entries(files)) writeFileSync(join(cwd, name), content);
     const r = Bun.spawnSync([CLI, ...args], { cwd, stdout: "pipe", stderr: "pipe" });
-    const out = (name: string) => readFileSync(join(cwd, name), "utf8");
-    return { status: r.exitCode, stdout: r.stdout.toString(), stderr: r.stderr.toString(), read: out };
+    const back = Object.fromEntries(readBack.map((name) => [name, readFileSync(join(cwd, name), "utf8")]));
+    return { status: r.exitCode, stdout: r.stdout.toString(), stderr: r.stderr.toString(), files: back };
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }
@@ -90,34 +90,37 @@ describe("map: the result line", () => {
   });
 
   test("--out writes the token map, byte-identical on two runs and to the library's", () => {
-    const first = run(["map", STYLESHEET, "--dialect", DIALECT, "--out", "in.map.json"]);
-    const second = run(["map", STYLESHEET, "--dialect", DIALECT, "--out", "in.map.json"]);
+    const first = run(["map", STYLESHEET, "--dialect", DIALECT, "--out", "in.map.json"], {}, ["in.map.json"]);
+    const second = run(["map", STYLESHEET, "--dialect", DIALECT, "--out", "in.map.json"], {}, ["in.map.json"]);
     expect([first.status, second.status]).toEqual([0, 0]);
     expect(result(first.stdout).path).toBe("in.map.json");
     expect(result(first.stdout).token_map).toBeUndefined();
-    const written = first.read("in.map.json");
-    expect(second.read("in.map.json")).toBe(written);
+    const written = first.files["in.map.json"]!;
+    expect(second.files["in.map.json"]).toBe(written);
     const library = buildTokenMap({ bytes: readFileSync(STYLESHEET), path: STYLESHEET, named: [readDialect(readFileSync(DIALECT), DIALECT)], shipped: [] });
     expect(library.ok && serializeTokenMap(library.tokenMap)).toBe(written);
   });
 });
 
-describe("map: typed errors, exit 3", () => {
+// The issue asks for exit 3, but Parley-vous spec §3.4 reserves 3 for a run that never reached its
+// bootstrap line, and the writer refuses end(3) after it. These errors are reported after the
+// bootstrap line, so each is a typed error line and the run ends with 2, a reported error.
+describe("map: typed errors, exit 2", () => {
   test("input.not_found: the path names no file", () => {
     const r = run(["map", "missing.css"]);
-    expect(r.status).toBe(3);
+    expect(r.status).toBe(2);
     diagnostic(r.stderr, "error", "input.not_found");
   });
 
   test("input.not_css: the file is not CSS", () => {
     const r = run(["map", "tokens.json"], { "tokens.json": '{ "background": "#ffffff" }\n' });
-    expect(r.status).toBe(3);
+    expect(r.status).toBe(2);
     diagnostic(r.stderr, "error", "input.not_css");
   });
 
   test("input.no_tokens: no custom property has a colour value", () => {
     const r = run(["map", "layout.css"], { "layout.css": ":root { --radius: 0.5rem; }\n" });
-    expect(r.status).toBe(3);
+    expect(r.status).toBe(2);
     diagnostic(r.stderr, "error", "input.no_tokens");
   });
 });
@@ -178,7 +181,7 @@ describe("map --human", () => {
 
   test("an error is one theme-book line on stderr", () => {
     const r = run(["map", "missing.css", "--human"]);
-    expect(r.status).toBe(3);
+    expect(r.status).toBe(2);
     expect(r.stderr).toMatch(/^theme-book: .*missing\.css/);
   });
 });

@@ -4,9 +4,13 @@
  * mode, and the role the role decision gives it. Pure: the caller reads the files and hands over
  * their bytes, so the same bytes always give the same token map.
  */
-import type { ModeName, Role } from "../roles";
-import type { DecidedBy } from "./decide";
-import type { LoadedDialect, ModeRule } from "./dialect";
+import { parseCssColorExact } from "../audit";
+import { MODES, ROLES, type ModeName, type Role } from "../roles";
+import { decideRole, type DecidedBy } from "./decide";
+import { matchGlob, sha256Hex, TOKEN_NAME, type Dialect, type LoadedDialect, type ModeRule } from "./dialect";
+import { DEFAULT_MODE_RULES, modeEnvironments } from "./modes";
+import { resolveValue } from "./resolve";
+import { decodeStylesheet, parseStylesheet, StylesheetSyntaxError, type Stylesheet } from "./stylesheet";
 
 export interface TokenMapToken {
   readonly name: string;
@@ -66,13 +70,125 @@ export interface MapInput {
   readonly shipped: readonly LoadedDialect[];
 }
 
+/**
+ * Whether a resolved value is a colour: one the audit's colour parser reads. A colour outside the
+ * sRGB gamut is still a colour (the audit reports it), so only an unreadable value is refused.
+ */
+export function isColour(value: string): boolean {
+  const parsed = parseCssColorExact(value);
+  return parsed.ok || parsed.reason !== "unparseable-color";
+}
+
+/** The shipped dialect to use when none is named: the first whose `detect` tokens are all declared. */
+export function detectDialect(sheet: Stylesheet, shipped: readonly LoadedDialect[]): LoadedDialect | undefined {
+  const declared = new Set(sheet.blocks.flatMap((b) => b.declarations.map((d) => d.name)));
+  return shipped.find((s) => (s.dialect.detect ?? []).length > 0 && s.dialect.detect!.every((n) => declared.has(n)));
+}
+
+/** The mode rules `map` applies: the first dialect's that has them, or theme-book's defaults. */
+export function modeRulesFor(dialects: readonly Dialect[]): readonly ModeRule[] {
+  return dialects.find((d) => d.modes !== undefined)?.modes ?? DEFAULT_MODE_RULES;
+}
+
+/** A mode rule with its fields in the order the format lists them. */
+const ruleRecord = (r: ModeRule): ModeRule => ({ selector: r.selector, ...(r.media === undefined ? {} : { media: r.media }), applies_in: [...r.applies_in] });
+
+interface Found {
+  readonly name: string;
+  readonly colors: Partial<Record<ModeName, string>>;
+  readonly declarations: Partial<Record<ModeName, number>>;
+  readonly failures: { mode: ModeName; reason: UnresolvedReason; via?: string }[];
+}
+
 export function buildTokenMap(input: MapInput): MapOutcome {
-  void input;
-  throw new Error("not implemented");
+  let sheet: Stylesheet;
+  try {
+    sheet = parseStylesheet(decodeStylesheet(input.bytes));
+  } catch (e) {
+    if (e instanceof StylesheetSyntaxError) return { ok: false, refusal: { code: "input.not_css", reason: e.message } };
+    throw e;
+  }
+
+  const detected = input.named.length === 0 ? detectDialect(sheet, input.shipped) : undefined;
+  const applied = input.named.length > 0 ? input.named : detected === undefined ? [] : [detected];
+  const dialects = applied.map((a) => a.dialect);
+  const rules = modeRulesFor(dialects);
+  const env = modeEnvironments(sheet, rules);
+
+  // Every custom property a mode holds, in the order of its first declaration.
+  const first = new Map<string, number>();
+  for (const mode of MODES) for (const [name, d] of env[mode]) first.set(name, Math.min(first.get(name) ?? Infinity, d.order));
+  const names = [...first.keys()].sort((a, b) => first.get(a)! - first.get(b)!);
+
+  const found: Found[] = names.map((name) => {
+    const colors: Partial<Record<ModeName, string>> = {};
+    const declarations: Partial<Record<ModeName, number>> = {};
+    const failures: Found["failures"] = [];
+    for (const mode of MODES) {
+      const own = env[mode].get(name);
+      if (own === undefined) continue;
+      const r = resolveValue(own.value, (n) => env[mode].get(n)?.value, name);
+      if (r.ok && isColour(r.value)) {
+        colors[mode] = r.value;
+        declarations[mode] = own.rule;
+      } else {
+        failures.push(r.ok ? { mode, reason: "not-a-colour" } : { mode, reason: r.reason, via: r.via });
+      }
+    }
+    return { name, colors, declarations, failures };
+  });
+
+  const coloured = found.filter((f) => Object.keys(f.colors).length > 0);
+  if (coloured.length === 0) return { ok: false, refusal: { code: "input.no_tokens", declared: names.length } };
+  const listed = coloured.filter((f) => TOKEN_NAME.test(f.name));
+  const listedNames = new Set(listed.map((f) => f.name));
+
+  const extra_pairs: TokenMapExtraPair[] = [];
+  const seen = new Set<string>();
+  for (const d of dialects) {
+    for (const pair of d.extra_pairs) {
+      if (!listedNames.has(pair.surface)) continue;
+      const inks = pair.ink.includes("*") ? listed.map((f) => f.name).filter((n) => matchGlob(pair.ink, n) !== null) : listedNames.has(pair.ink) ? [pair.ink] : [];
+      for (const ink of inks) {
+        const key = JSON.stringify([ink, pair.surface, pair.kind]);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        extra_pairs.push({ ink, surface: pair.surface, kind: pair.kind, declared_by: d.name });
+      }
+    }
+  }
+  const inPairs = new Set(extra_pairs.flatMap((p) => [p.ink, p.surface]));
+
+  const tokens: TokenMapToken[] = [];
+  const warnings: MapWarning[] = [];
+  const filled = new Set<Role>();
+  for (const f of found) {
+    if (f.failures.length > 0) warnings.push({ code: "token.unresolved", token: f.name, failures: f.failures });
+    if (Object.keys(f.colors).length === 0) continue;
+    if (!listedNames.has(f.name)) {
+      warnings.push({ code: "token.unmapped", token: f.name, unlistable: true });
+      continue;
+    }
+    const decision = decideRole(f.name, dialects);
+    if (decision !== null) filled.add(decision.role);
+    else if (!inPairs.has(f.name)) warnings.push({ code: "token.unmapped", token: f.name, unlistable: false });
+    tokens.push({ name: f.name, colors: f.colors, declarations: f.declarations, roles: decision === null ? [] : [{ role: decision.role, decided_by: decision.decided_by }] });
+  }
+  for (const role of ROLES) if (!filled.has(role)) warnings.push({ code: "role.unfilled", role });
+
+  const tokenMap: TokenMap = {
+    _schema: { id: "theme-book.token-map", version: "1.0.0" },
+    stylesheet: { ...(input.path === undefined ? {} : { path: input.path }), sha256: sha256Hex(input.bytes) },
+    dialects: applied.map((a) => ({ name: a.dialect.name, sha256: a.sha256 })),
+    modes: MODES.filter((m) => tokens.some((t) => t.colors[m] !== undefined)),
+    mode_rules: rules.map(ruleRecord),
+    tokens,
+    extra_pairs,
+  };
+  return { ok: true, tokenMap, warnings };
 }
 
 /** A token map as `map` writes it: two-space JSON with a final newline. */
 export function serializeTokenMap(map: TokenMap): string {
-  void map;
-  throw new Error("not implemented");
+  return JSON.stringify(map, null, 2) + "\n";
 }
