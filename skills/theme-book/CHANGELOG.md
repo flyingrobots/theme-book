@@ -11,6 +11,8 @@ Versions track the tool's releases.
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-11-28
+
 ### Changed
 
 - The CLI's output is Parley-vous JSON Lines by default; the skill says to parse the result line
