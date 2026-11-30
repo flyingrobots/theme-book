@@ -113,15 +113,18 @@ Every stage writes Parley-vous JSON Lines like the rest of the CLI, with `--huma
 
 | Code | Kind | When |
 | --- | --- | --- |
-| `input.not_found` | Error, exit `3` | The path names no file |
-| `input.not_css` | Error, exit `3` | The file is not CSS |
-| `input.no_tokens` | Error, exit `3` | The file holds no custom property with a colour value |
+| `input.not_found` | Error, exit `2` | The path names no file |
+| `input.not_css` | Error, exit `2` | The file is not CSS |
+| `input.no_tokens` | Error, exit `2` | The file holds no custom property with a colour value |
+| `block.unmapped` | Warning | A block that declares colour tokens but that no mode rule matches, so its tokens are not read (added in flyingrobots/theme-book#69) |
 | `token.unmapped` | Warning | A token in the file that no dialect or keyword gave a role |
 | `role.unfilled` | Warning | A role theme-book's model needs that no token in the file fills |
 | `role.conflict` | Error at `import`, exit `3` | Two tokens fill one role with different colours in the same mode; the token map must give one of them another role or carry it as an extra token |
 | `token.unresolved` | Warning | A token whose value does not resolve to a colour (an unresolved or cyclic `var()`, or not a colour at all) |
 
 _Table 5. The typed errors and warnings of stages 1 and 3. Too many tokens and too few both warn, by name, rather than failing; a role that would hold two colours at once fails before any work is done._
+
+The three `input.*` errors exit `2`, not `3` as this table first said, because Parley-vous spec §3.4 keeps `3` for a run that never reached its bootstrap line, and `map` finds these after it (amended in flyingrobots/theme-book#69).
 
 The codes are part of the contract: each is in the schema of the line that carries it.
 

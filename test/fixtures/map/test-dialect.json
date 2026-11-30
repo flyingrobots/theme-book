@@ -1,0 +1,11 @@
+{
+  "_schema": { "id": "theme-book.dialect", "version": "1.0.0" },
+  "name": "tb-test",
+  "description": "A minimal dialect for the tests: two exact names, one pattern, and a token to detect it by.",
+  "detect": ["--tb-test-page"],
+  "names": {
+    "--tb-test-page": "tb.page",
+    "--c1": "tb.chart.1"
+  },
+  "patterns": [{ "glob": "--series-*", "role": "tb.chart.*" }]
+}

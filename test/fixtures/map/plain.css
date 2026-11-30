@@ -1,0 +1,20 @@
+/* The notes theme of schemas/examples/stylesheet.example.css again, in a plain vocabulary that the
+   keyword ladder reads, with its dark mode in a prefers-color-scheme block. */
+:root {
+  --bg: #fbf7f0;
+  --fg: #2b2622;
+  --accent: #b4553b;
+  --accent-fg: #ffffff;
+  --link: var(--accent);
+  --c1: #3b7f8a;
+  --radius: 0.5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1d1a17;
+    --fg: #e6ded3;
+    --accent: #e08a6f;
+    --c1: #7cc3cc;
+  }
+}

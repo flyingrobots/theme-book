@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flyingrobots.dev/theme-book/schemas/theme-book.map.result/1.0.0",
+  "title": "theme-book.map.result",
+  "type": "object",
+  "required": [
+    "event",
+    "t",
+    "seq",
+    "run",
+    "stylesheet",
+    "warnings",
+    "_schema"
+  ],
+  "properties": {
+    "event": {
+      "const": "result"
+    },
+    "t": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "run": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stylesheet": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The stylesheet path `map` was given."
+    },
+    "token_map": {
+      "type": "object",
+      "description": "The token map, a `theme-book.token-map` 1.0.0 document (schemas/theme-book.token-map.schema.json), when no --out was given."
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The file the token map was written to, with --out."
+    },
+    "warnings": {
+      "type": "object",
+      "description": "What `map` could not map, by warning code: the same names its warning lines carry, one line each. An empty list is a code with nothing to report.",
+      "required": [
+        "block.unmapped",
+        "token.unmapped",
+        "role.unfilled",
+        "token.unresolved"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "block.unmapped": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Blocks that declare colour tokens but match no mode rule, by selector list (after `@media <query>` when inside one); their tokens are not read."
+        },
+        "token.unmapped": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Tokens with a colour that no dialect or keyword gave a role and no extra pair names, and tokens whose names the token map cannot list."
+        },
+        "role.unfilled": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Roles of theme-book's model that no token fills."
+        },
+        "token.unresolved": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Tokens whose value does not resolve to a colour in a mode: an unresolved or cyclic var(), or not a colour at all."
+        }
+      }
+    },
+    "_schema": {
+      "type": "object",
+      "required": [
+        "id",
+        "version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "const": "theme-book.map.result"
+        },
+        "version": {
+          "const": "1.0.0"
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "required": [
+        "token_map"
+      ],
+      "not": {
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "required": [
+        "path"
+      ],
+      "not": {
+        "required": [
+          "token_map"
+        ]
+      }
+    }
+  ],
+  "description": "The answer of `theme-book map`: a stylesheet's token map, inline or as the path it was written to, and what could not be mapped. Its errors are `parley-vous.error` lines with code `input.not_found`, `input.not_css` or `input.no_tokens` (exit 2); its warnings are `parley-vous.warning` lines with code `block.unmapped`, `token.unmapped`, `role.unfilled` or `token.unresolved`."
+}

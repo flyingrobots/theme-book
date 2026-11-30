@@ -2,7 +2,7 @@
 
 [ADR 0001](../../adr/0001-map-any-stylesheet-onto-theme-book-roles.md) brings any stylesheet into theme-book through three JSON files: a dialect, a token map and a role file. This page describes every field of each. Each format has a JSON Schema under [`schemas/`](../../../schemas), at version `1.0.0` and versioned on its own, and a valid example under [`schemas/examples/`](../../../schemas/examples). The words used here are defined in [`GLOSSARY.md`](../../../GLOSSARY.md).
 
-No command reads or writes these files yet. `map` (flyingrobots/theme-book#46), `import` (flyingrobots/theme-book#49) and `export` (flyingrobots/theme-book#52) are the first.
+`theme-book map` reads dialects and writes token maps ([the CLI reference](../cli/README.md#map-a-stylesheet-onto-roles)). Nothing reads a token map or a role file yet: `import` (flyingrobots/theme-book#49) and `export` (flyingrobots/theme-book#52) will.
 
 | File | Says | Written by | Read by | Bound to |
 | --- | --- | --- | --- | --- |
