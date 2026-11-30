@@ -54,7 +54,7 @@ Table 2 says what changes in each part of the engine.
 | Derived moods' accents | `darkOf`: one move for the whole palette toward `BAND_L`, with the light-to-dark settings, then lifted until it clears the dark floor | `lightOf`: one move for the whole palette toward `BAND_L_LIGHT`, with dark-to-light settings fitted on their own, then darkened until it clears the light floor |
 | Derived moods' surfaces | The dark page takes the light ink's hue at about OKLCH L 0.24 | A dark-to-light surface rule, fitted on its own; its first candidate is the light page taking the dark ink's hue |
 | Contrast | A floor in each mode | A floor in each mode, unchanged |
-| The recipe | Records `polarity: light` | Records `polarity: dark`, so a replay builds the same theme |
+| The recipe | Writes no `polarity`: a recipe without it reads as light, so a light-based recipe is unchanged | Records `polarity: "dark"`, and its command `--polarity dark`, so a replay builds the same theme |
 
 _Table 2. The engine with either base polarity. Each direction has its own rules, and nothing about contrast changes._
 
