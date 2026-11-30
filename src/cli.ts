@@ -275,7 +275,8 @@ async function interpret(command: string, args: string[], human: boolean): Promi
     if (standard && !VALID_STANDARDS.has(standard as AuditStandard)) fail(`invalid --standard "${standard}"`);
     seeds.forEach(readableColour);
     const hex = booleans.has("hex"), native = booleans.has("native"), audit = booleans.has("audit"), cvdSafe = booleans.has("cvd-safe");
-    if (cvdSafe && (mood === "freak" || mood === "corporate")) fail(cvdSafeRefusal(mood));
+    const cvdSafeRefused = cvdSafe ? cvdSafeRefusal(mood, preset) : undefined;
+    if (cvdSafeRefused) fail(cvdSafeRefused);
     const out = getOne(flags, "out");
     // The theme is built here, before the bootstrap line, so that an extension's failure is a
     // usage error (exit 3). Every other input was checked above, so any other throw is the

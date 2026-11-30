@@ -333,7 +333,8 @@ export interface DistinctnessCheck {
   /** The chart tokens measured, in order. */
   tokens: string[];
   unverifiedTokens: string[];
-  closest: DistinctPair;
+  /** The closest measured pair; null when fewer than two chart colours could be measured. */
+  closest: DistinctPair | null;
   /** Every pair closer than the floor. */
   belowFloor: DistinctPair[];
   pass: boolean;
@@ -1020,8 +1021,9 @@ function parseMaybeErrorToken(raw: string): ParsedColorResult | { ok: false; raw
 }
 
 /**
- * Theme model rule D1 per mode and vision. A mode with fewer than two chart colours measured has no
- * checks: there is no pair to tell apart.
+ * Theme model rule D1 per mode and vision. A mode with fewer than two chart colours measured and
+ * none unverified has no checks: there is no pair to tell apart. One with unverified chart colours
+ * always has checks, so a strict audit can report them.
  */
 function evaluateDistinctness(
   charts: Record<"light" | "dark", { measured: Array<{ token: string; rgb: SrgbColor }>; unverified: string[] }>,
@@ -1032,14 +1034,16 @@ function evaluateDistinctness(
     const { measured, unverified } = charts[mode];
     for (const vision of VISIONS) {
       const { closest, belowFloor } = measureDistinctness(measured, vision);
-      if (!closest) continue;
+      // No pair to measure: skip the mode, unless chart colours went unmeasured, which a strict
+      // audit must report as incomplete rather than pass silently.
+      if (!closest && unverified.length === 0) continue;
       checks.push({
         mode,
         vision,
         required,
         tokens: measured.map((c) => c.token),
         unverifiedTokens: unverified,
-        closest,
+        closest: closest ?? null,
         belowFloor,
         pass: belowFloor.length === 0,
       });

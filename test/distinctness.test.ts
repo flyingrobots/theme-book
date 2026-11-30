@@ -213,7 +213,7 @@ describe("the audit checks chart distinctness", () => {
     // distances move by well under 0.001 for half a level).
     const others = ["#c0504d", "#63774a", "#0072b2", "#cc79a7"].map((hex, i) => ({ token: `chart-${i + 1}`, rgb: srgb(hex) }));
     const expected = measureDistinctness([...others, { token: "chart-5", rgb: composited.rgb }], "typical").closest!;
-    const got = report.distinctness.checks.find((c) => c.mode === "light" && c.vision === "typical")!.closest;
+    const got = report.distinctness.checks.find((c) => c.mode === "light" && c.vision === "typical")!.closest!;
     expect([got.a, got.b]).toEqual([expected.a, expected.b]);
     expect(got.distance).toBeCloseTo(expected.distance, 2);
   });
@@ -236,7 +236,7 @@ describe("chartDiagnostics reports distinctness per vision", () => {
               const check = checks.find((c) => c.mode === mode && c.vision === vision);
               expect(check, `${seed} ${mood} ${generator} ${mode} ${vision} has a check`).toBeDefined();
               expect(Number.isFinite(diag[vision])).toBe(true);
-              expect(diag[vision], `${seed} ${mood} ${generator} ${mode} ${vision}`).toBeCloseTo(check!.closest.distance, 3);
+              expect(diag[vision], `${seed} ${mood} ${generator} ${mode} ${vision}`).toBeCloseTo(check!.closest!.distance, 3);
               witnesses++;
             }
             // Tritanopia is reported as a measure only; the audit does not check it (rule D1 does not declare it).
@@ -260,7 +260,7 @@ describe("chartDiagnostics reports distinctness per vision", () => {
 
 /** The closest distance among a mode's emitted chart colours under each of rule D1's visions, as the audit measures it. */
 function worstD1(built: ReturnType<typeof buildThemeBook>, mode: "light" | "dark"): number {
-  return Math.min(...built.audit.distinctness.checks.filter((c) => c.mode === mode).map((c) => c.closest.distance));
+  return Math.min(...built.audit.distinctness.checks.filter((c) => c.mode === mode).map((c) => c.closest!.distance));
 }
 
 describe("CVD-safe charts (--cvd-safe)", () => {
@@ -288,13 +288,14 @@ describe("CVD-safe charts (--cvd-safe)", () => {
     }
   });
 
-  test("every classic mood, generator and preset keeps D1 with --cvd-safe, and every chart colour clears 3:1 and APCA Lc 45 on its page", () => {
+  test("every classic mood, generator and preset with chart colours keeps D1 with --cvd-safe, and every chart colour clears 3:1 and APCA Lc 45 on its page", () => {
     let witnesses = 0;
     // Two seeds (one hued, one achromatic) keep this under a second; chart selection does not depend on the preset, the audit does.
     for (const seeds of [["#dc2626"], ["#000000"]]) {
       for (const mood of CLASSIC) {
         for (const generator of GENERATORS) {
-          for (const preset of ["shadcn", "semantic", "slide-deck"] as const) {
+          // The presets with chart colours; semantic has none and refuses --cvd-safe.
+          for (const preset of ["shadcn", "slide-deck"] as const) {
             const built = buildThemeBook({ seeds, preset, mood, generator, cvdSafe: true });
             const name = `${seeds[0]} ${mood} ${generator} ${preset}`;
             expect(built.audit.distinctness.failed, `${name}: distinctness`).toBe(0);

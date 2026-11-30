@@ -248,9 +248,14 @@ function buildRecipeCommand(opts: {
   return parts.join(" ");
 }
 
-/** Why a derived mood refuses CVD-safe charts: its chart colours are its own palette's. */
-export function cvdSafeRefusal(mood: Mood): string {
-  return `--cvd-safe applies to the classic moods; --mood ${mood} keeps its palette's own chart colours`;
+/**
+ * Why a build refuses CVD-safe charts, or undefined when it may have them: a derived mood's chart
+ * colours are its own palette's, and the semantic preset has no chart colours.
+ */
+export function cvdSafeRefusal(mood: Mood, preset: ThemePreset): string | undefined {
+  if (isDerived(mood)) return `--cvd-safe applies to the classic moods; --mood ${mood} keeps its palette's own chart colours`;
+  if (preset === "semantic") return "--cvd-safe chooses chart colours, and --preset semantic has none";
+  return undefined;
 }
 
 export function resolveEffectiveStandard(mood: Mood, explicit?: AuditStandard): AuditStandard {
@@ -496,7 +501,8 @@ export function buildThemeBook(opts: ThemeBuildOptions): BuiltTheme {
     throw new Error(`the ${opts.mood} mood has rules for the shadcn preset only, not "${opts.preset}"`);
   }
   const standard = resolveEffectiveStandard(opts.mood, opts.standard);
-  if (opts.cvdSafe && isDerived(opts.mood)) throw new Error(cvdSafeRefusal(opts.mood));
+  const refusal = opts.cvdSafe ? cvdSafeRefusal(opts.mood, opts.preset) : undefined;
+  if (refusal) throw new Error(refusal);
   const pools = generatePools(opts.seeds, opts.mood, opts.generator, standard, opts.cvdSafe ?? false);
   const profile = MOOD_PROFILES[opts.mood];
   const isAchromatic = pools.seedOklch[0]!.c < 0.015;

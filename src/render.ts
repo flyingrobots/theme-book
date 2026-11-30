@@ -149,7 +149,7 @@ export function formatAuditText(report: AuditReport): string {
     );
     for (const c of distinctness.checks) {
       const where = `(${c.mode} \u00b7 ${c.vision})`;
-      if (c.pass) {
+      if (c.pass && c.closest) {
         lines.push(`[PASS] ${where} closest: ${c.closest.a} and ${c.closest.b}, OKLab ${c.closest.distance.toFixed(3)} apart`);
       } else {
         for (const p of c.belowFloor) {
