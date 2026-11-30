@@ -7,9 +7,9 @@ import type { ModeRule } from "./dialect";
 import { collapseWhitespace, type RuleBlock, type Stylesheet } from "./stylesheet";
 
 /**
- * theme-book's own mode rules, used when no dialect applied has any: `:root` in both modes, with
- * a dark (or light) override by `prefers-color-scheme`, by a `.dark` or `.light` class or by a
- * `data-theme` attribute.
+ * theme-book's own mode rules, used when no dialect applied has any: `:root` (or `html`) in both
+ * modes, with a dark (or light) override by `prefers-color-scheme`, by a `.dark` or `.light` class
+ * (alone or on `:root` or `html`), or by a `data-theme` or `data-mode` attribute.
  */
 export const DEFAULT_MODE_RULES: readonly ModeRule[] = [
   { selector: ":root", applies_in: ["light", "dark"] },
@@ -19,6 +19,17 @@ export const DEFAULT_MODE_RULES: readonly ModeRule[] = [
   { selector: ".dark", applies_in: ["dark"] },
   { selector: '[data-theme="light"]', applies_in: ["light"] },
   { selector: '[data-theme="dark"]', applies_in: ["dark"] },
+  // The forms the audit also reads (src/audit.ts, classifyCssSelector), so that map and audit agree
+  // on the same stylesheet. Added after the first seven, so their positions do not move.
+  { selector: "html", applies_in: ["light", "dark"] },
+  { selector: "html", media: "(prefers-color-scheme: light)", applies_in: ["light"] },
+  { selector: "html", media: "(prefers-color-scheme: dark)", applies_in: ["dark"] },
+  { selector: ":root.light", applies_in: ["light"] },
+  { selector: ":root.dark", applies_in: ["dark"] },
+  { selector: "html.light", applies_in: ["light"] },
+  { selector: "html.dark", applies_in: ["dark"] },
+  { selector: '[data-mode="light"]', applies_in: ["light"] },
+  { selector: '[data-mode="dark"]', applies_in: ["dark"] },
 ];
 
 /** A media query as a mode rule compares it: whitespace collapsed, none inside parentheses or before a colon. */

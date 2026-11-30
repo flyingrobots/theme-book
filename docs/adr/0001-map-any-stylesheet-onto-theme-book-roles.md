@@ -116,6 +116,7 @@ Every stage writes Parley-vous JSON Lines like the rest of the CLI, with `--huma
 | `input.not_found` | Error, exit `2` | The path names no file |
 | `input.not_css` | Error, exit `2` | The file is not CSS |
 | `input.no_tokens` | Error, exit `2` | The file holds no custom property with a colour value |
+| `block.unmapped` | Warning | A block that declares colour tokens but that no mode rule matches, so its tokens are not read (added in flyingrobots/theme-book#69) |
 | `token.unmapped` | Warning | A token in the file that no dialect or keyword gave a role |
 | `role.unfilled` | Warning | A role theme-book's model needs that no token in the file fills |
 | `role.conflict` | Error at `import`, exit `3` | Two tokens fill one role with different colours in the same mode; the token map must give one of them another role or carry it as an extra token |

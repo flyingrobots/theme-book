@@ -8,7 +8,7 @@ import { parseCssColorExact } from "../audit";
 import { MODES, ROLES, type ModeName, type Role } from "../roles";
 import { decideRole, type DecidedBy } from "./decide";
 import { matchGlob, sha256Hex, TOKEN_NAME, type Dialect, type LoadedDialect, type ModeRule } from "./dialect";
-import { DEFAULT_MODE_RULES, modeEnvironments } from "./modes";
+import { DEFAULT_MODE_RULES, matchModeRule, modeEnvironments, type ModeEnvironments } from "./modes";
 import { resolveValue } from "./resolve";
 import { decodeStylesheet, parseStylesheet, StylesheetSyntaxError, type Stylesheet } from "./stylesheet";
 
@@ -113,6 +113,31 @@ interface Found {
   readonly failures: { mode: ModeName; reason: UnresolvedReason; via?: string }[];
 }
 
+/**
+ * Each block that declares colour tokens but matches no mode rule: its tokens are not read, so
+ * it is reported rather than dropped. A value counts as a colour when it resolves to one against
+ * either mode's properties.
+ */
+function unmappedBlocks(sheet: Stylesheet, rules: readonly ModeRule[], env: ModeEnvironments): MapWarning[] {
+  const found: { order: number; warning: MapWarning }[] = [];
+  for (const block of sheet.blocks) {
+    if (matchModeRule(block, rules) !== null) continue;
+    const colourTokens = block.declarations
+      .filter((d) => MODES.some((m) => {
+        const r = resolveValue(d.value, (n) => env[m].get(n)?.value);
+        return r.ok && isColour(r.value);
+      }))
+      .map((d) => d.name);
+    if (colourTokens.length === 0) continue;
+    found.push({
+      order: block.declarations[0]!.order,
+      warning: { code: "block.unmapped", selector: block.selectors.join(", "), media: block.media, tokens: [...new Set(colourTokens)] },
+    });
+  }
+  // Blocks close inside out; report them in stylesheet order, by their first declaration.
+  return found.sort((x, y) => x.order - y.order).map((f) => f.warning);
+}
+
 export function buildTokenMap(input: MapInput): MapOutcome {
   let sheet: Stylesheet;
   try {
@@ -154,6 +179,9 @@ export function buildTokenMap(input: MapInput): MapOutcome {
   const coloured = found.filter((f) => Object.keys(f.colors).length > 0);
   if (coloured.length === 0) return { ok: false, refusal: { code: "input.no_tokens", declared: names.length } };
   const listed = coloured.filter((f) => TOKEN_NAME.test(f.name));
+  if (listed.length === 0) {
+    return { ok: false, refusal: { code: "input.no_tokens", declared: names.length, unlistable: coloured.map((f) => f.name) } };
+  }
   const listedNames = new Set(listed.map((f) => f.name));
 
   const extra_pairs: TokenMapExtraPair[] = [];
@@ -173,7 +201,7 @@ export function buildTokenMap(input: MapInput): MapOutcome {
   const inPairs = new Set(extra_pairs.flatMap((p) => [p.ink, p.surface]));
 
   const tokens: TokenMapToken[] = [];
-  const warnings: MapWarning[] = [];
+  const warnings: MapWarning[] = [...unmappedBlocks(sheet, rules, env)];
   const filled = new Set<Role>();
   for (const f of found) {
     if (f.failures.length > 0) warnings.push({ code: "token.unresolved", token: f.name, failures: f.failures });

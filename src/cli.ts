@@ -386,13 +386,13 @@ async function interpret(command: string, args: string[], human: boolean): Promi
             problem: `no stylesheet can be read at ${stylesheet}: ${e instanceof Error ? e.message : String(e)}`,
             remedy: "pass the path of a CSS file that exists",
           });
-          run.end(3);
+          // A reported error ends the run with 2 (Parley-vous spec §3.4 keeps 3 for startup).
           return;
         }
         const outcome = buildTokenMap({ bytes: new Uint8Array(bytes), path: stylesheet, named: dialects, shipped: SHIPPED_DIALECTS });
         if (!outcome.ok) {
           run.error(refusalDiagnostic(outcome.refusal, stylesheet));
-          run.end(3);
+          // A reported error ends the run with 2 (Parley-vous spec §3.4 keeps 3 for startup).
           return;
         }
         for (const w of outcome.warnings) run.warning(warningDiagnostic(w));

@@ -20,11 +20,13 @@ export function refusalDiagnostic(refusal: MapRefusal, path: string): MapDiagnos
     case "input.no_tokens":
       return {
         code: refusal.code,
-        problem: refusal.declared === 0
+        problem: refusal.unlistable !== undefined
+          ? `${path} has colour tokens only under names the token map cannot list (${refusal.unlistable.join(", ")}): it lists ASCII letters, digits, _ and - only`
+          : refusal.declared === 0
           ? `${path} declares no custom property in a block the mode rules match`
           : `none of the ${refusal.declared} custom properties ${path} declares in a mode block resolves to a colour`,
         remedy: "pass a stylesheet whose theme is in custom properties, or a --dialect whose mode rules name its blocks",
-        detail: { declared: refusal.declared },
+        detail: { declared: refusal.declared, ...(refusal.unlistable === undefined ? {} : { unlistable: refusal.unlistable }) },
       };
     default: {
       const never: never = refusal;

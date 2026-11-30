@@ -293,8 +293,8 @@ _Listing 9. What Listing 8 prints: the warning on stderr, then the table on stdo
 `map` works in four steps, each a fixed rule, so the same stylesheet and dialects always give the same token map, byte for byte:
 
 1. **Read the blocks.** Every style rule's selector list and custom properties, with the one `@media` it is inside. `@layer` and `@supports` are looked through. A rule inside any other at-rule (`@container`, `@keyframes`), inside a second `@media`, or nested inside another rule is never a mode block.
-2. **Find the modes.** A mode rule matches a block whose selector list contains its `selector`, as written apart from whitespace, inside its `media` query when it has one and outside any `@media` when it has none. The first rule that matches decides. The rules come from the first dialect applied that has `modes`, or else theme-book's defaults (Table 9). In each mode, a later declaration overrides an earlier one, as in the cascade.
-3. **Resolve.** Each token's value is resolved in each mode: every `var()` is replaced by the value it names in that mode, or by its fallback when that is not declared or does not resolve; a cycle is refused, fallback or not. A token whose resolved value is a colour the audit's parser reads is listed, with its colour and its declaring block in each mode.
+2. **Find the modes.** A mode rule matches a block whose selector list contains its `selector`, as written apart from whitespace, inside its `media` query when it has one and outside any `@media` when it has none. The first rule that matches decides. The rules come from the first dialect applied that has `modes`, or else theme-book's defaults (Table 9). A block that declares colour tokens but matches no rule is not read, and is reported as `block.unmapped`. In each mode, a later declaration overrides an earlier one, as in the cascade.
+3. **Resolve.** Each token's value is resolved in each mode: every `var()` is replaced by the value it names in that mode, or by its fallback when that is not declared, does not resolve, or is in a `var()` cycle. A token in a cycle is itself refused, fallback or not, as CSS makes every member of a cycle invalid (css-variables-1 §2.3). A token whose resolved value is a colour the audit's parser reads is listed, with its colour and its declaring block in each mode.
 4. **Decide the role**, first match wins: each dialect named with `--dialect`, in order, by its exact `names` and then its `patterns`; with none named, the shipped dialect whose `detect` tokens the stylesheet all declares; then the keyword ladder (Table 10). A token gets at most one role.
 
 | Position | Selector | Media | Applies in |
@@ -306,8 +306,17 @@ _Listing 9. What Listing 8 prints: the warning on stderr, then the table on stdo
 | 4 | `.dark` | | dark |
 | 5 | `[data-theme="light"]` | | light |
 | 6 | `[data-theme="dark"]` | | dark |
+| 7 | `html` | | light, dark |
+| 8 | `html` | `(prefers-color-scheme: light)` | light |
+| 9 | `html` | `(prefers-color-scheme: dark)` | dark |
+| 10 | `:root.light` | | light |
+| 11 | `:root.dark` | | dark |
+| 12 | `html.light` | | light |
+| 13 | `html.dark` | | dark |
+| 14 | `[data-mode="light"]` | | light |
+| 15 | `[data-mode="dark"]` | | dark |
 
-_Table 9. theme-book's default mode rules. A token map records the mode rules it used, so a token's `declarations` point at a row of this table when no dialect had mode rules. An Obsidian theme's `.theme-light` and `.theme-dark` are not among them: name a dialect with mode rules for them._
+_Table 9. theme-book's default mode rules. Rows 7 to 15 are the forms the audit also reads, so `map` and `audit` agree on which blocks hold a mode. A token map records the mode rules it used, so a token's `declarations` point at a row of this table when no dialect had mode rules. An Obsidian theme's `.theme-light` and `.theme-dark` are not among them: name a dialect with mode rules for them._
 
 | Rung | The name's words include | Role | `decided_by.keyword` |
 | --- | --- | --- | --- |
@@ -323,7 +332,8 @@ _Table 10. The keyword ladder. A name's words are what is left between `-`, `_` 
 | --- | --- | --- | --- |
 | `input.not_found` | Error | No file can be read at the path | `2` |
 | `input.not_css` | Error | The file is not CSS: not UTF-8 text, a brace, string or comment that never closes, a block with nothing before its `{`, or text outside any rule | `2` |
-| `input.no_tokens` | Error | No custom property in a mode block resolves to a colour | `2` |
+| `input.no_tokens` | Error | No custom property in a mode block resolves to a colour, or the only ones that do have names the token map cannot list (`detail.unlistable`) | `2` |
+| `block.unmapped` | Warning | A block that declares colour tokens but matches no mode rule, so they are not read: a component's `.card`, or a dark mode under `@media screen and (prefers-color-scheme: dark)` (`detail.selector`, `detail.media`, `detail.tokens`) | `0` |
 | `token.unmapped` | Warning | A listed token that no dialect or keyword gave a role and no extra pair names (`detail.token`), or a token with a colour whose name the token map cannot list (`detail.unlistable`) | `0` |
 | `role.unfilled` | Warning | A role no token fills (`detail.role`), one line for each | `0` |
 | `token.unresolved` | Warning | A token whose value does not resolve to a colour in a mode: an undeclared `var()`, a cycle, or not a colour at all, such as `--radius: 0.5rem` (`detail.token`, and `detail.failures`, each mode with its reason) | `0` |
