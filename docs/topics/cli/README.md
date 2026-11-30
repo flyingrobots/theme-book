@@ -237,6 +237,7 @@ Each command takes the options in Table 8, and every command but `eval` also tak
 | `theme` | `--format` | `css` (default), `json`, `w3-tokens`, `svg` | The rendered theme's format. |
 | `theme` | `--hex` | flag | Emit hex instead of `oklch()`. |
 | `theme` | `--native` | flag | Emit design-book's native CSS, with `var()` references and `color-mix()`, instead of resolved colors. |
+| `theme` | `--cvd-safe` | flag | Choose [CVD-safe charts](../../../GLOSSARY.md): chart colours that stay at least OKLab 0.05 apart under typical vision, deuteranopia and protanopia (theme model rule D1), spread in lightness as well as hue, each still clearing 3:1 and APCA Lc 45 on its page. The recipe records it. Classic moods only: `--mood corporate` and `--mood freak` refuse it (exit `3`). See [chart distinctness](../contrast-auditing/README.md#chart-distinctness). |
 | `theme` | `--audit` | flag | Audit the built theme; the result line carries the report, and a failing or incomplete audit sets the exit status (`1`, `5`). |
 | `theme` | `--out <path>` | a file path | Write the theme to the file; the result line carries the `path` instead of the `text`. A path that cannot be written is an `out.unwritable` error (exit `2`). |
 | `theme` | `--book <path>` | a book extension module | Change the preset's rules; see [Extend a preset with your own rules](#extend-a-preset-with-your-own-rules). |

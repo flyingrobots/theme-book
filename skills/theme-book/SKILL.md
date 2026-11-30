@@ -47,6 +47,7 @@ Options:
 - `--format css|json|w3-tokens|svg` (`json` includes full rule expressions, `chartDiagnostics`, and a versioned `recipe`)
 - `--hex` (emit hex) or `--native` (emit Design Book's native CSS `var()`/`color-mix()`)
 - `--audit` (run serialized-output verification and exit `0` pass, `1` fail or `5` incomplete)
+- `--cvd-safe` (CVD-safe charts: `chart-1..5` spread in lightness as well as hue so every pair stays at least OKLab 0.05 apart under typical vision, deuteranopia and protanopia, each still clearing 3:1 and APCA Lc 45; recorded in the recipe; classic moods only). Use it for any theme whose charts people must tell apart.
 - `--out <path>`
 - `--book <extension.ts>` and `--book-sha256 <hex>` (a site's rule overrides; see section 5)
 
@@ -88,7 +89,7 @@ theme-book audit path/to/tokens.css --standard apca --fix --strict-borders --hum
 theme-book audit path/to/tokens.css --strict-distinctness
 ```
 
-The report's `distinctness` checks say whether `chart-1` to `chart-5` stay at least OKLab 0.05 apart with typical vision and with simulated deuteranopia and protanopia (theme model rule D1). They are advisory unless `--strict-distinctness` is given; read them before handing over a theme with charts, because many built themes have chart colours that merge under deuteranopia.
+The report's `distinctness` checks say whether `chart-1` to `chart-5` stay at least OKLab 0.05 apart with typical vision and with simulated deuteranopia and protanopia (theme model rule D1). They are advisory unless `--strict-distinctness` is given; read them before handing over a theme with charts, because many built themes have chart colours that merge under deuteranopia. Rebuild with `theme --cvd-safe` to fix that. `chartDiagnostics.<mode>.distinctness` also reports tritanopia, as a measure only.
 
 Output is Parley-vous JSON Lines by default: a bootstrap line, one `theme-book.audit.report` result line (`theme-book.suggest.result` for `suggest`, `theme-book.theme.result` for `theme`, whose `text` holds the rendered theme), and `end`. Parse lines, never prose; pass `--human` for prose. To write a theme into a file, pass `--out <path>`; never redirect stdout. Without `--human`, `theme-book theme … > tokens.css` writes JSON Lines into the file and still exits `0`. `theme-book --schema` prints every schema. `--help` lists no options: the options are in `docs/topics/cli` in the theme-book repository (`suggest` also takes `--surface <color>`, `--polarity light|dark` for the default surface, and `--count <n>`).
 
