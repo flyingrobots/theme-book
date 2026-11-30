@@ -19,6 +19,7 @@ import {
   type Vision,
 } from "../src/distinctness";
 import type { GeneratorKind, Mood } from "../src/palette";
+import { renderThemeOutput } from "../src/render";
 
 const ROOT = resolve(import.meta.dir, "..");
 const FIXTURE = join(ROOT, "test", "fixtures", "chart-distinctness.css");
@@ -56,6 +57,17 @@ describe("simulateVision", () => {
     }
   });
 
+  test("tritanopia, a diagnostic only, applies Machado's full-severity tritanopia matrix the same way", () => {
+    // Oracle: Machado et al. (2009), tritanopia at severity 1.0. Columns: (1.255528, -0.078411,
+    // 0.004733), (-0.076749, 0.930809, 0.691367), (-0.178779, 0.147602, 0.303900); clamp, x255, round.
+    const cases: Array<[string, number[]]> = [
+      ["#ff0000", [255, 0, 1]],
+      ["#00ff00", [0, 237, 176]],
+      ["#0000ff", [0, 38, 77]],
+    ];
+    for (const [hex, expected] of cases) expect(byte(simulateVision(srgb(hex), "tritanopia")), `tritanopia of ${hex}`).toEqual(expected);
+  });
+
   test("typical vision returns the colour unchanged, without rounding", () => {
     const c = { r: 0.123456, g: 0.654321, b: 0.999999 };
     expect(simulateVision(c, "typical")).toEqual(c);
@@ -63,7 +75,7 @@ describe("simulateVision", () => {
 
   test("every simulated colour of an sRGB sweep is finite, inside sRGB and on the 8-bit grid", () => {
     let witnesses = 0;
-    for (const vision of ["deuteranopia", "protanopia"] as const) {
+    for (const vision of ["deuteranopia", "protanopia", "tritanopia"] as const) {
       for (let r = 0; r <= 10; r++)
         for (let g = 0; g <= 10; g++)
           for (let b = 0; b <= 10; b++) {
@@ -77,7 +89,7 @@ describe("simulateVision", () => {
             }
           }
     }
-    expect(witnesses).toBe(2 * 11 ** 3 * 3);
+    expect(witnesses).toBe(3 * 11 ** 3 * 3);
   });
 });
 
@@ -193,6 +205,7 @@ describe("chartDiagnostics reports distinctness per vision", () => {
         for (const generator of generators) {
           const built = buildThemeBook({ seeds: [seed], preset: "shadcn", mood, generator });
           const checks = built.audit.distinctness.checks;
+          expect(new Set(checks.map((c) => c.vision))).toEqual(new Set(VISIONS));
           for (const mode of ["light", "dark"] as const) {
             const diag = built.chartDiagnostics[mode].distinctness;
             for (const vision of VISIONS) {
@@ -202,6 +215,13 @@ describe("chartDiagnostics reports distinctness per vision", () => {
               expect(diag[vision], `${seed} ${mood} ${generator} ${mode} ${vision}`).toBeCloseTo(check!.closest.distance, 3);
               witnesses++;
             }
+            // Tritanopia is reported as a measure only; the audit does not check it (rule D1 does not declare it).
+            const emitted = [1, 2, 3, 4, 5].map((i) => {
+              const p = parseCssColorExact(built[mode][`chart-${i}`]!.oklch);
+              if (!p.ok) throw new Error("chart colour did not parse");
+              return { token: `chart-${i}`, rgb: p.rgb };
+            });
+            expect(diag.tritanopia).toBeCloseTo(measureDistinctness(emitted, "tritanopia").closest!.distance, 3);
           }
         }
       }
@@ -210,6 +230,80 @@ describe("chartDiagnostics reports distinctness per vision", () => {
   });
 
   test("closestDistanceByVision is 0 for fewer than two colours", () => {
-    expect(closestDistanceByVision([srgb("#c0504d")])).toEqual({ typical: 0, deuteranopia: 0, protanopia: 0 });
+    expect(closestDistanceByVision([srgb("#c0504d")])).toEqual({ typical: 0, deuteranopia: 0, protanopia: 0, tritanopia: 0 });
+  });
+});
+
+/** The closest distance among a mode's emitted chart colours under each of rule D1's visions, as the audit measures it. */
+function worstD1(built: ReturnType<typeof buildThemeBook>, mode: "light" | "dark"): number {
+  return Math.min(...built.audit.distinctness.checks.filter((c) => c.mode === mode).map((c) => c.closest.distance));
+}
+
+describe("CVD-safe charts (--cvd-safe)", () => {
+  const CLASSIC: Mood[] = ["neutral", "muted", "vivid", "editorial", "high-contrast"];
+  const GENERATORS: GeneratorKind[] = ["oklch", "poline", "rampensau"];
+  // Red/green seed fixtures: each one's default build merges a chart pair under deuteranopia or
+  // protanopia in at least one mode (asserted below, so a fixture cannot go stale silently).
+  const FIXTURES: Array<{ seeds: string[]; mood: Mood; generator: GeneratorKind }> = [
+    { seeds: ["#dc2626"], mood: "neutral", generator: "oklch" },
+    { seeds: ["#16a34a"], mood: "vivid", generator: "poline" },
+    { seeds: ["#dc2626", "#16a34a"], mood: "editorial", generator: "rampensau" },
+    { seeds: ["#d97706"], mood: "muted", generator: "oklch" },
+    { seeds: ["#000000"], mood: "high-contrast", generator: "oklch" },
+  ];
+
+  test("each red/green fixture merges a chart pair by default, and keeps every pair at or above OKLab 0.05 with --cvd-safe", () => {
+    for (const f of FIXTURES) {
+      const name = `${f.seeds.join("+")} ${f.mood} ${f.generator}`;
+      const plain = buildThemeBook({ ...f, preset: "shadcn" });
+      expect(Math.min(worstD1(plain, "light"), worstD1(plain, "dark")), `${name}: the default build merges a pair`).toBeLessThan(DISTINCTNESS_FLOOR);
+      const safe = buildThemeBook({ ...f, preset: "shadcn", cvdSafe: true });
+      for (const mode of ["light", "dark"] as const) {
+        expect(worstD1(safe, mode), `${name} ${mode}: worst case with --cvd-safe`).toBeGreaterThanOrEqual(DISTINCTNESS_FLOOR);
+      }
+    }
+  });
+
+  test("every classic mood, generator and preset keeps D1 with --cvd-safe, and every chart colour clears 3:1 and APCA Lc 45 on its page", () => {
+    let witnesses = 0;
+    for (const seeds of [["#dc2626"], ["#2563eb"], ["#16a34a"], ["#000000"]]) {
+      for (const mood of CLASSIC) {
+        for (const generator of GENERATORS) {
+          for (const preset of ["shadcn", "semantic", "slide-deck"] as const) {
+            const built = buildThemeBook({ seeds, preset, mood, generator, cvdSafe: true });
+            const name = `${seeds[0]} ${mood} ${generator} ${preset}`;
+            expect(built.audit.distinctness.failed, `${name}: distinctness`).toBe(0);
+            expect(built.audit.status, `${name}: audit`).toBe("pass");
+            for (const p of built.audit.pairs.filter((q) => /^chart-\d+$/.test(q.fgToken))) {
+              expect(p.wcagExact, `${name} ${p.mode} ${p.fgToken} WCAG`).toBeGreaterThanOrEqual(3);
+              expect(Math.abs(p.apcaExact), `${name} ${p.mode} ${p.fgToken} APCA`).toBeGreaterThanOrEqual(45);
+              witnesses++;
+            }
+          }
+        }
+      }
+    }
+    expect(witnesses).toBeGreaterThan(0);
+  });
+
+  test("without --cvd-safe the build is unchanged, and its recipe does not mention it", () => {
+    const opts = { seeds: ["#dc2626"], preset: "shadcn" as const, mood: "neutral" as const, generator: "oklch" as const };
+    const plain = buildThemeBook(opts);
+    const off = buildThemeBook({ ...opts, cvdSafe: false });
+    expect(renderThemeOutput(off, "css")).toBe(renderThemeOutput(plain, "css"));
+    expect("cvdSafe" in plain.recipe).toBe(false);
+    expect(plain.recipe.command).not.toContain("--cvd-safe");
+  });
+
+  test("the recipe records --cvd-safe, so the command replays it", () => {
+    const built = buildThemeBook({ seeds: ["#dc2626"], preset: "shadcn", mood: "neutral", generator: "oklch", cvdSafe: true });
+    expect(built.recipe.cvdSafe).toBe(true);
+    expect(built.recipe.command.split(" ")).toContain("--cvd-safe");
+  });
+
+  test("a derived mood refuses it: its chart colours are its palette's own", () => {
+    for (const mood of ["corporate", "freak"] as const) {
+      expect(() => buildThemeBook({ seeds: ["#dc2626", "#16a34a"], preset: "shadcn", mood, generator: "oklch", cvdSafe: true })).toThrow(/cvd-safe/);
+    }
   });
 });

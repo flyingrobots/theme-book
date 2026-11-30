@@ -392,3 +392,27 @@ describe("audit --strict-distinctness (theme model rule D1, flyingrobots/theme-b
     expect(r.stdout).not.toContain("Distinctness");
   });
 });
+
+describe("theme --cvd-safe (CVD-safe charts, flyingrobots/theme-book#3)", () => {
+  /** The arguments of a recipe command, as a shell would split it (seeds are double-quoted). */
+  const argsOf = (command: string) => (command.match(/"[^"]*"|\S+/g) ?? []).map((w) => w.replace(/^"(.*)"$/, "$1")).slice(2);
+
+  test("builds, and the theme's recipe command replays it to the same text", () => {
+    const first = cli(["theme", "--seed", "#dc2626", "--cvd-safe", "--human"]);
+    expect(first.status).toBe(0);
+    const command = /^\/\* (theme-book theme .*) \*\/$/m.exec(first.stdout)?.[1];
+    expect(command).toBeDefined();
+    expect(argsOf(command!)).toContain("--cvd-safe");
+    const replay = cli(["theme", ...argsOf(command!), "--human"]);
+    expect(replay.status).toBe(0);
+    expect(replay.stdout).toBe(first.stdout);
+  });
+
+  test("a derived mood refuses it as a usage error, exit 3", () => {
+    const r = cli(["theme", "--seed", "#dc2626", "--seed", "#16a34a", "--mood", "corporate", "--cvd-safe"]);
+    expect(r.status).toBe(3);
+    expect(r.stdout).toBe("");
+    const err = only(lines(r.stderr), "parley-vous.startup.failed");
+    expect(String(err.problem ?? JSON.stringify(err))).toContain("--mood corporate");
+  });
+});

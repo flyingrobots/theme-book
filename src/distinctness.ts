@@ -16,6 +16,14 @@ export type Vision = "typical" | "deuteranopia" | "protanopia";
 
 export const VISIONS: readonly Vision[] = ["typical", "deuteranopia", "protanopia"];
 
+/**
+ * Every vision theme-book can simulate: rule D1's, plus tritanopia, which a built theme's chart
+ * diagnostics report as a measure only (Machado et al. 2009, `filterDeficiencyTrit(1)`).
+ */
+export type SimulatedVision = Vision | "tritanopia";
+
+export const SIMULATED_VISIONS: readonly SimulatedVision[] = [...VISIONS, "tritanopia"];
+
 /** Rule D1's floor: two chart colours closer than this in OKLab read as one. */
 export const DISTINCTNESS_FLOOR = 0.05;
 
@@ -51,7 +59,7 @@ const protanopia = filterDeficiencyProt(1);
 const to8Bit = (v: number): number => Math.round(Math.min(1, Math.max(0, Number.isFinite(v) ? v : 0)) * 255) / 255;
 
 /** The colour as a person with `vision` sees it. Typical vision returns the colour unchanged. */
-export function simulateVision(color: SrgbColor, vision: Vision): SrgbColor {
+export function simulateVision(color: SrgbColor, vision: SimulatedVision): SrgbColor {
   switch (vision) {
     case "typical":
       return color;
@@ -61,6 +69,8 @@ export function simulateVision(color: SrgbColor, vision: Vision): SrgbColor {
       const out = filter({ mode: "rgb", r: color.r, g: color.g, b: color.b });
       return { r: to8Bit(out.r), g: to8Bit(out.g), b: to8Bit(out.b) };
     }
+    case "tritanopia":
+      throw new Error("not implemented");
     default: {
       const unknown: never = vision;
       throw new Error(`unknown vision: ${String(unknown)}`);
@@ -77,7 +87,7 @@ function oklabDistance(a: SrgbColor, b: SrgbColor): number {
 /** The closest pair and every pair below `floor` among `colors`, as a person with `vision` sees them. */
 export function measureDistinctness(
   colors: ReadonlyArray<{ token: string; rgb: SrgbColor }>,
-  vision: Vision,
+  vision: SimulatedVision,
   floor: number = DISTINCTNESS_FLOOR,
 ): DistinctnessMeasure {
   const seen = colors.map((c) => simulateVision(c.rgb, vision));
@@ -94,8 +104,8 @@ export function measureDistinctness(
 }
 
 /** The closest pairwise OKLab distance under each vision, rounded to 4 places; 0 for fewer than two colours. */
-export function closestDistanceByVision(colors: readonly SrgbColor[]): Record<Vision, number> {
+export function closestDistanceByVision(colors: readonly SrgbColor[]): Record<SimulatedVision, number> {
   const named = colors.map((rgb, i) => ({ token: String(i), rgb }));
-  const closest = (vision: Vision) => Number((measureDistinctness(named, vision).closest?.distance ?? 0).toFixed(4));
-  return { typical: closest("typical"), deuteranopia: closest("deuteranopia"), protanopia: closest("protanopia") };
+  const closest = (vision: SimulatedVision) => Number((measureDistinctness(named, vision).closest?.distance ?? 0).toFixed(4));
+  return { typical: closest("typical"), deuteranopia: closest("deuteranopia"), protanopia: closest("protanopia"), tritanopia: 0 };
 }

@@ -35,7 +35,7 @@ import {
 } from "./audit";
 
 import { existsSync, readFileSync } from "node:fs";
-import { closestDistanceByVision, type SrgbColor, type Vision } from "./distinctness";
+import { closestDistanceByVision, type SimulatedVision, type SrgbColor } from "./distinctness";
 import { ExtensionError, RULES, recipeBookPath, type BookExtension } from "./extension";
 import { DERIVED_VARIANT, derivedShadcnRules, readPalette, type DerivedMood } from "./derived";
 const isDerived = (m: Mood): m is DerivedMood => m in DERIVED_VARIANT;
@@ -79,6 +79,11 @@ export interface ThemeBuildOptions {
   hexOutput?: boolean;
   nativeOutput?: boolean;
   extension?: BookExtension;
+  /**
+   * CVD-safe charts (GLOSSARY.md): choose chart colours that keep theme model rule D1 under
+   * deuteranopia and protanopia as well as typical vision. Classic moods only.
+   */
+  cvdSafe?: boolean;
 }
 
 export interface ThemeRecipe {
@@ -95,6 +100,8 @@ export interface ThemeRecipe {
     native: boolean;
   };
   command: string;
+  /** Present, and true, only when the theme was built with CVD-safe charts (`--cvd-safe`). */
+  cvdSafe?: true;
   book: {
     preset: ThemePreset;
     rulesVersion: string;
@@ -137,11 +144,11 @@ export interface ThemeChartDiagnostics extends ChartPolarityDiagnostics {
    * The closest pairwise OKLab distance of chart-1..5 under each vision (theme model rule D1),
    * measured on the values the theme emits, as the audit measures them.
    */
-  distinctness: Record<Vision, number>;
+  distinctness: Record<SimulatedVision, number>;
 }
 
 /** The closest distance per vision of a mode's emitted chart colours. */
-function chartDistinctnessOf(serialized: Record<string, string>): Record<Vision, number> {
+function chartDistinctnessOf(serialized: Record<string, string>): Record<SimulatedVision, number> {
   const colors: SrgbColor[] = [];
   for (let i = 1; i <= 5; i++) {
     const value = serialized[`chart-${i}`];
