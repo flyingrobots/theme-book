@@ -1,11 +1,15 @@
 // Versioned preset rules, and extensions that name their parent and version (flyingrobots/theme-book#22).
-import { expect, test } from "bun:test";
+import { expect, setDefaultTimeout, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { PRESET_RULES_VERSION, buildThemeBook, presetRulesFingerprint, presetRulesLines, type ThemePreset } from "../src/books";
 import { ExtensionError, loadBookExtension } from "../src/extension";
 import { renderThemeCss } from "../src/render";
+
+// In-process tests build themes and load a book extension (a temporary copy and an import); under
+// load that runs past bun's 5 s default, so this file uses the 30 s the other CLI-heavy files use (theme-book#86).
+setDefaultTimeout(30_000);
 
 const PRESETS: ThemePreset[] = ["shadcn", "semantic", "slide-deck"];
 const recorded = JSON.parse(readFileSync(join(import.meta.dir, "fixtures", "preset-rules.json"), "utf8")) as Record<
