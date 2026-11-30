@@ -125,6 +125,20 @@ function wellFormedSvgProblems(svg: string): string[] {
 /** How many panels an SVG draws: each is one translated group. */
 const panelCount = (svg: string) => (svg.match(/<g transform="translate\(/g) ?? []).length;
 
+/**
+ * The colours one panel paints on three elements: the page (the panel's own rect at 0,0), the
+ * Publish button, and the five bars in order. Read off the elements themselves, because a theme
+ * such as stock shadcn reuses one hex in several places (its light ink is its dark page).
+ */
+function paintedIn(svg: string, panel: number): { page: string; publish: string; bars: string[] } {
+  const g = svg.split('<g transform="translate(')[panel + 1] ?? "";
+  return {
+    page: g.match(/<rect x="0" y="0" [^>]*fill="(#[0-9a-f]{6})"/)?.[1] ?? "none",
+    publish: g.match(/fill="(#[0-9a-f]{6})"\/>\s*<text[^>]*>Publish</)?.[1] ?? "none",
+    bars: [...g.matchAll(/<rect [^>]*rx="5" fill="(#[0-9a-f]{6})"/g)].map((m) => m[1]!),
+  };
+}
+
 /** The audit pill a mode shows, from the audit's own required pairs. */
 function pillFor(pairs: { mode: string; required: boolean; pass: boolean }[], mode: string, standard: string): string {
   const required = pairs.filter((p) => p.mode === mode && p.required);
@@ -207,12 +221,15 @@ describe("specimen from a token file", () => {
     expect(panelCount(svg)).toBe(2);
   });
 
-  test("stock shadcn CSS: draws the file's own colours", () => {
+  test("stock shadcn CSS: each panel paints its own mode's page, primary and chart colours", () => {
     const svg = svgOf(["specimen", STOCK]);
-    const missing = (["light", "dark"] as const).flatMap((mode) =>
-      ["background", "foreground", "primary", "chart-1", "chart-5"].filter((t) => !svg.includes(`"${tokenHex(STOCK, mode, t)}"`)).map((t) => `${mode} ${t}`),
-    );
-    expect(missing).toEqual([]);
+    const painted = [paintedIn(svg, 0), paintedIn(svg, 1)];
+    const expected = (["light", "dark"] as const).map((mode) => ({
+      page: tokenHex(STOCK, mode, "background"),
+      publish: tokenHex(STOCK, mode, "primary"),
+      bars: [1, 2, 3, 4, 5].map((i) => tokenHex(STOCK, mode, `chart-${i}`)),
+    }));
+    expect(painted).toEqual(expected);
   });
 
   test("stock shadcn CSS: each pill shows the audit of the file at the default standard", () => {
@@ -306,25 +323,28 @@ describe("output", () => {
 
 describe("usage errors exit 3 before the bootstrap line", () => {
   // Oracle: the CLI reference, Table 6: a usage error is exit 3, one startup.failed line on stderr, nothing on stdout.
-  const cases: [string, string[]][] = [
-    ["an unknown option", ["specimen", "--seed", SEED, "--bogus"]],
-    ["no seed and no file", ["specimen"]],
-    ["both a seed and a file", ["specimen", "--seed", SEED, STOCK]],
-    ["a missing file", ["specimen", "no-such-file.css"]],
-    ["two files", ["specimen", STOCK, STOCK]],
-    ["--mood with a file", ["specimen", STOCK, "--mood", "vivid"]],
-    ["an unreadable seed", ["specimen", "--seed", "notacolor"]],
-    ["an unknown preset", ["specimen", "--seed", SEED, "--preset", "bogus"]],
-    ["a file with no page colour", ["specimen", join(ROOT, "package.json")]],
+  // Every throw before the bootstrap line exits 3, so each case also checks that the message names its own fault.
+  const cases: [string, string[], string][] = [
+    ["an unknown option", ["specimen", "--seed", SEED, "--bogus"], 'unknown option "--bogus"'],
+    ["no seed and no file", ["specimen"], "specimen requires --seed <color> or a <file.css|file.json> argument"],
+    ["both a seed and a file", ["specimen", "--seed", SEED, STOCK], "not both"],
+    ["a missing file", ["specimen", "no-such-file.css"], "file not found: no-such-file.css"],
+    ["two files", ["specimen", STOCK, STOCK], "specimen takes one file, and was given 2"],
+    ["--mood with a file", ["specimen", STOCK, "--mood", "vivid"], "--mood applies to --seed only"],
+    ["an unreadable seed", ["specimen", "--seed", "notacolor"], 'Invalid CSS color: "notacolor"'],
+    ["an unknown preset", ["specimen", "--seed", SEED, "--preset", "bogus"], 'invalid --preset "bogus"'],
+    ["a file with no page colour", ["specimen", join(ROOT, "package.json")], "no mode with a background (or surface) and a foreground (or ink)"],
   ];
-  for (const [name, args] of cases) {
+  for (const [name, args, fault] of cases) {
     test(`${name}`, () => {
       const r = cli(args);
-      expect({ status: r.status, stdout: r.stdout, stderr: lines(r.stderr).map((l) => l._schema.id) }).toEqual({
+      const err = lines(r.stderr);
+      expect({ status: r.status, stdout: r.stdout, stderr: err.map((l) => l._schema.id) }).toEqual({
         status: 3,
         stdout: "",
         stderr: ["parley-vous.startup.failed"],
       });
+      expect(String(err[0]!.problem)).toContain(fault);
     });
   }
 });
