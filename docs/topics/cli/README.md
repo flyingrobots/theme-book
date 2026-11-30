@@ -80,7 +80,7 @@ theme-book theme --seed "#2563eb" --preset shadcn --format svg --out graph.svg
 
 _Listing 2. Common `theme` runs. The `corporate` and `freak` moods are described in [derived moods](../derived-moods/README.md)._
 
-Every run writes its own replay command as the first line of the CSS, and `--format json` records it in `recipe.command` (inside the result line's `text`).
+Every run writes its own replay command as the first line of the CSS, and `--format json` records it in `recipe.command` (inside the result line's `text`). A run with `--book` adds a comment line naming the book extension as `name@version` with its SHA-256.
 
 ### Audit and repair existing themes
 

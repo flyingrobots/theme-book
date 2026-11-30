@@ -8,6 +8,8 @@ may change between minor versions.
 
 ### Fixed
 
+- **The CSS recipe comment names the book extension** (flyingrobots/theme-book#28). A theme built with `--book` now has a comment line, `/* book extension name@version · sha256 … */`, after the tool-version line, so a reader of the CSS can tell which book extension and version made it. `--format json` already carried both in `recipe.book.extension`. A theme without a book extension has no such line.
+
 - **The recipe records `--book` relative to the working directory** (flyingrobots/theme-book#27). `recipe.command`, and the first line of the CSS that repeats it, recorded the book extension's absolute path, so a recipe replayed only on the machine and checkout that made it. The path is now relative to the working directory the run used, which is how a replay resolves it, so a recipe whose book extension is inside the checkout replays byte for byte from a checkout at any other path; `--book-sha256` still pins the content. A book extension outside the working directory is recorded with `..`, so its recipe replays only where the book extension sits at the same place relative to the working directory. A symlink inside the checkout (`books -> /shared`) is kept as written, not replaced by its target. A name starting with `-` is recorded as `./-…`.
 
 ### Added
