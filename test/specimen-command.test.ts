@@ -6,7 +6,7 @@ import { describe, expect, setDefaultTimeout, test } from "bun:test";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { evaluateAudit, parseCssColorExact, parseTokensFromText, rgbToDisplayHex } from "../src/audit";
+import { compositeOverSrgb, evaluateAudit, parseCssColorExact, parseTokensFromText, rgbToDisplayHex } from "../src/audit";
 import { buildThemeBook } from "../src/books";
 import { checkRecord, SCHEMAS } from "parley-vous/write";
 
@@ -275,6 +275,30 @@ describe("specimen from a token file", () => {
     expect(light).toContainEqual({ mode: "light", token: "background", from: "surface" });
     expect(light).toContainEqual({ mode: "light", token: "primary", from: "accent" });
     expect(light).toContainEqual({ mode: "light", token: "ring", from: "focus" });
+  });
+});
+
+describe("specimen agrees with the audit behind its pills (Codex review on flyingrobots/theme-book#73)", () => {
+  test("translucent ink is composited over the surface it is drawn on, not over the page", () => {
+    const file = join(FIX, "translucent-ink.css");
+    // Oracle: the audit's own compositing of primary-foreground over primary, the pair it measures.
+    const parsed = parseTokensFromText(readFileSync(file, "utf8"), file);
+    const ink = parseCssColorExact(parsed.light["primary-foreground"]!);
+    const button = parseCssColorExact(parsed.light.primary!);
+    if (!ink.ok || !button.ok) throw new Error("fixture colours do not parse");
+    const expected = rgbToDisplayHex(compositeOverSrgb(ink.rgb, button.rgb));
+    const svg = svgOf(["specimen", file]);
+    const label = svg.match(/<text [^>]*fill="(#[0-9a-f]{6})"[^>]*>Publish</)?.[1];
+    expect({ publishInk: label }).toEqual({ publishInk: expected });
+  });
+
+  test("a token skipped in an unsupported @media rule makes the pill incomplete, as the audit is", () => {
+    const file = join(FIX, "conditional-incomplete.css");
+    const r = cli(["specimen", file]);
+    const line = result(r.stdout);
+    expect((line.audit as { status: string }).status).toBe("incomplete");
+    const pills = [...(line.text as string).matchAll(/text-anchor="middle" font-size="11" font-weight="600"[^>]*>([^<]*)</g)].map((m) => m[1]);
+    expect(pills).toEqual(["Audit incomplete"]);
   });
 });
 
