@@ -1,6 +1,6 @@
 // Versioned preset rules, and extensions that name their parent and version (flyingrobots/theme-book#22).
 import { expect, test } from "bun:test";
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { PRESET_RULES_VERSION, buildThemeBook, presetRulesFingerprint, presetRulesLines, type ThemePreset } from "../src/books";
@@ -141,8 +141,9 @@ test("the CLI refuses an empty --book and a leading-zero version with exit 3", (
 
 test("the recipe command replays the --book path literally in a POSIX shell", async () => {
   const loaded = await loadBookExtension(school());
-  const awkward = "/tmp/it's $HOME `x` \\ a b.ts"; // quote, expansion, substitution, backslash, spaces
-  const command = build({ extension: { ...loaded, path: awkward } }).recipe.command;
+  const awkward = "it's $HOME `x` \\ a b.ts"; // quote, expansion, substitution, backslash, spaces
+  // Under the working directory, so the recipe records it as this relative word (flyingrobots/theme-book#27).
+  const command = build({ extension: { ...loaded, path: resolve(awkward) } }).recipe.command;
   const arg = command.split(" --book ")[1]!;
   // Let sh parse the quoted word back, and compare it with the real path.
   expect(Bun.spawnSync(["sh", "-c", `printf '%s' ${arg}`]).stdout.toString()).toBe(awkward);
@@ -283,4 +284,81 @@ test("an apply whose return value throws when inspected exits 3 naming the exten
   const stderr = problem(r);
   expect([r.exitCode, stderr.includes(`extension x@1.0.0 (${path})`)]).toEqual([3, true]);
   expect(stderr).toMatch(/apply returned a value that threw when inspected: boom/);
+}, 30_000); // spawns the CLI
+
+// flyingrobots/theme-book#27: the recipe locates --book relative to the working directory, as replay
+// resolves it, so it replays from any checkout; the SHA-256 already pins the content.
+const recipeOf = (r: { stdout: Buffer }) => themeJson(r).recipe as { command: string };
+/** The --book word of a recipe command, as a POSIX shell parses it back. */
+const bookWord = (command: string) =>
+  Bun.spawnSync(["sh", "-c", `printf '%s' ${command.split(" --book ")[1]!}`]).stdout.toString();
+/** The theme text a successful default-mode `theme` run carried on its result line. */
+const themeText = (r: { stdout: Buffer }) =>
+  r.stdout.toString().split("\n").filter(Boolean).map((l) => JSON.parse(l) as { _schema: { id: string }; text?: string })
+    .find((l) => l._schema.id === "theme-book.theme.result")?.text;
+
+test("a recipe made in one checkout replays byte-identically from a copy at another path", () => {
+  const root = mkdtempSync(join(tmpdir(), "theme-book-replay-"));
+  const made = join(root, "made", "registry");
+  mkdirSync(join(made, "themes", "school"), { recursive: true });
+  const book = join(made, "themes", "school", "school.book.ts");
+  writeFileSync(book, readFileSync(school()));
+  // The School case (flyingrobots/school#109): --book given as an absolute path.
+  const first = Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", "--mood", "editorial", "--book", book], { cwd: made });
+  const css = themeText(first)!;
+  const command = css.split("\n")[0]!.replace(/^\/\* /, "").replace(/ \*\/$/, "");
+  // Move the checkout, so nothing is left at the path the recipe was made at.
+  const clone = join(root, "elsewhere", "clone");
+  mkdirSync(join(root, "elsewhere"));
+  renameSync(made, clone);
+  const replay = Bun.spawnSync(["sh", "-c", command.replace(/^theme-book /, `${JSON.stringify(CLI)} `)], { cwd: clone });
+  expect({ exit: replay.exitCode, stderr: replay.stderr.toString(), command }).toEqual({ exit: 0, stderr: "", command });
+  expect(themeText(replay)).toBe(css); // oracle: the first run's own output, byte for byte
+}, 30_000); // two CLI runs
+
+test.each([
+  ["an absolute path under it", "themes/school.book.ts", (abs: string) => abs, "themes/school.book.ts"],
+  ["a relative path with . and ..", "themes/school.book.ts", () => "./themes/../themes/school.book.ts", "themes/school.book.ts"],
+  ["an absolute path beside it", "../books/school.book.ts", (abs: string) => abs, "../books/school.book.ts"],
+  ["a file whose name starts with -", "-school.book.ts", (abs: string) => abs, "./-school.book.ts"],
+] as const)("the recipe records --book given as %s relative to the working directory", (_, file, given, recorded) => {
+  const root = mkdtempSync(join(tmpdir(), "theme-book-relative-"));
+  const cwd = join(root, "project");
+  const abs = join(cwd, file);
+  mkdirSync(cwd, { recursive: true });
+  mkdirSync(join(abs, ".."), { recursive: true });
+  writeFileSync(abs, readFileSync(school()));
+  const r = Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", "--format", "json", "--book", given(abs)], { cwd });
+  expect(r.exitCode).toBe(0);
+  // Oracle: the path from the working directory to the file, written by hand for each case.
+  expect(bookWord(recipeOf(r).command)).toBe(recorded);
+}, 30_000); // spawns the CLI
+
+test("the recipe keeps a checkout-local symlink in the --book path", () => {
+  // Codex on flyingrobots/theme-book#67: project/books links to a shared directory outside the
+  // checkout; the path through the link moves with the checkout, the link's target does not.
+  const root = mkdtempSync(join(tmpdir(), "theme-book-symlink-"));
+  const cwd = join(root, "project");
+  mkdirSync(join(root, "shared"));
+  mkdirSync(cwd);
+  writeFileSync(join(root, "shared", "school.book.ts"), readFileSync(school()));
+  symlinkSync(join(root, "shared"), join(cwd, "books"));
+  const r = Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", "--format", "json", "--book", "books/school.book.ts"], { cwd });
+  expect(r.exitCode).toBe(0);
+  // Oracle: the path as the checkout names it, written by hand.
+  expect(bookWord(recipeOf(r).command)).toBe("books/school.book.ts");
+}, 30_000); // spawns the CLI
+
+test("the recipe resolves an alias of the working directory, such as macOS's /var for /private/var", () => {
+  const root = mkdtempSync(join(tmpdir(), "theme-book-alias-"));
+  const cwd = join(root, "real", "project");
+  mkdirSync(join(cwd, "themes"), { recursive: true });
+  writeFileSync(join(cwd, "themes", "school.book.ts"), readFileSync(school()));
+  symlinkSync(join(root, "real"), join(root, "alias"));
+  // The book named through the alias; the run's working directory is the real one.
+  const given = join(root, "alias", "project", "themes", "school.book.ts");
+  const r = Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", "--format", "json", "--book", given], { cwd });
+  expect(r.exitCode).toBe(0);
+  // Oracle: the path from the working directory to the file, written by hand.
+  expect(bookWord(recipeOf(r).command)).toBe("themes/school.book.ts");
 }, 30_000); // spawns the CLI

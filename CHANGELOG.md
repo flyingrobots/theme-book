@@ -6,6 +6,10 @@ may change between minor versions.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The recipe records `--book` relative to the working directory** (flyingrobots/theme-book#27). `recipe.command`, and the first line of the CSS that repeats it, recorded the book extension's absolute path, so a recipe replayed only on the machine and checkout that made it. The path is now relative to the working directory the run used, which is how a replay resolves it, so a recipe whose book extension is inside the checkout replays byte for byte from a checkout at any other path; `--book-sha256` still pins the content. A book extension outside the working directory is recorded with `..`, so its recipe replays only where the book extension sits at the same place relative to the working directory. A symlink inside the checkout (`books -> /shared`) is kept as written, not replaced by its target. A name starting with `-` is recorded as `./-…`.
+
 ### Added
 
 - **The benchmark fits each move on its own** (flyingrobots/theme-book#48, ADR 0002): `bun scripts/benchmark/score.ts --per-direction` fits the accent move and the page rule for the light-to-dark and dark-to-light moves separately on the seven famous pairs, prints each fitted score beside its leave-one-out score, and scores every setting on 15 held-out designed pairs from the theme survey. Held out, separate settings for the two moves do no better than one shared setting, so the dark-to-light accent move should run `corporate`'s settings backwards; the light page's lightness fits (OKLCH L 0.96), its hue does not separate from grey. Written up in the derived-moods page. `accentMove` gains an optional `band`; no shipped setting moves.

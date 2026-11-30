@@ -11,6 +11,13 @@ Versions track the tool's releases.
 
 ## [Unreleased]
 
+### Changed
+
+- Replaying a theme with a book extension: run the recipe command from the directory the theme
+  was built in, because the recipe now records `--book` relative to it. It replays in any
+  checkout when the book extension is inside the checkout; one outside it is recorded with `..`
+  and is found only at the same relative place (flyingrobots/theme-book#27).
+
 ## [0.6.0] — 2026-11-28
 
 ### Changed
