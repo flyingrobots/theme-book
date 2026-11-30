@@ -376,3 +376,23 @@ test("the CSS recipe comment names the book extension as name@version, with its 
   // A theme without a book extension has no such line.
   expect(renderThemeCss(build())).not.toContain("book extension");
 }, 60_000); // builds two themes
+
+// flyingrobots/theme-book#28 (review R1): a name is an identifier, and it is written into a CSS comment.
+test.each([
+  ["a comment terminator", "x */ body{display:none} /*"],
+  ["a comment opener", "x /* y"],
+  ["a line feed", "x\nbody{display:none}"],
+  ["a carriage return", "x\rbody{display:none}"],
+  ["a form feed", "x\fbody{display:none}"],
+  ["a line separator", "x y"],
+  ["a paragraph separator", "x y"],
+])("a book extension whose name holds %s fails to load", async (_, name) => {
+  const path = extension(`hostile-${Math.random().toString(36).slice(2)}`, { name, version: "1.0.0", extends: { preset: "shadcn", version: PRESET_RULES_VERSION.shadcn } }, "");
+  await expect(loadBookExtension(path)).rejects.toThrow(/name .* must not contain/);
+}, 60_000);
+
+test("the CSS comment line for a book extension holds one comment, closed at its end", async () => {
+  const css = renderThemeCss(build({ extension: await loadBookExtension(school()) }));
+  const line = css.split("\n").find((l) => l.includes("book extension"))!;
+  expect([line.startsWith("/* "), line.endsWith(" */"), line.slice(2, -2).includes("*/"), line.slice(2, -2).includes("/*")]).toEqual([true, true, false, false]);
+}, 60_000);
