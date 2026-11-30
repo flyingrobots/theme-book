@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { PRESET_RULES_VERSION, buildThemeBook, presetRulesFingerprint, presetRulesLines, type ThemePreset } from "../src/books";
 import { ExtensionError, loadBookExtension } from "../src/extension";
+import { renderThemeCss } from "../src/render";
 
 const PRESETS: ThemePreset[] = ["shadcn", "semantic", "slide-deck"];
 const recorded = JSON.parse(readFileSync(join(import.meta.dir, "fixtures", "preset-rules.json"), "utf8")) as Record<
@@ -362,3 +363,16 @@ test("the recipe resolves an alias of the working directory, such as macOS's /va
   // Oracle: the path from the working directory to the file, written by hand.
   expect(bookWord(recipeOf(r).command)).toBe("themes/school.book.ts");
 }, 30_000); // spawns the CLI
+
+// flyingrobots/theme-book#28: the CSS comment names the book extension, as the JSON recipe does.
+test("the CSS recipe comment names the book extension as name@version, with its SHA-256", async () => {
+  const loaded = await loadBookExtension(school());
+  const css = renderThemeCss(build({ extension: loaded }));
+  const comments = css.split("\n").filter((l) => l.startsWith("/*"));
+  const line = comments.find((l) => l.includes("school@1.0.0"));
+  expect([comments, line]).toEqual([comments, expect.any(String)]);
+  expect(line).toContain(loaded.sha256);
+  expect(line).toContain("book extension");
+  // A theme without a book extension has no such line.
+  expect(renderThemeCss(build())).not.toContain("book extension");
+});
