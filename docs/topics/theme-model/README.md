@@ -34,7 +34,7 @@ A move is how a class's colours change from one mode to the other. Within a clas
 | Fill ink | Re-chosen for contrast on its fill | The same | Radix re-chooses the text on step 9 per mode | Yes (`bestContrastWith`) |
 | Edge | Moves part of the way surfaces move | The same | Radix borders drop 0.20 to 0.47 (steps 6 to 8) | Yes, re-solved against the floor |
 | Focus | Follows its fill | The same | theme-book's derived moods set `tb.focus` to `tb.action` | Yes in the derived moods |
-| Mark | One move for the whole class: lighter in dark | One move for the whole class: darker in light | Flexoki's accents rise 0.09 to 0.18 to dark; designer pairs' syntax colours fall 0.15 to 0.33 to light | Yes for charts in the derived moods (`accentMove`); the dark-to-light settings are #48 |
+| Mark | One move for the whole class: lighter in dark | One move for the whole class: darker in light | Flexoki's accents rise 0.09 to 0.18 to dark; designer pairs' syntax colours fall 0.15 to 0.33 to light | Yes for charts in the derived moods (`accentMove`); the dark-to-light settings, measured in [Each move fitted on its own](../derived-moods/README.md#each-move-fitted-on-its-own) (#48), ship with #50 |
 
 _Table 2. Moves by class, with the measurements behind them. Lightness is OKLCH L. "Designer pairs" are the 21 extensions in the survey that ship both a light and a dark theme._
 

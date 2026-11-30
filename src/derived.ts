@@ -125,11 +125,16 @@ export const BAND_L_LIGHT = 0.58;
 /**
  * The accent move alone, without any contrast floor: light to dark, L' = (1 - b)(L + s) + b * BAND_L
  * and C' = k * C, hue kept; dark to light runs it backwards. The benchmark (scripts/benchmark) scores
- * this against famous themes.
+ * this against famous themes, and fits the band too, so `band` replaces BAND_L or BAND_L_LIGHT.
  */
-export function accentMove(hex: string, set: Pick<DerivedSetting, "s" | "b" | "k">, toDark = true): string {
+export function accentMove(
+  hex: string,
+  set: Pick<DerivedSetting, "s" | "b" | "k">,
+  toDark = true,
+  band = toDark ? BAND_L : BAND_L_LIGHT,
+): string {
   const c = ok(hex);
-  const l = toDark ? (1 - set.b) * (c.l + set.s) + set.b * BAND_L : (1 - set.b) * (c.l - set.s) + set.b * BAND_L_LIGHT;
+  const l = toDark ? (1 - set.b) * (c.l + set.s) + set.b * band : (1 - set.b) * (c.l - set.s) + set.b * band;
   return mk(l, toDark ? c.c * set.k : c.c / set.k, c.h);
 }
 

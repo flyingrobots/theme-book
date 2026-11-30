@@ -36,7 +36,7 @@ import {
 
 import { existsSync, readFileSync } from "node:fs";
 import { closestDistanceByVision, type SrgbColor, type Vision } from "./distinctness";
-import { ExtensionError, RULES, type BookExtension } from "./extension";
+import { ExtensionError, RULES, recipeBookPath, type BookExtension } from "./extension";
 import { DERIVED_VARIANT, derivedShadcnRules, readPalette, type DerivedMood } from "./derived";
 const isDerived = (m: Mood): m is DerivedMood => m in DERIVED_VARIANT;
 import { resolve } from "node:path";
@@ -234,7 +234,8 @@ function buildRecipeCommand(opts: {
   if (opts.hex) parts.push("--hex");
   if (opts.native) parts.push("--native");
   // The hash first, so a replay refuses a rewritten extension before running any of it.
-  if (opts.book) parts.push(`--book-sha256 ${opts.book.sha256} --book ${shellWord(opts.book.path)}`);
+  // The path relative to the working directory, as a replay resolves it (flyingrobots/theme-book#27).
+  if (opts.book) parts.push(`--book-sha256 ${opts.book.sha256} --book ${shellWord(recipeBookPath(opts.book.path, process.cwd()))}`);
   return parts.join(" ");
 }
 

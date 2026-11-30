@@ -246,14 +246,16 @@ describe("--human gives back the 0.5.0 prose", () => {
     expect(r.stderr).toBe("");
   });
 
-  test("every theme format prints exactly the text its result line carries, with no newline added", () => {
-    for (const args of [["--format", "w3-tokens"], ["--format", "svg"], ["--format", "json"], ["--native"], ["--hex"]]) {
+  // One test per format, each spawning the CLI twice: ten spawns in one test ran past the timeout
+  // under load (theme-book#75).
+  for (const args of [["--format", "w3-tokens"], ["--format", "svg"], ["--format", "json"], ["--native"], ["--hex"]]) {
+    test(`theme ${args.join(" ")} --human prints exactly the text its result line carries, with no newline added`, () => {
       const json = only(lines(cli(["theme", "--seed", SEED, ...args]).stdout), "theme-book.theme.result");
       const human = cli(["theme", "--seed", SEED, ...args, "--human"]);
-      expect([args.join(" "), human.status]).toEqual([args.join(" "), 0]);
+      expect(human.status).toBe(0);
       expect(human.stdout).toBe(json.text as string);
-    }
-  });
+    });
+  }
 });
 
 describe("--dry-run writes no declared output (F-1, Baker Street theme-book#37)", () => {
