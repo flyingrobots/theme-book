@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { PRESET_RULES_VERSION, buildThemeBook, presetRulesFingerprint, presetRulesLines, type ThemePreset } from "../src/books";
 import { ExtensionError, loadBookExtension } from "../src/extension";
+import { renderThemeCss } from "../src/render";
 
 const PRESETS: ThemePreset[] = ["shadcn", "semantic", "slide-deck"];
 const recorded = JSON.parse(readFileSync(join(import.meta.dir, "fixtures", "preset-rules.json"), "utf8")) as Record<
@@ -243,23 +244,38 @@ test.each([
   expect(stderr).toMatch(message);
 }, 30_000); // spawns the CLI
 
-test("--book-sha256 accepts the extension's hash and refuses any other before running it, with exit 3", () => {
+// The --book-sha256 behaviours, one test each, so none makes more than two CLI runs (theme-book#81).
+const shaRun = (...args: string[]) => Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", ...args], { cwd: dir });
+const shaOf = (path: string) => new Bun.CryptoHasher("sha256").update(readFileSync(path)).digest("hex");
+
+test("--book-sha256 accepts the extension's hash, in either case", () => {
   const path = school();
-  const sha = new Bun.CryptoHasher("sha256").update(readFileSync(path)).digest("hex");
-  const run = (...args: string[]) => Bun.spawnSync([CLI, "theme", "--seed", "#0f766e", ...args], { cwd: dir });
-  expect(run("--book", path, "--book-sha256", sha).exitCode).toBe(0);
-  expect(run("--book", path, "--book-sha256", sha.toUpperCase()).exitCode).toBe(0);
-  const wrong = run("--book", path, "--book-sha256", "0".repeat(64));
+  const sha = shaOf(path);
+  expect(shaRun("--book", path, "--book-sha256", sha).exitCode).toBe(0);
+  expect(shaRun("--book", path, "--book-sha256", sha.toUpperCase()).exitCode).toBe(0);
+}, 30_000); // two CLI runs
+
+test("--book-sha256 refuses any other hash with exit 3, naming both", () => {
+  const path = school();
+  const sha = shaOf(path);
+  const wrong = shaRun("--book", path, "--book-sha256", "0".repeat(64));
   expect([wrong.exitCode, problem(wrong)]).toEqual([3, expect.stringMatching(new RegExp(`sha256 is ${sha}, but --book-sha256 is 0{64}`))]);
+}, 30_000); // one CLI run
+
+test("--book-sha256 refuses a wrong hash before running the extension's code", () => {
   const marker = join(dir, "sha-mismatch-ran");
   const side = module("sha-side-effect", `await Bun.write(${JSON.stringify(marker)}, "ran");\nexport default { ${HEADER}, apply() {} };\n`);
-  expect(run("--book", side, "--book-sha256", "0".repeat(64)).exitCode).toBe(3);
+  expect(shaRun("--book", side, "--book-sha256", "0".repeat(64)).exitCode).toBe(3);
   expect(existsSync(marker)).toBe(false);
-  const malformed = run("--book", path, "--book-sha256", "abc");
+}, 30_000); // one CLI run
+
+test("--book-sha256 must be 64 hex digits and requires --book, with exit 3", () => {
+  const path = school();
+  const malformed = shaRun("--book", path, "--book-sha256", "abc");
   expect([malformed.exitCode, problem(malformed)]).toEqual([3, expect.stringMatching(/--book-sha256 must be 64 hex digits/)]);
-  const alone = run("--book-sha256", sha);
+  const alone = shaRun("--book-sha256", shaOf(path));
   expect([alone.exitCode, problem(alone)]).toEqual([3, expect.stringMatching(/--book-sha256 requires --book/)]);
-}, 30_000); // seven CLI runs
+}, 30_000); // two CLI runs
 
 test("the recipe command records --book-sha256, so replaying it refuses a rewritten extension", () => {
   const header = { name: "replayed", version: "1.0.0", extends: { preset: "shadcn", version: PRESET_RULES_VERSION.shadcn } };
@@ -362,3 +378,36 @@ test("the recipe resolves an alias of the working directory, such as macOS's /va
   // Oracle: the path from the working directory to the file, written by hand.
   expect(bookWord(recipeOf(r).command)).toBe("themes/school.book.ts");
 }, 30_000); // spawns the CLI
+
+// flyingrobots/theme-book#28: the CSS comment names the book extension, as the JSON recipe does.
+test("the CSS recipe comment names the book extension as name@version, with its SHA-256", async () => {
+  const loaded = await loadBookExtension(school());
+  const css = renderThemeCss(build({ extension: loaded }));
+  const comments = css.split("\n").filter((l) => l.startsWith("/*"));
+  const line = comments.find((l) => l.includes("school@1.0.0"));
+  expect([comments, line]).toEqual([comments, expect.any(String)]);
+  expect(line).toContain(loaded.sha256);
+  expect(line).toContain("book extension");
+  // A theme without a book extension has no such line.
+  expect(renderThemeCss(build())).not.toContain("book extension");
+}, 60_000); // builds two themes
+
+// flyingrobots/theme-book#28 (review R1): a name is an identifier, and it is written into a CSS comment.
+test.each([
+  ["a comment terminator", "x */ body{display:none} /*"],
+  ["a comment opener", "x /* y"],
+  ["a line feed", "x\nbody{display:none}"],
+  ["a carriage return", "x\rbody{display:none}"],
+  ["a form feed", "x\fbody{display:none}"],
+  ["a line separator", "x y"],
+  ["a paragraph separator", "x y"],
+])("a book extension whose name holds %s fails to load", async (_, name) => {
+  const path = extension(`hostile-${Math.random().toString(36).slice(2)}`, { name, version: "1.0.0", extends: { preset: "shadcn", version: PRESET_RULES_VERSION.shadcn } }, "");
+  await expect(loadBookExtension(path)).rejects.toThrow(/name .* must not contain/);
+}, 60_000);
+
+test("the CSS comment line for a book extension holds one comment, closed at its end", async () => {
+  const css = renderThemeCss(build({ extension: await loadBookExtension(school()) }));
+  const line = css.split("\n").find((l) => l.includes("book extension"))!;
+  expect([line.startsWith("/* "), line.endsWith(" */"), line.slice(2, -2).includes("*/"), line.slice(2, -2).includes("/*")]).toEqual([true, true, false, false]);
+}, 60_000);
