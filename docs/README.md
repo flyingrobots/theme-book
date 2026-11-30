@@ -27,7 +27,8 @@ archived; git history is the archive.
 | [`GLOSSARY.md`](../GLOSSARY.md) | The project's vocabulary: one term for each concept, and the words to avoid |
 | [`CHANGELOG.md`](../CHANGELOG.md) | Release-visible history of the CLI and library |
 | [`RELEASE.md`](../RELEASE.md) | Release runbook |
-| [`AGENTS.md`](../AGENTS.md) | Working agreement: delivery loop, pull request flow, local gate |
+| [`CONTRIBUTING.md`](../CONTRIBUTING.md) | How work is done here: delivery loop, pull request flow, local gate, changelogs |
+| [`AGENTS.md`](../AGENTS.md) | Working agreement for agents: what is specific to theme-book |
 | [`skills/theme-book/SKILL.md`](../skills/theme-book/SKILL.md) | The agent-facing skill |
 | [`skills/theme-book/CHANGELOG.md`](../skills/theme-book/CHANGELOG.md) | History of the skill's guidance |
 

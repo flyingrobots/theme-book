@@ -4,12 +4,19 @@ Changes to the **skill** specifically: the guidance an agent loads. The CLI and 
 their own entries in the [repository changelog](../../CHANGELOG.md); this file records only what
 changed about how an agent is told to use them.
 
-The skill is distributed by being synced into an agent hub (`~/.agents/skills/theme-book`), so it
+The skill is distributed by being synced into an agent hub, so it
 travels apart from the repository and needs its own history.
 
 Versions track the tool's releases.
 
 ## [Unreleased]
+
+### Changed
+
+- Replaying a theme with a book extension: run the recipe command from the directory the theme
+  was built in, because the recipe now records `--book` relative to it. It replays in any
+  checkout when the book extension is inside the checkout; one outside it is recorded with `..`
+  and is found only at the same relative place (flyingrobots/theme-book#27).
 
 ## [0.6.0] — 2026-11-28
 
