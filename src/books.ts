@@ -202,7 +202,7 @@ function buildRecipeCommand(opts: {
 }): string {
   const parts = ["theme-book theme"];
   for (const s of opts.rawSeeds) {
-    parts.push(`--seed ${JSON.stringify(s)}`);
+    parts.push(`--seed ${defuseCommentClose(JSON.stringify(s), '"')}`);
   }
   parts.push(`--preset ${opts.preset}`);
   parts.push(`--mood ${opts.mood}`);
@@ -212,7 +212,7 @@ function buildRecipeCommand(opts: {
   if (opts.native) parts.push("--native");
   // The hash first, so a replay refuses a rewritten extension before running any of it.
   // The path relative to the working directory, as a replay resolves it (flyingrobots/theme-book#27).
-  if (opts.book) parts.push(`--book-sha256 ${opts.book.sha256} --book ${shellWord(recipeBookPath(opts.book.path, process.cwd()))}`);
+  if (opts.book) parts.push(`--book-sha256 ${opts.book.sha256} --book ${defuseCommentClose(shellWord(recipeBookPath(opts.book.path, process.cwd())), "'")}`);
   return parts.join(" ");
 }
 
@@ -383,6 +383,16 @@ export function presetHelperLines(preset: ThemePreset): string[] {
  */
 export function presetRulesFingerprint(preset: ThemePreset, seedSets: Record<string, string[]> = FINGERPRINT_SEEDS): string {
   return sha256([...presetRulesLines(preset, seedSets), ...presetHelperLines(preset)].join("\n"));
+}
+
+/**
+ * Break each `*` `/` pair of a quoted shell word with an empty quote pair, so the command can sit
+ * in a CSS comment without closing it. The shell drops an empty pair, so the word replays as the
+ * same text, from the JSON form or from line 1 of the CSS alike (flyingrobots/theme-book#80).
+ * `quote` is the word's own quote character; a plain word has no `*`.
+ */
+function defuseCommentClose(word: string, quote: "'" | '"'): string {
+  return word.replaceAll("*/", `*${quote}${quote}/`);
 }
 
 /** One POSIX shell word that replays as exactly `s`: plain when safe, otherwise single-quoted. */
