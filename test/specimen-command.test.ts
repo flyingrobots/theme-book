@@ -292,6 +292,16 @@ describe("specimen agrees with the audit behind its pills (Codex review on flyin
     expect({ publishInk: label }).toEqual({ publishInk: expected });
   });
 
+  test("a translucent button on a distinct card is drawn over the page, as the audit measures it (Baker Street F-1)", () => {
+    const file = join(FIX, "translucent-surface.css");
+    // Oracle: the audit's own measured pair, primary-foreground on primary after compositing.
+    const report = evaluateAudit(parseTokensFromText(readFileSync(file, "utf8"), file));
+    const pair = report.pairs.find((p) => p.mode === "light" && p.fgToken === "primary-foreground" && p.bgToken === "primary")!;
+    const svg = svgOf(["specimen", file]);
+    const button = svg.match(/<rect [^>]*fill="(#[0-9a-f]{6})"\/>\s*<text [^>]*fill="(#[0-9a-f]{6})"[^>]*>Publish</);
+    expect({ fill: button?.[1], ink: button?.[2] }).toEqual({ fill: pair.bgHex, ink: pair.fgHex });
+  });
+
   test("a token skipped in an unsupported @media rule makes the pill incomplete, as the audit is", () => {
     const file = join(FIX, "conditional-incomplete.css");
     const r = cli(["specimen", file]);
