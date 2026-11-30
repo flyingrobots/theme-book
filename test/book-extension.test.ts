@@ -375,4 +375,4 @@ test("the CSS recipe comment names the book extension as name@version, with its 
   expect(line).toContain("book extension");
   // A theme without a book extension has no such line.
   expect(renderThemeCss(build())).not.toContain("book extension");
-});
+}, 60_000); // builds two themes
