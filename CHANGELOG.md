@@ -8,6 +8,8 @@ may change between minor versions.
 
 ### Fixed
 
+- **A command argument containing `*/` no longer closes the CSS recipe comment** (flyingrobots/theme-book#80). Line 1 of the CSS repeats `recipe.command` inside `/* ... */`, so a `--book` path (or a seed) containing `*/` ended the comment and left the rest as live CSS. Each `*/` in a quoted word of the command is now written `*''/` (`*""/` in a seed): an empty quote pair, which the shell drops, so the word replays as the same text from the JSON form or from line 1 of the CSS, with no decoding. Commands without `*/` are unchanged byte for byte.
+
 - **The CSS recipe comment names the book extension** (flyingrobots/theme-book#28). A theme built with `--book` now has a comment line, `/* book extension name@version · sha256 … */`, after the tool-version line, so a reader of the CSS can tell which book extension and version made it. `--format json` already carried both in `recipe.book.extension`. A theme without a book extension has no such line.
 
 - **A book extension's name may not hold `/*`, `*/` or a line break** (flyingrobots/theme-book#28, review of #79). The name goes into that CSS comment, so a name such as `x */ body{display:none} /*` would have left live CSS in the output. Loading such a book extension is now refused with a usage error (exit `3`).

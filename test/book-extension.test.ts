@@ -162,7 +162,7 @@ test("a --book path containing */ cannot close the CSS recipe comment, and still
     const arg = command.split(" --book ")[1]!;
     expect(Bun.spawnSync(["sh", "-c", `printf '%s' ${arg}`]).stdout.toString()).toBe(awkward);
   }
-});
+}, 30_000); // builds a theme
 
 test("ordinary arguments render the recipe line byte for byte as before", async () => {
   const loaded = await loadBookExtension(school());
@@ -171,7 +171,7 @@ test("ordinary arguments render the recipe line byte for byte as before", async 
   const expected = `theme-book theme --seed "#0f766e" --preset shadcn --mood editorial --generator oklch --standard wcag-aaa --book-sha256 ${sha} --book 'ordinary dir/it'\\''s.ts'`;
   expect(theme.recipe.command).toBe(expected);
   expect(renderThemeCss(theme, {}).split("\n")[0]).toBe(`/* ${expected} */`);
-});
+}, 30_000); // builds a theme
 
 test("an extension loads from a path with a backslash, quote, spaces, # and ?", async () => {
   const path = join(dir, "it's \\ a b #h ?q.ts");
