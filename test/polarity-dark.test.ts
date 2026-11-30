@@ -150,7 +150,7 @@ describe("derived moods from a dark base", () => {
     expect({ audit: t.audit.status, dark: closest("dark") >= 0.045, light: closest("light") >= 0.045 }).toEqual({ audit: "pass", dark: true, light: true });
   });
 
-  test("a light base is unchanged by the new code: no polarity and polarity light build the same theme", () => {
+  test("an explicit polarity light builds the same theme as no polarity", () => {
     const seeds = seedsOf(TOKYO.light);
     expect(derived(seeds, "light").light).toEqual(derived(seeds).light);
     expect(derived(seeds, "light").dark).toEqual(derived(seeds).dark);
