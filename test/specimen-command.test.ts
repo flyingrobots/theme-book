@@ -268,8 +268,8 @@ describe("specimen from a token file", () => {
     const line = result(r.stdout);
     const svg = line.text as string;
     expect((svg.match(/stroke-dasharray/g) ?? []).length).toBeGreaterThanOrEqual(5);
-    const charts = (line.substitutions as { mode: string; token: string; from: string | null }[]).filter((s) => s.token.startsWith("chart-"));
-    expect(charts).toEqual([1, 2, 3, 4, 5].map((i) => ({ mode: "light", token: `chart-${i}`, from: null })));
+    const charts = (line.substitutions as { mode: string; token: string; from: string | null; reason: string }[]).filter((s) => s.token.startsWith("chart-"));
+    expect(charts).toEqual([1, 2, 3, 4, 5].map((i) => ({ mode: "light", token: `chart-${i}`, from: null, reason: "absent" })));
   });
 
   test("a file with semantic tokens draws its surface, ink and accent", () => {
@@ -283,10 +283,10 @@ describe("specimen from a token file", () => {
 
   test("a file with semantic tokens reports which token was drawn for each shadcn one", () => {
     const line = result(cli(["specimen", join(FIX, "semantic.css")]).stdout);
-    const light = (line.substitutions as { mode: string; token: string; from: string | null }[]).filter((s) => s.mode === "light");
-    expect(light).toContainEqual({ mode: "light", token: "background", from: "surface" });
-    expect(light).toContainEqual({ mode: "light", token: "primary", from: "accent" });
-    expect(light).toContainEqual({ mode: "light", token: "ring", from: "focus" });
+    const light = (line.substitutions as { mode: string; token: string; from: string | null; reason: string }[]).filter((s) => s.mode === "light");
+    expect(light).toContainEqual({ mode: "light", token: "background", from: "surface", reason: "absent" });
+    expect(light).toContainEqual({ mode: "light", token: "primary", from: "accent", reason: "absent" });
+    expect(light).toContainEqual({ mode: "light", token: "ring", from: "focus", reason: "absent" });
   });
 });
 
@@ -314,12 +314,34 @@ describe("specimen agrees with the audit behind its pills (Codex review on flyin
     expect({ fill: button?.[1], ink: button?.[2] }).toEqual({ fill: pair.bgHex, ink: pair.fgHex });
   });
 
+  test("ink on a translucent card is composited in exact floats and rounded once, as the audit does (Baker Street F-6)", () => {
+    const file = join(FIX, "double-translucent.css");
+    // Oracle: the audit's own measured pair, card-foreground on card, which composites exact floats.
+    const report = evaluateAudit(parseTokensFromText(readFileSync(file, "utf8"), file));
+    const pair = report.pairs.find((p) => p.mode === "light" && p.fgToken === "card-foreground" && p.bgToken === "card")!;
+    const svg = svgOf(["specimen", file]);
+    const card = svg.match(/<rect [^>]*rx="10" fill="(#[0-9a-f]{6})"/)?.[1];
+    const title = svg.match(/<text [^>]*fill="(#[0-9a-f]{6})"[^>]*>Release v0\.4\.0</)?.[1];
+    expect({ card, title }).toEqual({ card: pair.bgHex, title: pair.fgHex });
+  });
+
   test("a token skipped in an unsupported @media rule makes the pill incomplete, as the audit is", () => {
     const file = join(FIX, "conditional-incomplete.css");
     const r = cli(["specimen", file]);
     const line = result(r.stdout);
     expect((line.audit as { status: string }).status).toBe("incomplete");
     expect(pillsOf(line.text as string)).toEqual(["Audit incomplete"]);
+  });
+});
+
+describe("substitutions say why a token was substituted (Baker Street F-9)", () => {
+  test("a token present but unreadable is reported as unreadable, one the file lacks as absent", () => {
+    const line = result(cli(["specimen", join(FIX, "unreadable.css")]).stdout);
+    const subs = line.substitutions as { mode: string; token: string; from: string | null; reason: string }[];
+    expect(subs.filter((s) => s.token === "primary" || s.token === "card")).toEqual([
+      { mode: "light", token: "card", from: "background", reason: "absent" },
+      { mode: "light", token: "primary", from: "foreground", reason: "unreadable" },
+    ]);
   });
 });
 

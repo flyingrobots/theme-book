@@ -77,3 +77,17 @@ describe("specimen layout for a token file", () => {
     });
   }
 });
+
+describe("a file name outside the Basic Multilingual Plane (Baker Street F-8)", () => {
+  // A cut through a surrogate pair leaves half a character, which an SVG cannot hold.
+  const name = `${"🎨".repeat(60)}.css`;
+  const css = ":root { --background: #ffffff; --foreground: #111111; }\n";
+  const parsed = parseTokensFromText(css, name);
+  const [panel] = tokenFilePanels(parsed, evaluateAudit(parsed), name);
+  const loneSurrogate = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+
+  test("is shortened by whole characters in the title and the command", () => {
+    const broken = Object.entries(panel!.text).filter(([, v]) => loneSurrogate.test(v)).map(([k]) => k);
+    expect({ broken, cut: panel!.text.title.endsWith("… · Light") }).toEqual({ broken: [], cut: true });
+  });
+});

@@ -1,0 +1,8 @@
+/* Translucent ink on a translucent card on a black page. The card is 25.5/255 grey exactly, and the
+   audit composites the ink over that exact value: 140.25, which rounds to #8c8c8c. */
+:root {
+  --background: #000000;
+  --foreground: #ffffff;
+  --card: rgb(255 255 255 / 0.1);
+  --card-foreground: rgb(255 255 255 / 0.5);
+}
