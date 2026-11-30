@@ -3,11 +3,12 @@
 // in each mode. The settings are flyingrobots/theme-book#48's (docs/topics/derived-moods, "Each move
 // fitted on its own"): shipped `corporate` run backwards, and the light page at OKLCH L 0.96.
 import { describe, expect, test } from "bun:test";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { wcagRatioExactCss as wcagRatio } from "../src/audit";
 import { buildThemeBook, type Polarity } from "../src/books";
+import { renderThemeOutput } from "../src/render";
 import { DERIVED_SETTINGS, accentMove } from "../src/derived";
 import { gamutSafeOklch, parseToOklch, toSafeHex } from "../src/palette";
 import { differenceEuclidean } from "culori";
@@ -44,10 +45,20 @@ describe("the recipe records the base polarity", () => {
     expect({ polarity: recipe.polarity, command: recipe.command }).toEqual({ polarity: "dark", command: expect.stringContaining(" --polarity dark") });
   });
 
-  test("a light-based theme's recipe says polarity light, and its command is the one 0.5.0 wrote", () => {
-    const { recipe } = derived(seedsOf(TOKYO.light));
+  test("a light-based theme's command does not name --polarity, as before it existed", () => {
     // Oracle: a light-based run's command is unchanged, so every committed CSS header still replays.
-    expect({ polarity: recipe.polarity, command: recipe.command }).toEqual({ polarity: "light", command: expect.not.stringContaining("--polarity") });
+    expect(derived(seedsOf(TOKYO.light)).recipe.command).not.toContain("--polarity");
+  });
+
+  test("a light-based JSON theme has no polarity in its recipe, which reads as light", () => {
+    const { recipe } = derived(seedsOf(TOKYO.light));
+    expect(Object.hasOwn(recipe, "polarity")).toBe(false);
+  });
+
+  test.each(["corporate", "neutral"] as const)("a light-based %s JSON theme is byte for byte what main rendered before --polarity", (mood) => {
+    // Oracle: change detection against main at 818df11 (test/fixtures/light-json-main, README).
+    const built = buildThemeBook({ seeds: ["#0f766e", "#c2410c"], preset: "shadcn", mood, generator: "oklch" });
+    expect(renderThemeOutput(built, "json")).toBe(readFileSync(join(import.meta.dir, "fixtures", "light-json-main", `${mood}.json`), "utf8"));
   });
 
   test("replaying a dark-based recipe's command builds the same theme", () => {
@@ -83,7 +94,7 @@ describe("derived moods from a dark base", () => {
   });
 
   test("the derived light page sits at OKLCH L 0.96, barely tinted, for every famous dark side", () => {
-    // Oracle: flyingrobots/theme-book#48, Table 8: the dark-to-light page lands at L 0.96.
+    // Oracle: flyingrobots/theme-book#48, Table 9: the dark-to-light page lands at L 0.96.
     const pages = FAMOUS_THEMES.map((p) => {
       const c = parseToOklch(derived(seedsOf(p.dark), "dark").light.background!.hex);
       return { pair: p.name, l: Number(c.l.toFixed(2)), tinted: c.c <= 0.01 };

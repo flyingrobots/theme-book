@@ -23,7 +23,9 @@ bun scripts/benchmark/capture-famous-goldens.ts
 bun scripts/benchmark/scoreboard.ts
 ```
 
-The capture script refuses uncommitted changes under `src/` or `scripts/`, so a golden never pins code that no commit holds. The dark-side goldens are today's light-based builds from the dark side's colours; builds from a dark base get goldens of their own (flyingrobots/theme-book#50).
+The capture script refuses uncommitted changes under `src/` or `scripts/`, so a golden never pins code that no commit holds. The dark-side goldens are today's light-based builds from the dark side's colours; builds from a dark base have goldens of their own in `famous-themes-dark-base/` (flyingrobots/theme-book#50), compared by `test/famous-themes-dark-base.test.ts` and written by the same capture script.
+
+`light-json-main/` holds two light-based `--format json` themes (`corporate` and `neutral`, seeds `#0f766e` and `#c2410c`, generator `oklch`) rendered by `main` at `818df11`, before `--polarity` existed. `test/polarity-dark.test.ts` holds a light-based build to them byte for byte, so adding a dark base changes nothing a light-based JSON reader sees. Recapture only from a checkout of that commit, never by hand, and only if a later change moves light-based output on purpose.
 
 `per-direction-fit.md` pins the per-direction fit's report (flyingrobots/theme-book#48): the accent move and the page rule fitted on the seven famous pairs for each direction on its own, each fitted score beside its leave-one-out score, and every setting scored on the theme survey's held-out pairs. `test/fit-directions.test.ts` regenerates it and compares it byte for byte, and checks that the derived-moods page quotes every table row. If a change to `src/derived.ts`, the famous pairs or the survey data moves it on purpose, regenerate it, read the diff, and update the page's tables to match:
 
