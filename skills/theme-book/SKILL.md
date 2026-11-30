@@ -99,14 +99,25 @@ Exit codes:
 - `4` — **output**: stdout, stderr or the receipt could not be written (a closed pipe included)
 - `5` — **incomplete**: zero failures, but required evidence was unverified (e.g. out-of-sRGB-gamut P3 colors such as stock Tailwind v4 stops, unresolved/cyclic `var()`, unknown translucent backdrop, or unsupported conditional `@media` overrides)
 
-### 3. Suggest Companion Colors (`theme-book suggest`)
+### 3. Look at a Theme (`theme-book specimen`)
+
+Draws a theme as an interface (a mock release dialog with buttons, an input with its focus ring and a five-bar chart), light and dark panels side by side, as a deterministic SVG. Use it to check a theme by eye after building or auditing it: write the SVG, open it with your image viewer, and look before you report the theme done.
+
+```bash
+theme-book specimen --seed "#2563eb" --mood editorial --out specimen.svg
+theme-book specimen path/to/tokens.css --out specimen.svg
+```
+
+From `--seed` it builds as `theme` does (`--preset`, `--mood`, `--generator`, `--standard`); from one CSS or JSON token file it draws the file's colors. Tokens the file lacks are drawn from the nearest one it has (`surface` for `background`, `ink` for `foreground`, `accent` for `primary`), or as an unfilled dashed frame for a missing `destructive` or `chart-N`; the result line (`theme-book.specimen.result`) lists each in `substitutions`. Translucent colors are composited as the audit composites them. A file with only `:root` draws one panel. Each pill shows its own mode's audit; a failure in a mode that is not drawn shows only in the result's `audit.status`. The pills never set the exit status: `specimen` exits `0` whatever they say, so gate with `audit`.
+
+### 4. Suggest Companion Colors (`theme-book suggest`)
 
 ```bash
 theme-book suggest --seed "#2563eb" --mood editorial --generator poline
 theme-book suggest --seed "#d97706" --surface "#0f172a" --generator rampensau --count 10 --human
 ```
 
-### 4. Run Bespoke Design Book Scripts Privately (`theme-book eval`)
+### 5. Run Bespoke Design Book Scripts Privately (`theme-book eval`)
 
 Executes a TypeScript file (or stdin via `-`) from any working directory with `design-book`, `poline`, `rampensau`, and `culori` resolved from `~/.theme-book/node_modules/` — **zero dependencies added to the user's project**:
 
@@ -133,7 +144,7 @@ EOF
 ---
 
 
-### 5. Change a Few Preset Rules for One Site (`theme-book theme --book`)
+### 6. Change a Few Preset Rules for One Site (`theme-book theme --book`)
 
 When a site needs a preset with some rules changed (for example, lighter dark surfaces), **write a book extension; never fork or edit the preset, and never hand-edit the emitted tokens.** The extension names its parent preset and the parent's **rules version**; any other version is refused with exit `3`, a usage error.
 

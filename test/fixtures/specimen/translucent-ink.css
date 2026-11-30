@@ -1,0 +1,7 @@
+/* Half-transparent white ink on a black button, on a white page: the ink reads grey on the button. */
+:root {
+  --background: #ffffff;
+  --foreground: #111111;
+  --primary: #000000;
+  --primary-foreground: rgb(255 255 255 / 50%);
+}

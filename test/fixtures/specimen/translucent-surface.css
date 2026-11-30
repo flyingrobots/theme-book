@@ -1,0 +1,10 @@
+/* A half-transparent blue button on a black card on a white page. The audit composites the button
+   over the page (its backdrop for every translucent surface), so white ink reads on #8080ff. */
+:root {
+  --background: #ffffff;
+  --foreground: #111111;
+  --card: #000000;
+  --card-foreground: #ffffff;
+  --primary: rgb(0 0 255 / 50%);
+  --primary-foreground: #ffffff;
+}

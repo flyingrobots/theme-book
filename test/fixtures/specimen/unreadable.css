@@ -1,0 +1,6 @@
+/* primary is present but cannot be read (an unresolved var()); card is absent. */
+:root {
+  --background: #ffffff;
+  --foreground: #111111;
+  --primary: var(--brand);
+}

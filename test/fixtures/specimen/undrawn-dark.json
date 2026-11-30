@@ -1,0 +1,4 @@
+{
+  "light": { "background": "#ffffff", "foreground": "#111111" },
+  "dark": { "primary": "#777777", "primary-foreground": "#888888" }
+}

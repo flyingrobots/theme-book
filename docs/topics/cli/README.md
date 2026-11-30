@@ -23,20 +23,21 @@ Editing `src/` in a checkout changes nothing until `install.sh` runs again.
 
 ## Commands
 
-theme-book has four subcommands. `theme` builds themes, `audit` checks existing ones, `suggest` proposes companion colors, and `eval` runs your own design-book scripts.
+theme-book has five subcommands. `theme` builds themes, `audit` checks existing ones, `specimen` draws one as a picture, `suggest` proposes companion colors, and `eval` runs your own design-book scripts.
 
 | Command | What it does |
 | --- | --- |
 | `theme` | Builds a reactive `DesignBook` (`light`, and `dark`) from one or more seed colors, a mood, a chart palette generator (`oklch`, `poline`, `rampensau`) and a contrast standard (`wcag-aa`, `wcag-aaa`, `apca`). Emits CSS (`:root` and `.dark` in gamut-safe `oklch()`, or hex with `--hex`), provenance JSON with a reproducible `recipe`, W3C Design Tokens JSON, or an SVG dependency graph. |
 | `audit` | Checks a CSS file (`@layer base`, `@supports`, `@media (prefers-color-scheme: dark)`, `:root.dark`, `html.dark`, shadcn's bare HSL triples, `var()` aliases), theme-book JSON or W3C DTCG JSON at full floating-point precision, without rounding before comparing or dropping alpha. `--fix` proposes pair-local repairs verified against the selected standard. |
+| `specimen` | Draws the SVG UI specimen (the README's Figure 1) for one theme: a light panel and a dark panel side by side, each a mock release dialog with buttons, an input with its focus ring and a five-bar chart, and the mode's audit status in a pill. From `--seed` it builds the theme as `theme` would; from a CSS or JSON token file it draws the file's own colors. |
 | `suggest` | Generates gamut-safe candidate pools and runs design-book selectors (`mostVivid`, `closest`, `furthestFrom`, `leastVivid`, `bestContrastWith`, `minContrastWith`, `colorMix`, `shade`) against a target surface. |
 | `eval` | Runs a TypeScript file (or stdin, with `-`) from any directory with `design-book`, `poline`, `rampensau` and `culori` resolved from `~/.theme-book/node_modules/`, keeping the target repository free of AGPL runtime dependencies. |
 
-_Table 1. The four subcommands. `theme-book <command> --help` prints, as JSON Lines, each command's intent, effects and the schemas of its messages, but not its options; [Options](#options) lists them._
+_Table 1. The five subcommands. `theme-book <command> --help` prints, as JSON Lines, each command's intent, effects and the schemas of its messages, but not its options; [Options](#options) lists them._
 
 ## Output: Parley-vous JSON Lines
 
-`theme`, `audit` and `suggest` write [Parley-vous](https://github.com/flyingrobots/parley-vous) JSON Lines on stdout and stderr: one JSON object per line, each naming its schema in `_schema`. Add `--human` (or `--humanize`) for prose, which is what 0.5.0 printed, byte for byte, on the streams 0.5.0 used, error messages included, apart from the version in a theme's header comment: `theme` puts the theme on stdout, and the `--audit` report on stderr, or with `--out` the note `theme-book: wrote <format> theme to <path>` on stderr and the report on stdout. Where this release changes what a run does (for example `--help` and `--schema`, `--dry-run`, the removed `--format` on `suggest` and `audit`, more than one audit file, and no writable place for a receipt) it prints the new behaviour's text instead. An output failure (a closed pipe, or a stream that cannot be written) prints nothing more and exits `4`, though a closed pipe can still exit `0` when the reader closes after the last write. 0.5.0 exited `0` silently on a closed pipe and crashed (exit `1`) on any other stream it could not write. `--human` keeps 0.5.0's text, not its exit statuses: the statuses in [Table 6](#the-audit-contract-and-exit-codes) apply under `--human` too. Nothing else switches the format; a terminal does not.
+`theme`, `audit`, `specimen` and `suggest` write [Parley-vous](https://github.com/flyingrobots/parley-vous) JSON Lines on stdout and stderr: one JSON object per line, each naming its schema in `_schema`. Add `--human` (or `--humanize`) for prose, which is what 0.5.0 printed, byte for byte, on the streams 0.5.0 used, error messages included, apart from the version in a theme's header comment: `theme` puts the theme on stdout, and the `--audit` report on stderr, or with `--out` the note `theme-book: wrote <format> theme to <path>` on stderr and the report on stdout. Where this release changes what a run does (for example `--help` and `--schema`, `--dry-run`, the removed `--format` on `suggest` and `audit`, more than one audit file, and no writable place for a receipt) it prints the new behaviour's text instead. An output failure (a closed pipe, or a stream that cannot be written) prints nothing more and exits `4`, though a closed pipe can still exit `0` when the reader closes after the last write. 0.5.0 exited `0` silently on a closed pipe and crashed (exit `1`) on any other stream it could not write. `--human` keeps 0.5.0's text, not its exit statuses: the statuses in [Table 6](#the-audit-contract-and-exit-codes) apply under `--human` too. Nothing else switches the format; a terminal does not.
 
 A run's stdout is a bootstrap line (`parley-vous.run.bootstrap`), the command's one result line, and an `end` line carrying the exit status. Table 2 names each command's result.
 
@@ -45,6 +46,7 @@ A run's stdout is a bootstrap line (`parley-vous.run.bootstrap`), the command's 
 | `suggest` | `theme-book.suggest.result` | `suggestion`: the seeds, the surface and the suggested colors with their contrast |
 | `theme` | `theme-book.theme.result` | `format`, `preset`, `mood`; the rendered theme as `text`, or the `path` it was written to with `--out`; the `audit` with `--audit` |
 | `audit` | `theme-book.audit.report` | `file` and the `report`: status, exit code, standard, every pair and the coverage |
+| `specimen` | `theme-book.specimen.result` | `source` (`seeds` or `file`), the `file` or the `preset`, `mood` and `generator`; the `standard`, the `modes` drawn, the `audit` status and counts, the `substitutions`; the SVG as `text`, or the `path` it was written to with `--out` |
 
 _Table 2. Each command's result message. The schemas are in [`schemas/`](../../../schemas/); `theme-book --schema` prints them._
 
@@ -98,6 +100,28 @@ _Listing 3. Common `audit` runs (illustrative: `path/to/tokens.css` and `path/to
 
 [Contrast auditing](../contrast-auditing/README.md) explains which standard to ask for and how to read the result.
 
+### Draw a specimen
+
+`specimen` draws a theme as an interface, so a person or an agent can look at it. It takes seeds, as `theme` does, or one token file, as `audit` does.
+
+```bash
+theme-book specimen --seed "#2563eb" --mood editorial --out specimen.svg
+theme-book specimen --seed "#2563eb" --preset semantic --human > semantic.svg
+theme-book specimen path/to/tokens.css --standard wcag-aaa --out specimen.svg
+```
+
+_Listing 4. Common `specimen` runs (the last is illustrative: `path/to/tokens.css` stands for your own file). With `--human` the SVG alone goes to stdout; without it, the SVG is the result line's `text`._
+
+![A light panel and a dark panel, each a mock release dialog in a blue shadcn theme, with an audit pill reading 18/18 wcag-aa and a five-bar chart](../../../test/fixtures/specimen/seed-2563eb-editorial.svg)
+
+_Figure 1. `theme-book specimen --seed "#2563eb" --mood editorial`. This is the golden the test suite compares the command's output with, so it is the command's current output._
+
+The specimen draws shadcn's tokens. A token file that names them differently is drawn from the nearest token it has, and the result line lists each such substitution in `substitutions`: the `semantic` vocabulary's `surface` is drawn for `background`, `ink` for `foreground`, `accent` for `primary` and `focus` for `ring`; a missing `card` or `muted` is drawn from a surface nearer the page, and a missing ink from `foreground`. Only a mode with a page (`background` or `surface`) and an ink (`foreground` or `ink`) is drawn, so a file with only `:root` draws one light panel; a file with neither in any mode is a usage error. A missing `destructive` (and `danger`) or `chart-N` is drawn as an unfilled dashed frame with `from: null`, rather than in an invented color. A color outside sRGB is reduced in chroma until it fits, which is how a browser shows it.
+
+Translucent colors are composited as the audit composites them, so the picture shows the pair the pill reports: a translucent surface (`card`, `muted`, a button, a bar) and an edge (`border`, `ring`) over the mode's page, and a translucent ink over the surface it is drawn on. The page itself is drawn opaque.
+
+Each pill reports its own mode: `Audit fail` when one of that mode's required pairs fails; `Audit incomplete` when one could not be measured, the mode has none, or a color token was skipped inside an unsupported conditional rule, which the audit places in no mode; otherwise `✓ n/n <standard>`. A mode that is not drawn has no pill, so a pair that fails only there (possible in a JSON file whose dark mode has no page) shows in the result line's `audit.status`, not in a pill. A file is audited at `--standard` (default `wcag-aa`); a built theme at its own standard. The pills never set the exit status: a successful `specimen` exits `0` whatever they say, and `audit` is the command that gates. The output is deterministic: the same arguments give the same bytes.
+
 ### Suggest companion colors
 
 `suggest` proposes colors that work with a seed on a given surface. It refuses `--mood corporate` and `--mood freak` (exit `3`, a usage error), which build whole themes and belong to `theme`.
@@ -107,7 +131,7 @@ theme-book suggest --seed "#2563eb" --mood editorial --generator poline
 theme-book suggest --seed "#d97706" --surface "#0f172a" --generator rampensau --count 10 --human
 ```
 
-_Listing 4. Common `suggest` runs._
+_Listing 5. Common `suggest` runs._
 
 `suggest` proposes colors to choose from; to build them into a theme, pass the ones you choose to `theme` as seeds.
 
@@ -120,9 +144,9 @@ theme-book eval my-book.ts
 theme-book eval - < my-book.ts
 ```
 
-_Listing 5. Running a script from a file or from stdin (illustrative: `my-book.ts` stands for your own script)._
+_Listing 6. Running a script from a file or from stdin (illustrative: `my-book.ts` stands for your own script)._
 
-These four commands cover building, checking, choosing and experimenting.
+These five commands cover building, checking, showing, choosing and experimenting.
 
 ## Extend a preset with your own rules
 
@@ -140,13 +164,13 @@ export default {
 };
 ```
 
-_Listing 6. An extension that picks the dark page from the preset's neutral pool._
+_Listing 7. An extension that picks the dark page from the preset's neutral pool._
 
 ```bash
 theme-book theme --book school.book.ts --seed "#0f766e" --mood editorial --standard wcag-aaa --audit
 ```
 
-_Listing 7. Building with the extension. Under `editorial` it passes WCAG AAA (observed with v0.5.0: 36 passed, 0 failed, 6 advisory)._
+_Listing 8. Building with the extension. Under `editorial` it passes WCAG AAA (observed with v0.5.0: 36 passed, 0 failed, 6 advisory)._
 
 The `corporate` and `freak` moods build only the `seeds` and `palette` helper scopes, and their `dark` does not extend `light`, so this extension, which refers to `neutrals`, exits `3` under them, naming the extension and the unresolved rule. Table 3 lists the contract an extension runs under.
 
@@ -198,7 +222,7 @@ These decisions are why a classic theme's colors can be traced to a rule and rep
 
 ## The audit contract and exit codes
 
-`theme`, `audit` and `suggest` exit with one of the statuses in Table 6. `0`, `2`, `3` and `4` mean what [Parley-vous spec §3.4](https://github.com/flyingrobots/parley-vous) says they mean; `1` and `5` are theme-book's own. `eval` exits with its script's own code, so its `1` is not an audit failure.
+`theme`, `audit`, `specimen` and `suggest` exit with one of the statuses in Table 6. `0`, `2`, `3` and `4` mean what [Parley-vous spec §3.4](https://github.com/flyingrobots/parley-vous) says they mean; `1` and `5` are theme-book's own. `eval` exits with its script's own code, so its `1` is not an audit failure.
 
 | Status | Meaning | Exit code |
 | --- | --- | --- |
@@ -246,6 +270,11 @@ Each command takes the options in Table 8, and every command but `eval` also tak
 | `suggest` | `--polarity` | `light`, `dark` | Which default surface to suggest for when `--surface` is not given. The surface's own lightness decides the reported polarity. |
 | `suggest` | `--count <n>` | a number, at least `1`; default `8` | How many suggestions to return. |
 | `audit` | `<file>` | one CSS, theme-book JSON or W3C DTCG JSON file | The token file to audit. More than one is a usage error (exit `3`). |
+| `specimen` | `--seed <color>` | any CSS color culori reads; repeatable | Build the theme to draw from these seeds, as `theme` does. Bare arguments are a file, not seeds. |
+| `specimen` | `--preset`, `--mood`, `--generator` | as for `theme` | The theme to build. With a file they are a usage error (exit `3`): a file's tokens are drawn as they are. |
+| `specimen` | `<file>` | one CSS, theme-book JSON or W3C DTCG JSON file | Draw this file's tokens instead of building a theme. Giving a file and `--seed`, or neither, or more than one file is a usage error (exit `3`). |
+| `specimen` | `--standard` | `wcag-aa`, `wcag-aaa`, `apca` | The standard the pills report. A file defaults to `wcag-aa`; a built theme to `theme`'s default. |
+| `specimen` | `--out <path>` | a file path | Write the SVG to the file; the result line carries the `path` instead of the `text`. A path that cannot be written is an `out.unwritable` error (exit `2`). |
 | `audit` | `--fix` | flag | Propose pair-local repairs, each verified against the standard. |
 | `audit` | `--strict-borders` | flag | Require `border`, `input` and `sidebar-border` contrast instead of reporting it as advisory. |
 | `audit` | `--charts-advisory` | flag | Report chart bars against the page without requiring them. |
