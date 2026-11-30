@@ -33,8 +33,20 @@ export function refusalDiagnostic(refusal: MapRefusal, path: string): MapDiagnos
   }
 }
 
+/** How a block is named in a warning: its selector list, after its media query when it has one. */
+export function blockName(selector: string, media: string | null): string {
+  return media === null ? selector : `@media ${media} ${selector}`;
+}
+
 export function warningDiagnostic(w: MapWarning): MapDiagnostic {
   switch (w.code) {
+    case "block.unmapped":
+      return {
+        code: w.code,
+        problem: `${blockName(w.selector, w.media)} declares colour tokens (${w.tokens.join(", ")}) in a block no mode rule matches, so they are not read`,
+        remedy: "name a --dialect whose mode rules match the block, if it holds a mode",
+        detail: { selector: w.selector, media: w.media, tokens: w.tokens },
+      };
     case "token.unmapped":
       return w.unlistable
         ? { code: w.code, problem: `${w.token} has a colour, but its name is not ASCII letters, digits, _ and -, so the token map cannot list it`, detail: { token: w.token, unlistable: true } }
@@ -53,8 +65,9 @@ export function warningDiagnostic(w: MapWarning): MapDiagnostic {
 }
 
 /** The result line's `warnings`: each warning code with the tokens or roles it names, in order. */
-export function warningLists(ws: readonly MapWarning[]): Record<"token.unmapped" | "role.unfilled" | "token.unresolved", string[]> {
+export function warningLists(ws: readonly MapWarning[]): Record<"block.unmapped" | "token.unmapped" | "role.unfilled" | "token.unresolved", string[]> {
   return {
+    "block.unmapped": ws.flatMap((w) => (w.code === "block.unmapped" ? [blockName(w.selector, w.media)] : [])),
     "token.unmapped": ws.flatMap((w) => (w.code === "token.unmapped" ? [w.token] : [])),
     "role.unfilled": ws.flatMap((w) => (w.code === "role.unfilled" ? [w.role] : [])),
     "token.unresolved": ws.flatMap((w) => (w.code === "token.unresolved" ? [w.token] : [])),
@@ -63,7 +76,7 @@ export function warningLists(ws: readonly MapWarning[]): Record<"token.unmapped"
 
 /** `--human`'s rendering of a warning line: one `theme-book: warning:` line, or nothing for `role.unfilled`, which the table lists. */
 export function formatMapWarning(code: string, problem: string): string | null {
-  if (code === "token.unmapped" || code === "token.unresolved") return `theme-book: warning: ${problem}\n`;
+  if (code === "block.unmapped" || code === "token.unmapped" || code === "token.unresolved") return `theme-book: warning: ${problem}\n`;
   if (code === "role.unfilled") return "";
   return null;
 }

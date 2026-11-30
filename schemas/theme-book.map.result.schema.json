@@ -46,12 +46,21 @@
       "type": "object",
       "description": "What `map` could not map, by warning code: the same names its warning lines carry, one line each. An empty list is a code with nothing to report.",
       "required": [
+        "block.unmapped",
         "token.unmapped",
         "role.unfilled",
         "token.unresolved"
       ],
       "additionalProperties": false,
       "properties": {
+        "block.unmapped": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Blocks that declare colour tokens but match no mode rule, by selector list (after `@media <query>` when inside one); their tokens are not read."
+        },
         "token.unmapped": {
           "type": "array",
           "items": {
@@ -118,5 +127,5 @@
       }
     }
   ],
-  "description": "The answer of `theme-book map`: a stylesheet's token map, inline or as the path it was written to, and what could not be mapped. Its errors are `parley-vous.error` lines with code `input.not_found`, `input.not_css` or `input.no_tokens` (exit 2); its warnings are `parley-vous.warning` lines with code `token.unmapped`, `role.unfilled` or `token.unresolved`."
+  "description": "The answer of `theme-book map`: a stylesheet's token map, inline or as the path it was written to, and what could not be mapped. Its errors are `parley-vous.error` lines with code `input.not_found`, `input.not_css` or `input.no_tokens` (exit 2); its warnings are `parley-vous.warning` lines with code `block.unmapped`, `token.unmapped`, `role.unfilled` or `token.unresolved`."
 }

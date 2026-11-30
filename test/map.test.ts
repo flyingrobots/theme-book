@@ -8,6 +8,7 @@ import { decideRole, keywordRole } from "../src/map/decide";
 import { DialectError, readDialect, type LoadedDialect } from "../src/map/dialect";
 import { resolveValue } from "../src/map/resolve";
 import { buildTokenMap, serializeTokenMap, type MapOutcome, type MapWarning, type TokenMap } from "../src/map/token-map";
+import { parseTokensFromText } from "../src/audit";
 
 // `theme-book map`'s core (flyingrobots/theme-book#46, ADR 0001 stage 1): a stylesheet and its
 // dialects in, a token map and its warnings out. The CLI's lines are tested in map-cli.test.ts.
@@ -361,5 +362,51 @@ describe("what is a colour", () => {
     const { tokenMap, warnings } = ok(map(":root { --bg: #ffffff; --h1-weight: 700; }"));
     expect(tokenMap.tokens.map((t) => t.name)).toEqual(["--bg"]);
     expect(codes(warnings, "token.unresolved").map((w) => (w as { token: string }).token)).toEqual(["--h1-weight"]);
+  });
+});
+
+describe("Baker Street round 1 (PR #69)", () => {
+  test("F-2: colour tokens whose names cannot be listed leave nothing to map: input.no_tokens, naming them", () => {
+    expect(map(":root{--fond-é:#fff}")).toEqual({ ok: false, refusal: { code: "input.no_tokens", declared: 1, unlistable: ["--fond-é"] } });
+  });
+
+  test("F-3: a property outside a var() cycle that references into it takes its fallback", () => {
+    // Oracle: css-variables-1 §2.3, the members of a cycle compute to the guaranteed-invalid value,
+    // and §3, a var() naming a guaranteed-invalid value is replaced by its fallback.
+    const decl: Record<string, string> = { "--x": "var(--a, red)", "--y": "var(--a)", "--a": "var(--b)", "--b": "var(--a)" };
+    const lookup = (n: string) => decl[n];
+    expect(resolveValue(decl["--x"]!, lookup, "--x")).toEqual({ ok: true, value: "red" });
+    expect(resolveValue(decl["--y"]!, lookup, "--y")).toEqual({ ok: false, reason: "cyclic-var", via: "--a" });
+    expect(resolveValue(decl["--a"]!, lookup, "--a")).toEqual({ ok: false, reason: "cyclic-var", via: "--a" });
+    const { tokenMap } = ok(map(":root { --x: var(--a, red); --a: var(--b); --b: var(--a); }"));
+    expect(tokenNamed(tokenMap, "--x")!.colors).toEqual({ light: "red", dark: "red" });
+  });
+
+  // F-4: map reads the mode selectors the audit reads, so the two agree on the same stylesheet.
+  // Oracle: the audit's own parse of each stylesheet (parseTokensFromText), a differential.
+  const FORMS: [string, string][] = [
+    [":root.dark", ":root { --background: #ffffff; } :root.dark { --background: #000000; }"],
+    ["html.dark", ":root { --background: #ffffff; } html.dark { --background: #000000; }"],
+    ["html", "html { --background: #ffffff; } @media (prefers-color-scheme: dark) { html { --background: #000000; } }"],
+    ['[data-mode="dark"]', ':root { --background: #ffffff; } [data-mode="dark"] { --background: #000000; }'],
+    ['[data-mode="light"]', '[data-mode="light"] { --background: #ffffff; } .dark { --background: #000000; }'],
+  ];
+  for (const [form, sheet] of FORMS) {
+    test(`F-4: ${form} holds a mode for map as it does for the audit`, () => {
+      const audit = parseTokensFromText(sheet, "in.css");
+      const { tokenMap, warnings } = ok(map(sheet));
+      expect(tokenNamed(tokenMap, "--background")!.colors).toEqual({ light: audit.light.background!, dark: audit.dark.background! });
+      expect(codes(warnings, "block.unmapped")).toEqual([]);
+    });
+  }
+
+  test("F-4: a block with colour tokens that no mode rule matches is reported as block.unmapped", () => {
+    const sheet = ":root { --bg: #ffffff; } .card { --card-bg: #eeeeee; --gap: 4px; } @media screen and (prefers-color-scheme: dark) { :root { --bg: #000000; } } .layout { --gap: 8px; }";
+    const { tokenMap, warnings } = ok(map(sheet));
+    expect(tokenNamed(tokenMap, "--bg")!.colors).toEqual({ light: "#ffffff", dark: "#ffffff" });
+    expect(codes(warnings, "block.unmapped")).toEqual([
+      { code: "block.unmapped", selector: ".card", media: null, tokens: ["--card-bg"] },
+      { code: "block.unmapped", selector: ":root", media: "screen and (prefers-color-scheme: dark)", tokens: ["--bg"] },
+    ]);
   });
 });

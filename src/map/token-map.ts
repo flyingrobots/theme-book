@@ -42,6 +42,14 @@ export type UnresolvedReason = "cyclic-var" | "unresolved-var" | "not-a-colour";
 
 /** What `map` could not map. Each is a warning: the token map is still written. */
 export type MapWarning =
+  | {
+      readonly code: "block.unmapped";
+      /** The block's selector list, as written with its whitespace collapsed. */
+      readonly selector: string;
+      readonly media: string | null;
+      /** Its custom properties whose values are colours. */
+      readonly tokens: readonly string[];
+    }
   | { readonly code: "token.unmapped"; readonly token: string; readonly unlistable: boolean }
   | { readonly code: "role.unfilled"; readonly role: Role }
   | {
@@ -53,7 +61,12 @@ export type MapWarning =
 /** Why no token map can be made from the stylesheet. */
 export type MapRefusal =
   | { readonly code: "input.not_css"; readonly reason: string }
-  | { readonly code: "input.no_tokens"; readonly declared: number };
+  | {
+      readonly code: "input.no_tokens";
+      readonly declared: number;
+      /** Colour tokens the token map cannot list, by name; present only when there are some. */
+      readonly unlistable?: readonly string[];
+    };
 
 export type MapOutcome =
   | { readonly ok: true; readonly tokenMap: TokenMap; readonly warnings: readonly MapWarning[] }

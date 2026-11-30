@@ -3,7 +3,7 @@
  * from a stylesheet and checked against the schema its line names, the result line, and `--out`.
  */
 import { describe, expect, setDefaultTimeout, test } from "bun:test";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { checkRecord, SCHEMAS } from "parley-vous/write";
@@ -58,7 +58,7 @@ function run(args: string[], files: Record<string, string | Uint8Array> = {}, re
   try {
     for (const [name, content] of Object.entries(files)) writeFileSync(join(cwd, name), content);
     const r = Bun.spawnSync([CLI, ...args], { cwd, stdout: "pipe", stderr: "pipe" });
-    const back = Object.fromEntries(readBack.map((name) => [name, readFileSync(join(cwd, name), "utf8")]));
+    const back = Object.fromEntries(readBack.map((name) => [name, existsSync(join(cwd, name)) ? readFileSync(join(cwd, name), "utf8") : null]));
     return { status: r.exitCode, stdout: r.stdout.toString(), stderr: r.stderr.toString(), files: back };
   } finally {
     rmSync(cwd, { recursive: true, force: true });
@@ -102,26 +102,42 @@ describe("map: the result line", () => {
   });
 });
 
-// The issue asks for exit 3, but Parley-vous spec §3.4 reserves 3 for a run that never reached its
-// bootstrap line, and the writer refuses end(3) after it. These errors are reported after the
-// bootstrap line, so each is a typed error line and the run ends with 2, a reported error.
+// Each refusal is reported after the bootstrap line: one typed error line, and the run ends with
+// 2, a reported error (Parley-vous spec §3.4 keeps 3 for a run that never reached its bootstrap
+// line). Exactly one error line: a second one would be the writer reporting a crash.
+const REFUSALS: [code: string, args: string[], files: Record<string, string>][] = [
+  ["input.not_found", ["map", "missing.css"], {}],
+  ["input.not_css", ["map", "tokens.json"], { "tokens.json": '{ "background": "#ffffff" }\n' }],
+  ["input.no_tokens", ["map", "layout.css"], { "layout.css": ":root { --radius: 0.5rem; }\n" }],
+  // Colour tokens whose names the token map cannot list leave nothing to map (Baker Street F-2).
+  ["input.no_tokens", ["map", "accents.css"], { "accents.css": ":root{--fond-é:#fff}\n" }],
+];
+
 describe("map: typed errors, exit 2", () => {
-  test("input.not_found: the path names no file", () => {
-    const r = run(["map", "missing.css"]);
-    expect(r.status).toBe(2);
-    diagnostic(r.stderr, "error", "input.not_found");
-  });
+  for (const [code, args, files] of REFUSALS) {
+    test(`${code} (${args[1]}): exactly one error line, exit 2, no result`, () => {
+      const r = run(args, files);
+      expect(r.status).toBe(2);
+      const errors = lines(r.stderr).filter((l) => l.event === "error");
+      expect(errors.map((l) => l.code)).toEqual([code]);
+      expect(lines(r.stdout).filter((l) => l._schema.id === "theme-book.map.result")).toEqual([]);
+    });
 
-  test("input.not_css: the file is not CSS", () => {
-    const r = run(["map", "tokens.json"], { "tokens.json": '{ "background": "#ffffff" }\n' });
-    expect(r.status).toBe(2);
-    diagnostic(r.stderr, "error", "input.not_css");
-  });
+    test(`${code} (${args[1]}) under --human: exactly one theme-book line on stderr, exit 2`, () => {
+      const r = run([...args, "--human"], files);
+      expect(r.status).toBe(2);
+      const errorLines = r.stderr.split("\n").filter((l) => l.length > 0 && !l.startsWith("theme-book: warning:"));
+      expect(errorLines.length, r.stderr).toBe(1);
+      expect(errorLines[0]).toMatch(/^theme-book: /);
+      expect(errorLines[0]).toContain(args[1]!);
+    });
+  }
 
-  test("input.no_tokens: no custom property has a colour value", () => {
-    const r = run(["map", "layout.css"], { "layout.css": ":root { --radius: 0.5rem; }\n" });
+  test("a refused stylesheet writes no token map with --out", () => {
+    const r = run(["map", "accents.css", "--out", "out.map.json"], { "accents.css": ":root{--fond-é:#fff}\n" }, ["out.map.json"]);
     expect(r.status).toBe(2);
-    diagnostic(r.stderr, "error", "input.no_tokens");
+    expect(r.files["out.map.json"]).toBeNull();
+    expect(lines(r.stdout).filter((l) => l._schema.id === "theme-book.map.result")).toEqual([]);
   });
 });
 
@@ -146,6 +162,13 @@ describe("map: warnings, exit 0", () => {
     const r = run(["map", "in.css"], { "in.css": SHEET });
     expect(r.status).toBe(0);
     diagnostic(r.stderr, "warning", "token.unresolved", { token: "--loop" });
+  });
+
+  test("block.unmapped names a block with colour tokens that no mode rule matches", () => {
+    const r = run(["map", "in.css"], { "in.css": ":root { --bg: #ffffff; }\n.card { --card-bg: #eeeeee; }\n" });
+    expect(r.status).toBe(0);
+    diagnostic(r.stderr, "warning", "block.unmapped", { selector: ".card" });
+    expect((result(r.stdout).warnings as Record<string, string[]>)["block.unmapped"]).toEqual([".card"]);
   });
 });
 
@@ -193,9 +216,4 @@ describe("map --human", () => {
     expect(r.stderr).toContain("theme-book: warning: --c1");
   });
 
-  test("an error is one theme-book line on stderr", () => {
-    const r = run(["map", "missing.css", "--human"]);
-    expect(r.status).toBe(2);
-    expect(r.stderr).toMatch(/^theme-book: .*missing\.css/);
-  });
 });

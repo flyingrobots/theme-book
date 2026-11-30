@@ -57,6 +57,63 @@
       "applies_in": [
         "dark"
       ]
+    },
+    {
+      "selector": "html",
+      "applies_in": [
+        "light",
+        "dark"
+      ]
+    },
+    {
+      "selector": "html",
+      "media": "(prefers-color-scheme: light)",
+      "applies_in": [
+        "light"
+      ]
+    },
+    {
+      "selector": "html",
+      "media": "(prefers-color-scheme: dark)",
+      "applies_in": [
+        "dark"
+      ]
+    },
+    {
+      "selector": ":root.light",
+      "applies_in": [
+        "light"
+      ]
+    },
+    {
+      "selector": ":root.dark",
+      "applies_in": [
+        "dark"
+      ]
+    },
+    {
+      "selector": "html.light",
+      "applies_in": [
+        "light"
+      ]
+    },
+    {
+      "selector": "html.dark",
+      "applies_in": [
+        "dark"
+      ]
+    },
+    {
+      "selector": "[data-mode=\"light\"]",
+      "applies_in": [
+        "light"
+      ]
+    },
+    {
+      "selector": "[data-mode=\"dark\"]",
+      "applies_in": [
+        "dark"
+      ]
     }
   ],
   "tokens": [
