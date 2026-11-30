@@ -118,5 +118,5 @@
       }
     }
   ],
-  "description": "The answer of `theme-book map`: a stylesheet's token map, inline or as the path it was written to, and what could not be mapped. Its errors are `parley-vous.error` lines with code `input.not_found`, `input.not_css` or `input.no_tokens` (exit 3); its warnings are `parley-vous.warning` lines with code `token.unmapped`, `role.unfilled` or `token.unresolved`."
+  "description": "The answer of `theme-book map`: a stylesheet's token map, inline or as the path it was written to, and what could not be mapped. Its errors are `parley-vous.error` lines with code `input.not_found`, `input.not_css` or `input.no_tokens` (exit 2); its warnings are `parley-vous.warning` lines with code `token.unmapped`, `role.unfilled` or `token.unresolved`."
 }

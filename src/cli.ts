@@ -472,7 +472,7 @@ const tool = defineTool({
     map: {
       intent:
         "Read a stylesheet and write its token map: each token's colour per mode and the role --dialect files or the keyword ladder give it. " +
-        "Errors input.not_found, input.not_css, input.no_tokens (exit 3); warnings token.unmapped, role.unfilled, token.unresolved",
+        "Errors input.not_found, input.not_css, input.no_tokens (exit 2); warnings token.unmapped, role.unfilled, token.unresolved",
       effects: { reads: ["<stylesheet>", "<--dialect>"], writes: ["<--out>"], network: false, idempotent: true },
       emits: [{ ...RESULT("theme-book.map.result"), schema: MAP_SCHEMA }],
     },
