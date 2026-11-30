@@ -408,6 +408,14 @@ describe("theme --cvd-safe (CVD-safe charts, flyingrobots/theme-book#3)", () => 
     expect(replay.stdout).toBe(first.stdout);
   });
 
+  test("a preset without chart colours refuses it as a usage error, exit 3", () => {
+    const r = cli(["theme", "--seed", "#dc2626", "--preset", "semantic", "--cvd-safe"]);
+    expect(r.status).toBe(3);
+    expect(r.stdout).toBe("");
+    const err = only(lines(r.stderr), "parley-vous.startup.failed");
+    expect(String(err.problem ?? JSON.stringify(err))).toContain("--preset semantic");
+  });
+
   test("a derived mood refuses it as a usage error, exit 3", () => {
     const r = cli(["theme", "--seed", "#dc2626", "--seed", "#16a34a", "--mood", "corporate", "--cvd-safe"]);
     expect(r.status).toBe(3);

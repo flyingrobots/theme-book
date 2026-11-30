@@ -180,6 +180,30 @@ describe("the audit checks chart distinctness", () => {
     expect([incomplete.status, incomplete.exitCode]).toEqual(["incomplete", 5]);
   });
 
+  test("with strictDistinctness a mode with fewer than two measurable chart colours is unverified, exit 5, with or without chartsAdvisory", () => {
+    // Baker Street PR #71, F-2: four of five chart colours are outside sRGB, so one is measured and
+    // there is no pair to check; the four must still make a strict run incomplete.
+    const css = `:root {
+  --background: #ffffff;
+  --foreground: #000000;
+  --chart-1: #c0504d;
+  --chart-2: oklch(0.6 0.4 250);
+  --chart-3: oklch(0.6 0.4 250);
+  --chart-4: oklch(0.6 0.4 250);
+  --chart-5: oklch(0.6 0.4 250);
+}`;
+    const parsed = parseTokensFromText(css, "probe.css");
+    for (const chartsAdvisory of [true, false]) {
+      const report = evaluateAudit(parsed, { chartsAdvisory, strictDistinctness: true });
+      const light = report.distinctness.checks.filter((c) => c.mode === "light");
+      expect(light.map((c) => c.vision), `chartsAdvisory=${chartsAdvisory}`).toEqual([...VISIONS]);
+      expect(light.every((c) => c.unverifiedTokens.join() === "chart-2,chart-3,chart-4,chart-5")).toBe(true);
+      expect([report.status, report.exitCode], `chartsAdvisory=${chartsAdvisory}`).toEqual(["incomplete", 5]);
+    }
+    // Advisory, the same file passes with --charts-advisory: distinctness decides nothing.
+    expect(evaluateAudit(parsed, { chartsAdvisory: true }).exitCode).toBe(0);
+  });
+
   test("measures a translucent chart colour as it is composited over the page", () => {
     const css = readFileSync(FIXTURE, "utf8").replace("--chart-5: #5b3a8c;", "--chart-5: rgb(91 58 140 / 0.5);");
     const report = evaluateAudit(parseTokensFromText(css, "alpha.css"));
@@ -300,6 +324,10 @@ describe("CVD-safe charts (--cvd-safe)", () => {
     const built = buildThemeBook({ seeds: ["#dc2626"], preset: "shadcn", mood: "neutral", generator: "oklch", cvdSafe: true });
     expect(built.recipe.cvdSafe).toBe(true);
     expect(built.recipe.command.split(" ")).toContain("--cvd-safe");
+  });
+
+  test("a preset without chart colours refuses it", () => {
+    expect(() => buildThemeBook({ seeds: ["#dc2626"], preset: "semantic", mood: "neutral", generator: "oklch", cvdSafe: true })).toThrow(/--preset semantic/);
   });
 
   test("a derived mood refuses it: its chart colours are its palette's own", () => {
