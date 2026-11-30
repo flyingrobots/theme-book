@@ -6,7 +6,7 @@ import { describe, expect, setDefaultTimeout, test } from "bun:test";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { compositeOverSrgb, evaluateAudit, parseCssColorExact, parseTokensFromText, rgbToDisplayHex } from "../src/audit";
+import { compositeOverSrgb, evaluateAudit, type AuditReport, parseCssColorExact, parseTokensFromText, rgbToDisplayHex } from "../src/audit";
 import { buildThemeBook } from "../src/books";
 import { checkRecord, SCHEMAS } from "parley-vous/write";
 
@@ -139,11 +139,23 @@ function paintedIn(svg: string, panel: number): { page: string; publish: string;
   };
 }
 
-/** The audit pill a mode shows, from the audit's own required pairs. */
-function pillFor(pairs: { mode: string; required: boolean; pass: boolean }[], mode: string, standard: string): string {
-  const required = pairs.filter((p) => p.mode === mode && p.required);
-  return required.every((p) => p.pass) ? `✓ ${required.length}/${required.length} ${standard}` : "Audit fail";
+/**
+ * The audit pill a mode shows, by the CLI reference's rule: fail when one of the mode's required
+ * pairs fails; incomplete when one is unverified, the mode has none, or a token was skipped in an
+ * unsupported conditional rule placed in no mode or in this one; otherwise a tick.
+ */
+function pillFor(report: AuditReport, mode: "light" | "dark"): string {
+  const required = report.pairs.filter((p) => p.mode === mode && p.required);
+  if (required.some((p) => !p.pass)) return "Audit fail";
+  const unmeasured =
+    required.length === 0 ||
+    report.coverage.unverifiedPairs.some((p) => p.mode === mode && p.required) ||
+    report.coverage.skippedTokens.some((t) => t.reason === "unsupported-conditional-at-rule" && (t.mode === "unknown" || t.mode === mode));
+  return unmeasured ? "Audit incomplete" : `✓ ${required.length}/${required.length} ${report.standard}`;
 }
+
+/** The text of every audit pill in an SVG, in drawing order. */
+const pillsOf = (svg: string) => [...svg.matchAll(/text-anchor="middle" font-size="11" font-weight="600"[^>]*>([^<]*)</g)].map((m) => m[1]);
 
 /** A token's colour in `file` as the audit reads it, written as the specimen draws it. */
 function tokenHex(file: string, mode: "light" | "dark", token: string): string {
@@ -174,7 +186,7 @@ describe("specimen from seeds", () => {
 
   test("shows each mode's audit status in its pill", () => {
     const svg = svgOf(["specimen", "--seed", SEED, "--mood", "editorial"]);
-    for (const mode of ["light", "dark"]) expect(svg).toContain(`>${pillFor(theme.audit.pairs, mode, theme.standard)}<`);
+    expect(pillsOf(svg)).toEqual([pillFor(theme.audit, "light"), pillFor(theme.audit, "dark")]);
   });
 
   test("the result line names the source, the build and the audit status, and substitutes nothing", () => {
@@ -236,7 +248,7 @@ describe("specimen from a token file", () => {
     // Oracle: the audit command's own evaluation of the same file.
     const report = evaluateAudit(parseTokensFromText(readFileSync(STOCK, "utf8"), STOCK), { standard: "wcag-aa" });
     const svg = svgOf(["specimen", STOCK]);
-    for (const mode of ["light", "dark"]) expect(svg).toContain(`>${pillFor(report.pairs, mode, "wcag-aa")}<`);
+    expect(pillsOf(svg)).toEqual([pillFor(report, "light"), pillFor(report, "dark")]);
   });
 
   test("--standard changes the standard the pill reports", () => {
@@ -251,7 +263,7 @@ describe("specimen from a token file", () => {
     expect(panelCount(svg)).toBe(1);
   });
 
-  test("a file with no chart-* tokens draws each bar as an outline and reports it", () => {
+  test("a file with no chart-* tokens draws each bar as an unfilled dashed frame and reports it", () => {
     const r = cli(["specimen", join(FIX, "light-only.css")]);
     const line = result(r.stdout);
     const svg = line.text as string;
@@ -269,7 +281,7 @@ describe("specimen from a token file", () => {
     expect(missing).toEqual([]);
   });
 
-  test("a file with semantic tokens reports which token stood in for each shadcn one", () => {
+  test("a file with semantic tokens reports which token was drawn for each shadcn one", () => {
     const line = result(cli(["specimen", join(FIX, "semantic.css")]).stdout);
     const light = (line.substitutions as { mode: string; token: string; from: string | null }[]).filter((s) => s.mode === "light");
     expect(light).toContainEqual({ mode: "light", token: "background", from: "surface" });
@@ -307,8 +319,27 @@ describe("specimen agrees with the audit behind its pills (Codex review on flyin
     const r = cli(["specimen", file]);
     const line = result(r.stdout);
     expect((line.audit as { status: string }).status).toBe("incomplete");
-    const pills = [...(line.text as string).matchAll(/text-anchor="middle" font-size="11" font-weight="600"[^>]*>([^<]*)</g)].map((m) => m[1]);
-    expect(pills).toEqual(["Audit incomplete"]);
+    expect(pillsOf(line.text as string)).toEqual(["Audit incomplete"]);
+  });
+});
+
+describe("specimen from a JSON token file", () => {
+  test("each panel paints its own mode's page and primary", () => {
+    const file = join(FIX, "tokens.json");
+    const svg = svgOf(["specimen", file]);
+    const painted = [paintedIn(svg, 0), paintedIn(svg, 1)].map(({ page, publish }) => ({ page, publish }));
+    expect(painted).toEqual((["light", "dark"] as const).map((mode) => ({ page: tokenHex(file, mode, "background"), publish: tokenHex(file, mode, "primary") })));
+  });
+
+  test("a pair that fails only in an undrawn mode leaves the drawn pill to its own mode, and the result says fail", () => {
+    // Baker Street F-4: the dark mode has a failing pair but no page, so it is not drawn.
+    const r = cli(["specimen", join(FIX, "undrawn-dark.json")]);
+    const line = result(r.stdout);
+    expect({ status: (line.audit as { status: string }).status, modes: line.modes, pills: pillsOf(line.text as string) }).toEqual({
+      status: "fail",
+      modes: ["light"],
+      pills: ["✓ 1/1 wcag-aa"],
+    });
   });
 });
 
@@ -321,6 +352,15 @@ describe("output", () => {
       expect(line.path).toBe("preview.svg");
       expect(line.text).toBeUndefined();
       expect(readFileSync(join(cwd, "preview.svg"), "utf8")).toBe(readFileSync(join(FIX, "seed-2563eb-editorial.svg"), "utf8"));
+    });
+  });
+
+  test("an --out that cannot be written is a structured out.unwritable error, exit 2, with no result line", () => {
+    inTempDir((cwd) => {
+      const r = cliIn(cwd, ["specimen", "--seed", SEED, "--out", join("no-such-dir", "x.svg")]);
+      expect(r.status).toBe(2);
+      expect(lines(r.stdout).map((l) => l._schema.id)).toEqual(["parley-vous.run.bootstrap", "parley-vous.end"]);
+      expect(lines(r.stderr).filter((l) => l._schema.id === "parley-vous.error").map((l) => l.code)).toEqual(["out.unwritable"]);
     });
   });
 
