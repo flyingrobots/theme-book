@@ -17,6 +17,13 @@ Versions track the tool's releases.
   specimen and look at it before reporting it done, that tokens a file lacks are drawn from
   stand-ins listed in `substitutions`, and that the pills never set the exit status.
 
+### Changed
+
+- Replaying a theme with a book extension: run the recipe command from the directory the theme
+  was built in, because the recipe now records `--book` relative to it. It replays in any
+  checkout when the book extension is inside the checkout; one outside it is recorded with `..`
+  and is found only at the same relative place (flyingrobots/theme-book#27).
+
 ## [0.6.0] — 2026-11-28
 
 ### Changed

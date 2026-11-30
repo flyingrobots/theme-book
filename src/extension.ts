@@ -6,9 +6,9 @@
 // An extension that reads files at runtime (Bun.file, Bun.spawn, fetch) cannot be refused this
 // way, and is outside the contract. Loading the module runs its top-level code, so
 // that code runs before the header is checked.
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
   bestContrastWith,
@@ -83,6 +83,49 @@ function firstImport(source: string): string | undefined {
 
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/; // semver core: no leading zeroes
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
+
+/**
+ * The `--book` path a recipe records: the book extension's path relative to `cwd`, the directory
+ * a replay resolves `--book` against, so the recipe replays from any checkout at any path while
+ * the book extension keeps its place relative to that directory; the SHA-256 pins the content
+ * (flyingrobots/theme-book#27). Only an alias of the working directory or of a directory above
+ * it is resolved (macOS's /var for /private/var): the path keeps every link below that, so a
+ * checkout's own `books -> /shared` link is recorded as `books/…`, not as its target. A name
+ * starting with `-` gains `./`, so a replay reads it as a path, not an option. Where no relative
+ * path exists (another Windows drive), the absolute path is kept.
+ */
+export function recipeBookPath(path: string, cwd: string): string {
+  const real = (p: string): string | undefined => {
+    try {
+      return realpathSync(p);
+    } catch {
+      return undefined;
+    }
+  };
+  const within = (outer: string, inner: string) => {
+    const r = relative(outer, inner);
+    return r === "" || (r.split(sep)[0] !== ".." && !isAbsolute(r));
+  };
+  const realCwd = real(cwd) ?? resolve(cwd);
+  // The deepest directory on the book's own path that is the working directory or holds it,
+  // once resolved: everything below it is kept as written, links included.
+  let anchor = resolve(path);
+  let rest = "";
+  for (;;) {
+    const parent = dirname(anchor);
+    rest = rest === "" ? basename(anchor) : join(basename(anchor), rest);
+    anchor = parent;
+    const realAnchor = real(anchor);
+    if (realAnchor !== undefined && within(realAnchor, realCwd)) {
+      anchor = realAnchor;
+      break;
+    }
+    if (dirname(anchor) === anchor) break; // the root, unresolvable: compare as written
+  }
+  const rel = relative(realCwd, join(anchor, rest));
+  if (rel === "" || isAbsolute(rel)) return path;
+  return rel.startsWith("-") ? `./${rel}` : rel;
+}
 
 /** Load and check an extension module. Throws ExtensionError naming the first problem. */
 export async function loadBookExtension(file: string, opts: { sha256?: string } = {}): Promise<BookExtension> {

@@ -6,9 +6,16 @@ may change between minor versions.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The recipe records `--book` relative to the working directory** (flyingrobots/theme-book#27). `recipe.command`, and the first line of the CSS that repeats it, recorded the book extension's absolute path, so a recipe replayed only on the machine and checkout that made it. The path is now relative to the working directory the run used, which is how a replay resolves it, so a recipe whose book extension is inside the checkout replays byte for byte from a checkout at any other path; `--book-sha256` still pins the content. A book extension outside the working directory is recorded with `..`, so its recipe replays only where the book extension sits at the same place relative to the working directory. A symlink inside the checkout (`books -> /shared`) is kept as written, not replaced by its target. A name starting with `-` is recorded as `./-…`.
+
 ### Added
 
 - **`theme-book specimen`** (flyingrobots/theme-book#7) draws the README's SVG UI specimen for one theme: a light and a dark panel, each with its audit status, built from `--seed` (with `--preset`, `--mood`, `--generator`, `--standard`) or drawn from a CSS or JSON token file. A file's missing shadcn tokens are drawn from stand-ins (`surface` for `background`, `ink` for `foreground`, and so on) or, for `destructive` and `chart-N`, as dashed outlines, and the result line lists each. A light-only file draws one panel. The result is `theme-book.specimen.result` at `1.0.0`, with the SVG as `text` or written to `--out`; `--human` prints the SVG alone. The output is deterministic, and the audit never sets the exit status. The drawing moved from `scripts/specimen.ts` into `src/specimen.ts`; `bun run specimen` draws Figure 1 through it, byte for byte as before.
+
+- **The benchmark fits each move on its own** (flyingrobots/theme-book#48, ADR 0002): `bun scripts/benchmark/score.ts --per-direction` fits the accent move and the page rule for the light-to-dark and dark-to-light moves separately on the seven famous pairs, prints each fitted score beside its leave-one-out score, and scores every setting on 15 held-out designed pairs from the theme survey. Held out, separate settings for the two moves do no better than one shared setting, so the dark-to-light accent move should run `corporate`'s settings backwards; the light page's lightness fits (OKLCH L 0.96), its hue does not separate from grey. Written up in the derived-moods page. `accentMove` gains an optional `band`; no shipped setting moves.
+
 - **Three file formats for reading other people's stylesheets** (flyingrobots/theme-book#44, ADR 0001): `theme-book.dialect`, `theme-book.token-map` and `theme-book.role-file`, each a JSON Schema at `1.0.0` under `schemas/` with a valid example under `schemas/examples/`, described field by field in `docs/topics/stylesheet-formats/README.md`. No command reads or writes them yet; `map`, `import` and `export` will. `--schema` still lists only the messages commands print (flyingrobots/parley-vous#238).
 
 ## [0.6.0] — 2026-11-28
