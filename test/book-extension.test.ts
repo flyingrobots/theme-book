@@ -150,6 +150,29 @@ test("the recipe command replays the --book path literally in a POSIX shell", as
   expect(Bun.spawnSync(["sh", "-c", `printf '%s' ${arg}`]).stdout.toString()).toBe(awkward);
 });
 
+test("a --book path containing */ cannot close the CSS recipe comment, and still replays", async () => {
+  const loaded = await loadBookExtension(school());
+  const awkward = "a*/b */ x*/*.ts";
+  const theme = build({ extension: { ...loaded, path: resolve(awkward) } });
+  const line1 = renderThemeCss(theme, {}).split("\n")[0]!;
+  // One comment: the only close is the last two characters.
+  expect(line1.indexOf("*/")).toBe(line1.length - 2);
+  // Both forms of the command replay to the real path in a POSIX shell.
+  for (const command of [theme.recipe.command, line1.slice(3, -3)]) {
+    const arg = command.split(" --book ")[1]!;
+    expect(Bun.spawnSync(["sh", "-c", `printf '%s' ${arg}`]).stdout.toString()).toBe(awkward);
+  }
+});
+
+test("ordinary arguments render the recipe line byte for byte as before", async () => {
+  const loaded = await loadBookExtension(school());
+  const theme = build({ extension: { ...loaded, path: resolve("ordinary dir/it's.ts") } });
+  const sha = loaded.sha256;
+  const expected = `theme-book theme --seed "#0f766e" --preset shadcn --mood editorial --generator oklch --standard wcag-aaa --book-sha256 ${sha} --book 'ordinary dir/it'\\''s.ts'`;
+  expect(theme.recipe.command).toBe(expected);
+  expect(renderThemeCss(theme, {}).split("\n")[0]).toBe(`/* ${expected} */`);
+});
+
 test("an extension loads from a path with a backslash, quote, spaces, # and ?", async () => {
   const path = join(dir, "it's \\ a b #h ?q.ts");
   const bytes = readFileSync(school());
