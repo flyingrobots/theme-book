@@ -138,7 +138,7 @@
               "string",
               "null"
             ],
-            "description": "The token it was drawn from instead, or null when none fits and the element is drawn as a dashed outline."
+            "description": "The token it was drawn from instead, or null when none fits and the element is drawn as an unfilled dashed frame."
           }
         }
       },

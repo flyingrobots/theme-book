@@ -151,7 +151,7 @@ const DRAWN_FROM = {
   "secondary-foreground": ["secondary-foreground", "foreground", "ink"],
   accent: ["accent", "accent-hover", "secondary", "muted", "surface-raised", "background", "surface"],
   "accent-foreground": ["accent-foreground", "accent-ink", "foreground", "ink"],
-  // Drawn as an outline when the theme has neither.
+  // Drawn as an unfilled dashed frame when the theme has neither.
   destructive: ["destructive", "danger"],
   "chart-1": ["chart-1"],
   "chart-2": ["chart-2"],
@@ -171,7 +171,7 @@ export const REQUIRED_TOKENS = ["background", "foreground"] as const satisfies r
 export interface Substitution {
   mode: Polarity;
   token: string;
-  /** The token it was drawn from, or null when none fits and the element is drawn as an outline. */
+  /** The token it was drawn from, or null when none fits and the element is drawn as an unfilled dashed frame. */
   from: string | null;
 }
 
@@ -217,10 +217,11 @@ function drawMode(polarity: Polarity, hex: Record<string, Colour>): Pick<Panel, 
 }
 
 /**
- * Each mode's audit pill: `Audit fail` when one of its required pairs fails; `Audit incomplete`
- * when one could not be measured, it has none, or a colour token was skipped that the audit cannot
- * place in a mode (or placed in this one); otherwise `✓ n/n <standard>`. The pills never claim
- * more than the report: when its status is not `pass` and no pill says why, every pill takes it.
+ * Each mode's audit pill, from that mode's own pairs and the report's coverage that belongs to no
+ * mode: `Audit fail` when one of its required pairs fails; `Audit incomplete` when one could not be
+ * measured, it has none, or a colour token was skipped in an unsupported conditional rule that the
+ * audit places in no mode (or in this one); otherwise `✓ n/n <standard>`. A mode that is not drawn
+ * has no pill, so a report that fails only there shows in the result's `audit.status`, not in a pill.
  */
 function auditPills(report: AuditReport, modes: readonly Polarity[]): Record<Polarity, string> {
   const pills = {} as Record<Polarity, string>;
@@ -232,16 +233,12 @@ function auditPills(report: AuditReport, modes: readonly Polarity[]): Record<Pol
       report.coverage.skippedTokens.some((t) => t.reason === "unsupported-conditional-at-rule" && (t.mode === "unknown" || t.mode === mode));
     pills[mode] = required.some((p) => !p.pass) ? "Audit fail" : unmeasured ? "Audit incomplete" : `✓ ${required.length}/${required.length} ${report.standard}`;
   }
-  const said = report.status === "fail" ? "Audit fail" : report.status === "incomplete" ? "Audit incomplete" : undefined;
-  if (said !== undefined && !modes.some((m) => pills[m] === said)) {
-    for (const mode of modes) if (pills[mode]!.startsWith("✓")) pills[mode] = said;
-  }
   return pills;
 }
 
 /**
  * The footer naming the colours that carry the brand (primary, accent, ring) under the names the
- * theme gave them, each name once: a token that stands in for two of them is listed once.
+ * theme gave them, each name once: a token drawn for two of them is listed once.
  */
 function tokenFooter(panel: Pick<Panel, "colours" | "sources">): string {
   const named = new Map<string, string>();
@@ -349,25 +346,27 @@ export function tokenFilePanels(parsed: TokenMapWithMeta, report: AuditReport, n
   });
 }
 
-/** The attributes of an element drawn for a token the theme lacks: an outline in the edge colour. */
-function outline(edge: string): string {
+/** The attributes of an element drawn for a token the theme lacks: an unfilled dashed frame in the edge colour. */
+function dashedFrame(edge: string): string {
   return `fill="none" stroke="${edge}" stroke-width="1" stroke-dasharray="4 3"`;
 }
 
 function renderPanel(panel: Panel, x: number, y: number): string {
   const { w, h } = SPECIMEN_PANEL;
   const { polarity, text } = panel;
-  // Each element is painted over what it is drawn on. Every token but destructive and chart-N falls
-  // back to the page or its ink, so it is never null. The page is the bottom layer: its own alpha
-  // has nothing to composite over and is not drawn.
+  // Each element is composited as evaluateAudit composites its pair: a translucent surface (card,
+  // muted, a button, the chip, a bar) and an edge (border, ring) over the mode's page; an ink over
+  // the surface it is drawn on. Every token but destructive and chart-N can be drawn from the page or
+  // its ink, so it is never null. The page is the bottom layer: its own alpha is not drawn.
   const on = (key: DrawnToken, under: string) => paint(panel.colours[key]!, under);
   const page = panel.colours.background!.hex;
   const card = on("card", page);
   const muted = on("muted", page);
   const field = on("background", card);
-  const primary = on("primary", card);
-  const secondary = on("secondary", card);
-  const accent = on("accent", card);
+  const primary = on("primary", page);
+  const secondary = on("secondary", page);
+  const accent = on("accent", page);
+  const border = on("border", page);
   const box = Object.fromEntries(panelLayout(w, h, text).map((b) => [b.id, b]));
   const r = (id: string) => box[id]!;
   const cx = (id: string) => r(id).x + r(id).w / 2;
@@ -376,34 +375,34 @@ function renderPanel(panel: Panel, x: number, y: number): string {
   return `
   <g transform="translate(${x}, ${y})">
     <!-- Panel background -->
-    <rect x="0" y="0" width="${w}" height="${h}" rx="14" fill="${page}" stroke="${on("border", page)}" stroke-width="1.5"/>
+    <rect x="0" y="0" width="${w}" height="${h}" rx="14" fill="${page}" stroke="${border}" stroke-width="1.5"/>
 
     <!-- Top header row -->
     <text x="${r("title").x}" y="${r("title").baseline}" font-size="16" font-weight="700" fill="${on("foreground", page)}">${esc(text.title)}</text>
     <text x="${r("subtitle").x}" y="${r("subtitle").baseline}" font-size="11.5" fill="${on("muted-foreground", page)}">${esc(text.subtitle)}</text>
 
     <!-- Audit pill -->
-    <rect x="${r("audit-pill").x}" y="${r("audit-pill").y}" width="${r("audit-pill").w}" height="${r("audit-pill").h}" rx="12" fill="${muted}" stroke="${on("border", muted)}" stroke-width="1"/>
+    <rect x="${r("audit-pill").x}" y="${r("audit-pill").y}" width="${r("audit-pill").w}" height="${r("audit-pill").h}" rx="12" fill="${muted}" stroke="${border}" stroke-width="1"/>
     <text x="${cx("audit-pill")}" y="${cy("audit-pill")}" text-anchor="middle" font-size="11" font-weight="600" fill="${on("muted-foreground", muted)}">${esc(text.audit)}</text>
 
     <!-- Nested Card -->
-    <rect x="${r("card").x}" y="${r("card").y}" width="${r("card").w}" height="${r("card").h}" rx="10" fill="${card}" stroke="${on("border", card)}" stroke-width="1"/>
+    <rect x="${r("card").x}" y="${r("card").y}" width="${r("card").w}" height="${r("card").h}" rx="10" fill="${card}" stroke="${border}" stroke-width="1"/>
     <text x="${r("card-title").x}" y="${r("card-title").baseline}" font-size="13.5" font-weight="600" fill="${on("card-foreground", card)}">${esc(r("card-title").text!)}</text>
     <text x="${r("card-body").x}" y="${r("card-body").baseline}" font-size="11.5" fill="${on("muted-foreground", card)}">${esc(r("card-body").text!)}</text>
 
     <!-- Input with focus ring -->
-    <rect x="${r("input").x}" y="${r("input").y}" width="${r("input").w}" height="${r("input").h}" rx="6" fill="${field}" stroke="${on("ring", field)}" stroke-width="2"/>
+    <rect x="${r("input").x}" y="${r("input").y}" width="${r("input").w}" height="${r("input").h}" rx="6" fill="${field}" stroke="${on("ring", page)}" stroke-width="2"/>
     <text x="${r("input").x + 12}" y="${cy("input")}" font-size="11.5" fill="${on("foreground", field)}">${esc(text.seed)}</text>
 
     <!-- Accent hover badge beside input -->
-    <rect x="${r("accent").x}" y="${r("accent").y}" width="${r("accent").w}" height="${r("accent").h}" rx="6" fill="${accent}" stroke="${on("border", accent)}" stroke-width="1"/>
+    <rect x="${r("accent").x}" y="${r("accent").y}" width="${r("accent").w}" height="${r("accent").h}" rx="6" fill="${accent}" stroke="${border}" stroke-width="1"/>
     <text x="${cx("accent")}" y="${cy("accent")}" text-anchor="middle" font-size="11.5" font-weight="500" fill="${on("accent-foreground", accent)}">Draft</text>
 
     <!-- Primary + Secondary Buttons -->
     <rect x="${r("primary").x}" y="${r("primary").y}" width="${r("primary").w}" height="${r("primary").h}" rx="6" fill="${primary}"/>
     <text x="${cx("primary")}" y="${cy("primary")}" text-anchor="middle" font-size="12" font-weight="600" fill="${on("primary-foreground", primary)}">Publish</text>
 
-    <rect x="${r("secondary").x}" y="${r("secondary").y}" width="${r("secondary").w}" height="${r("secondary").h}" rx="6" fill="${secondary}" stroke="${on("border", secondary)}" stroke-width="1"/>
+    <rect x="${r("secondary").x}" y="${r("secondary").y}" width="${r("secondary").w}" height="${r("secondary").h}" rx="6" fill="${secondary}" stroke="${border}" stroke-width="1"/>
     <text x="${cx("secondary")}" y="${cy("secondary")}" text-anchor="middle" font-size="12" font-weight="500" fill="${on("secondary-foreground", secondary)}">Preview</text>
 ${destructiveButton(panel, r("destructive"), cx("destructive"), cy("destructive"), card, polarity)}
     <!-- Inline token footer inside card -->
@@ -411,39 +410,39 @@ ${destructiveButton(panel, r("destructive"), cx("destructive"), cy("destructive"
 
     <!-- 5-Bar Chart (chart-1..5) -->
     <text x="${r("chart-title").x}" y="${r("chart-title").baseline}" font-size="11.5" font-weight="600" fill="${on("foreground", page)}">${esc(text.chartTitle)}</text>
-    <line x1="${r("chart").x}" y1="${AXIS_Y}" x2="${r("chart").x + r("chart").w}" y2="${AXIS_Y}" stroke="${on("border", page)}" stroke-width="1"/>
+    <line x1="${r("chart").x}" y1="${AXIS_Y}" x2="${r("chart").x + r("chart").w}" y2="${AXIS_Y}" stroke="${border}" stroke-width="1"/>
     ${BAR_HEIGHTS.map((_, idx) => {
       const bar = r(`bar-${idx + 1}`);
       const label = r(`bar-label-${idx + 1}`);
       const fill = panel.colours[CHART_TOKENS[idx]!];
       return `
-    <rect x="${bar.x}" y="${bar.y}" width="${bar.w}" height="${bar.h}" rx="5" ${fill === null ? outline(on("border", page)) : `fill="${paint(fill, page)}"`}/>
+    <rect x="${bar.x}" y="${bar.y}" width="${bar.w}" height="${bar.h}" rx="5" ${fill === null ? dashedFrame(border) : `fill="${paint(fill, page)}"`}/>
     <text x="${label.x + label.w / 2}" y="${label.baseline}" text-anchor="middle" font-size="10" font-family="${MONO}" fill="${on("muted-foreground", page)}">${esc(label.text!)}</text>`;
     }).join("")}
   </g>`;
 }
 
-/** The destructive button, drawn on the card (`card` is the card's painted hex). */
+/** The destructive button, drawn on the card (`card` is the card's painted hex); its fill composites over the page, as the audit's does. */
 function destructiveButton(panel: Panel, b: LayoutBox, cx: number, cy: number, card: string, polarity: Polarity): string {
+  const page = panel.colours.background!.hex;
   const rect = `x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="6"`;
   const label = (ink: string) => `<text x="${cx}" y="${cy}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${ink}">Revoke token</text>`;
   const destructive = panel.colours.destructive;
   if (destructive === null) {
     return `
-    <!-- Destructive button: the theme has no destructive or danger token, so it is an outline. -->
-    <rect ${rect} ${outline(paint(panel.colours.border!, card))}/>
+    <!-- Destructive button: the theme has no destructive or danger token, so it is an unfilled dashed frame. -->
+    <rect ${rect} ${dashedFrame(paint(panel.colours.border!, page))}/>
     ${label(paint(panel.colours.foreground!, card))}
 `;
   }
   if (panel.destructiveInk !== null) {
-    const fill = paint(destructive, card);
+    const fill = paint(destructive, page);
     return `
     <!-- Destructive button, drawn with the theme's own ink on its destructive fill. -->
     <rect ${rect} fill="${fill}"/>
     ${label(paint(panel.destructiveInk, fill))}
 `;
   }
-  const page = panel.colours.background!.hex;
   return `
     <!-- Destructive button, as shadcn's Button variant="destructive" draws it: white text on
          bg-destructive in light, on bg-destructive/60 over the page in dark. Stock shadcn has no
