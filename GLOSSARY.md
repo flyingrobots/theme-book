@@ -167,6 +167,10 @@ _Avoid_: Ranking, priority
 How far apart the colours of a set must stay to be told apart, with typical colour vision and with a colour-vision deficiency.
 _Avoid_: Separation, contrast (that is ink against a surface)
 
+**CVD-safe charts**:
+Chart colours chosen to keep distinctness under simulated deuteranopia and protanopia as well as typical vision, by spreading them in lightness as well as hue. A build asks for them with `--cvd-safe`; without it, chart colours are chosen for typical vision.
+_Avoid_: Colour-blind safe, accessible palette, CVD mode
+
 **Profile**:
 The measured character of one mode of a theme, such as where its accents sit in lightness and how they spread, which a theme is compared against rather than against a fixed threshold.
 _Avoid_: Signature, fingerprint, style

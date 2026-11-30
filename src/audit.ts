@@ -1,5 +1,14 @@
 import { converter, formatHex, parse } from "culori";
 import {
+  DISTINCTNESS_FLOOR,
+  DISTINCTNESS_SIMULATION,
+  VISIONS,
+  measureDistinctness,
+  type DistinctPair,
+  type SrgbColor,
+  type Vision,
+} from "./distinctness";
+import {
   SRGB_GAMUT_EPSILON,
   formatOklchCss,
   gamutSafeOklch,
@@ -312,6 +321,37 @@ export interface PolarityAdvisory {
   note: string;
 }
 
+/**
+ * Theme model rule D1 for one mode under one vision: every pair of chart colours stays at least
+ * the floor apart in OKLab. A chart colour that could not be parsed, or whose backdrop is
+ * unknown, is listed in `unverifiedTokens` and left out of the measure.
+ */
+export interface DistinctnessCheck {
+  mode: "light" | "dark";
+  vision: Vision;
+  required: boolean;
+  /** The chart tokens measured, in order. */
+  tokens: string[];
+  unverifiedTokens: string[];
+  /** The closest measured pair; null when fewer than two chart colours could be measured. */
+  closest: DistinctPair | null;
+  /** Every pair closer than the floor. */
+  belowFloor: DistinctPair[];
+  pass: boolean;
+}
+
+/** Chart distinctness (theme model rule D1). Advisory unless `strictDistinctness`. */
+export interface DistinctnessReport {
+  rule: "D1";
+  floor: number;
+  simulation: string;
+  required: boolean;
+  /** One check per mode with at least two chart colours, and per vision. */
+  checks: DistinctnessCheck[];
+  /** Checks that failed, required or not. */
+  failed: number;
+}
+
 export interface AuditReport {
   status: AuditStatus;
   exitCode: 0 | 1 | 5;
@@ -326,6 +366,8 @@ export interface AuditReport {
   pairs: PairAudit[];
   /** WCAG-passing pairs that APCA rates below fluent reading. Advisory; see PolarityAdvisory. */
   polarityAdvisories: PolarityAdvisory[];
+  /** Chart distinctness, theme model rule D1. */
+  distinctness: DistinctnessReport;
   coverage: {
     assessedPairs: {
       text: number;
@@ -460,6 +502,11 @@ export interface AuditOptions {
    * theme built that way opts in. Off by default: every other audit holds charts to 3:1.
    */
   chartsAdvisory?: boolean;
+  /**
+   * Chart distinctness (theme model rule D1) is required, not advisory: a failed check fails the
+   * audit and an unverified chart colour makes it incomplete. Off by default.
+   */
+  strictDistinctness?: boolean;
 }
 
 const COLOR_TOKEN_NAME_RE =
@@ -973,6 +1020,45 @@ function parseMaybeErrorToken(raw: string): ParsedColorResult | { ok: false; raw
   return parseCssColorExact(raw);
 }
 
+/**
+ * Theme model rule D1 per mode and vision. A mode with fewer than two chart colours measured and
+ * none unverified has no checks: there is no pair to tell apart. One with unverified chart colours
+ * always has checks, so a strict audit can report them.
+ */
+function evaluateDistinctness(
+  charts: Record<"light" | "dark", { measured: Array<{ token: string; rgb: SrgbColor }>; unverified: string[] }>,
+  required: boolean,
+): DistinctnessReport {
+  const checks: DistinctnessCheck[] = [];
+  for (const mode of ["light", "dark"] as const) {
+    const { measured, unverified } = charts[mode];
+    for (const vision of VISIONS) {
+      const { closest, belowFloor } = measureDistinctness(measured, vision);
+      // No pair to measure: skip the mode, unless chart colours went unmeasured, which a strict
+      // audit must report as incomplete rather than pass silently.
+      if (!closest && unverified.length === 0) continue;
+      checks.push({
+        mode,
+        vision,
+        required,
+        tokens: measured.map((c) => c.token),
+        unverifiedTokens: unverified,
+        closest: closest ?? null,
+        belowFloor,
+        pass: belowFloor.length === 0,
+      });
+    }
+  }
+  return {
+    rule: "D1",
+    floor: DISTINCTNESS_FLOOR,
+    simulation: DISTINCTNESS_SIMULATION,
+    required,
+    checks,
+    failed: checks.filter((c) => !c.pass).length,
+  };
+}
+
 export function evaluateAudit(
   parsedModes: TokenMapWithMeta,
   opts: AuditOptions = {},
@@ -985,6 +1071,11 @@ export function evaluateAudit(
   const rawPairs = inferAuditPairs(parsedModes);
   const pairs: PairAudit[] = [];
   const unverifiedPairs: UnverifiedPair[] = [];
+  // Chart colours as the page shows them (composited when translucent), for distinctness.
+  const charts: Record<"light" | "dark", { measured: Array<{ token: string; rgb: SrgbColor }>; unverified: string[] }> = {
+    light: { measured: [], unverified: [] },
+    dark: { measured: [], unverified: [] },
+  };
   const assumptions = [...parsedModes.assumptions];
 
   if (standard === "apca") {
@@ -1073,6 +1164,8 @@ export function evaluateAudit(
       pairAssumptions.push(`composited ${item.fgToken} (alpha=${fgAlpha}) over ${item.bgToken}`);
     }
 
+    if (isChart) charts[item.mode].measured.push({ token: item.fgToken, rgb: effFg });
+
     const wcagExact = wcagRatioExact(effFg, effBg);
     const apcaExact = apcaContrastExact(effFg, effBg);
     const pass =
@@ -1111,6 +1204,9 @@ export function evaluateAudit(
     pairs.push(entry);
   }
 
+  for (const u of unverifiedPairs) if (/^chart-\d+$/.test(u.fgToken)) charts[u.mode].unverified.push(u.fgToken);
+  const distinctness = evaluateDistinctness(charts, opts.strictDistinctness ?? false);
+
   const requiredPairs = pairs.filter((p) => p.required);
   const advisoryPairs = pairs.filter((p) => !p.required);
   const requiredUnverified = unverifiedPairs.filter((u) => u.required);
@@ -1140,11 +1236,13 @@ export function evaluateAudit(
   // Determine explicit AuditStatus & exitCode
   let status: AuditStatus;
   let exitCode: 0 | 1 | 5;
-  if (failed > 0) {
+  const requiredDistinctness = distinctness.checks.filter((c) => c.required);
+  if (failed > 0 || requiredDistinctness.some((c) => !c.pass)) {
     status = "fail";
     exitCode = 1;
   } else if (
     requiredUnverified.length > 0 ||
+    requiredDistinctness.some((c) => c.unverifiedTokens.length > 0) ||
     requiredPairs.length === 0 ||
     parsedModes.skippedTokens.some((s) => s.reason === "unsupported-conditional-at-rule")
   ) {
@@ -1157,6 +1255,7 @@ export function evaluateAudit(
 
   return {
     polarityAdvisories,
+    distinctness,
     status,
     exitCode,
     standard,

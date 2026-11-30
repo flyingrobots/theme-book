@@ -35,6 +35,7 @@ import {
 } from "./audit";
 
 import { existsSync, readFileSync } from "node:fs";
+import { closestDistanceByVision, type SimulatedVision, type SrgbColor } from "./distinctness";
 import { ExtensionError, RULES, recipeBookPath, type BookExtension } from "./extension";
 import { DERIVED_VARIANT, derivedShadcnRules, readPalette, type DerivedMood } from "./derived";
 const isDerived = (m: Mood): m is DerivedMood => m in DERIVED_VARIANT;
@@ -78,6 +79,11 @@ export interface ThemeBuildOptions {
   hexOutput?: boolean;
   nativeOutput?: boolean;
   extension?: BookExtension;
+  /**
+   * CVD-safe charts (GLOSSARY.md): choose chart colours that keep theme model rule D1 under
+   * deuteranopia and protanopia as well as typical vision. Classic moods only.
+   */
+  cvdSafe?: boolean;
 }
 
 export interface ThemeRecipe {
@@ -94,6 +100,8 @@ export interface ThemeRecipe {
     native: boolean;
   };
   command: string;
+  /** Present, and true, only when the theme was built with CVD-safe charts (`--cvd-safe`). */
+  cvdSafe?: true;
   book: {
     preset: ThemePreset;
     rulesVersion: string;
@@ -124,10 +132,32 @@ export interface BuiltTheme {
   dark: Record<string, TokenProvenance>;
   audit: AuditReport;
   chartDiagnostics: {
-    light: ChartPolarityDiagnostics;
-    dark: ChartPolarityDiagnostics;
+    light: ThemeChartDiagnostics;
+    dark: ThemeChartDiagnostics;
   };
   extras?: Record<string, string>;
+}
+
+/** A built theme's chart diagnostics for one mode. */
+export interface ThemeChartDiagnostics extends ChartPolarityDiagnostics {
+  /**
+   * The closest pairwise OKLab distance of chart-1..5 under each vision (theme model rule D1),
+   * measured on the values the theme emits, as the audit measures them.
+   */
+  distinctness: Record<SimulatedVision, number>;
+}
+
+/** The closest distance per vision of a mode's emitted chart colours. */
+function chartDistinctnessOf(serialized: Record<string, string>): Record<SimulatedVision, number> {
+  const colors: SrgbColor[] = [];
+  for (let i = 1; i <= 5; i++) {
+    const value = serialized[`chart-${i}`];
+    if (value === undefined) continue;
+    const parsed = parseCssColorExact(value);
+    if (!parsed.ok) throw new Error(`chart-${i} (${value}) did not parse: ${parsed.reason}`);
+    colors.push(parsed.rgb);
+  }
+  return closestDistanceByVision(colors);
 }
 
 function populateScope(book: DesignBook, name: string, entries: Record<string, string>) {
@@ -198,6 +228,7 @@ function buildRecipeCommand(opts: {
   standard: AuditStandard;
   hex: boolean;
   native: boolean;
+  cvdSafe: boolean;
   book?: { path: string; sha256: string };
 }): string {
   const parts = ["theme-book theme"];
@@ -210,10 +241,21 @@ function buildRecipeCommand(opts: {
   parts.push(`--standard ${opts.standard}`);
   if (opts.hex) parts.push("--hex");
   if (opts.native) parts.push("--native");
+  if (opts.cvdSafe) parts.push("--cvd-safe");
   // The hash first, so a replay refuses a rewritten extension before running any of it.
   // The path relative to the working directory, as a replay resolves it (flyingrobots/theme-book#27).
   if (opts.book) parts.push(`--book-sha256 ${opts.book.sha256} --book ${shellWord(recipeBookPath(opts.book.path, process.cwd()))}`);
   return parts.join(" ");
+}
+
+/**
+ * Why a build refuses CVD-safe charts, or undefined when it may have them: a derived mood's chart
+ * colours are its own palette's, and the semantic preset has no chart colours.
+ */
+export function cvdSafeRefusal(mood: Mood, preset: ThemePreset): string | undefined {
+  if (isDerived(mood)) return `--cvd-safe applies to the classic moods; --mood ${mood} keeps its palette's own chart colours`;
+  if (preset === "semantic") return "--cvd-safe chooses chart colours, and --preset semantic has none";
+  return undefined;
 }
 
 export function resolveEffectiveStandard(mood: Mood, explicit?: AuditStandard): AuditStandard {
@@ -459,7 +501,9 @@ export function buildThemeBook(opts: ThemeBuildOptions): BuiltTheme {
     throw new Error(`the ${opts.mood} mood has rules for the shadcn preset only, not "${opts.preset}"`);
   }
   const standard = resolveEffectiveStandard(opts.mood, opts.standard);
-  const pools = generatePools(opts.seeds, opts.mood, opts.generator, standard);
+  const refusal = opts.cvdSafe ? cvdSafeRefusal(opts.mood, opts.preset) : undefined;
+  if (refusal) throw new Error(refusal);
+  const pools = generatePools(opts.seeds, opts.mood, opts.generator, standard, opts.cvdSafe ?? false);
   const profile = MOOD_PROFILES[opts.mood];
   const isAchromatic = pools.seedOklch[0]!.c < 0.015;
   const hasSecondarySeed = opts.seeds.length > 1;
@@ -887,8 +931,10 @@ export function buildThemeBook(opts: ThemeBuildOptions): BuiltTheme {
       standard,
       hex: hexFlag,
       native: nativeFlag,
+      cvdSafe: opts.cvdSafe ?? false,
       book: opts.extension && { path: opts.extension.path, sha256: opts.extension.sha256 },
     }),
+    ...(opts.cvdSafe ? { cvdSafe: true as const } : {}),
     book: {
       preset: opts.preset,
       rulesVersion: PRESET_RULES_VERSION[opts.preset],
@@ -912,12 +958,16 @@ export function buildThemeBook(opts: ThemeBuildOptions): BuiltTheme {
     light: lightResolved,
     dark: darkResolved,
     audit,
-    chartDiagnostics: freakSynthetic
-      ? {
-          light: chartDiagnosticsOf(lightResolved, freakSynthetic),
-          dark: chartDiagnosticsOf(darkResolved, freakSynthetic),
-        }
-      : pools.chartDiagnostics,
+    chartDiagnostics: {
+      light: {
+        ...(freakSynthetic ? chartDiagnosticsOf(lightResolved, freakSynthetic) : pools.chartDiagnostics.light),
+        distinctness: chartDistinctnessOf(lightSerialized),
+      },
+      dark: {
+        ...(freakSynthetic ? chartDiagnosticsOf(darkResolved, freakSynthetic) : pools.chartDiagnostics.dark),
+        distinctness: chartDistinctnessOf(darkSerialized),
+      },
+    },
     extras,
   };
 }

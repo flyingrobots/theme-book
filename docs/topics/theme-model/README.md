@@ -75,7 +75,7 @@ Distinctness is how far apart a set of colours must stay to be told apart.
 
 | Rule | Evidence | Today |
 | --- | --- | --- |
-| D1. Chart marks stay at least OKLab 0.05 apart pairwise, with typical vision and simulated deuteranopia and protanopia | 57 of 100 surveyed themes merge two syntax colours under deuteranopia, against 8 with typical vision | No |
+| D1. Chart marks stay at least OKLab 0.05 apart pairwise, with typical vision and simulated deuteranopia and protanopia | 57 of 100 surveyed themes merge two syntax colours under deuteranopia, against 8 with typical vision | Checked: `theme-book audit` reports it, and requires it with `--strict-distinctness`. Followed only with `theme --cvd-safe`; by default the classic moods' chart colours often break it |
 | D2. The destructive fill's hue is reserved: no mark or other fill within 15° of it | 9 of 99 surveyed themes give errors and strings hues within 15°, counting VS Code's default error colour where a theme sets none | No |
 
 _Table 5. Distinctness rules. Colour-vision deficiency is simulated with Machado et al. (2009) at full severity, as culori implements it._

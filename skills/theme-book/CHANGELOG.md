@@ -18,6 +18,11 @@ Versions track the tool's releases.
   checkout when the book extension is inside the checkout; one outside it is recorded with `..`
   and is found only at the same relative place (flyingrobots/theme-book#27).
 
+### Added
+
+- **Chart distinctness.** The audit guidance names `--strict-distinctness`, which requires theme model rule D1 (chart colours at least OKLab 0.05 apart with typical vision, deuteranopia and protanopia), and says to read the `distinctness` checks before handing over a theme with charts.
+- **CVD-safe charts.** `theme --cvd-safe` is listed, with when to use it: a theme whose chart colours people must tell apart, including people with red-green colour-vision deficiency.
+
 ## [0.6.0] — 2026-11-28
 
 ### Changed

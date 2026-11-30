@@ -59,6 +59,24 @@ decision either way.
 
 In JSON output the advisories are the `polarityAdvisories` array.
 
+## Chart distinctness
+
+The audit checks that a theme's chart colours can be told apart, by people with typical colour vision and by people with the two common red-green deficiencies. This is rule D1 of the [theme model](../theme-model/README.md#distinctness): in each mode, every pair of `chart-1` to `chart-5` stays at least OKLab 0.05 apart with typical vision, with simulated deuteranopia and with simulated protanopia. A pair below that floor reads as one colour. The check is advisory by default and required with `--strict-distinctness`.
+
+| Vision | How it is simulated |
+| --- | --- |
+| Typical | The colours as written, after compositing a translucent chart colour over the page |
+| Deuteranopia | Machado et al. (2009) at full severity, as culori's `filterDeficiencyDeuter(1)` computes it, clamped to sRGB and rounded to 8 bits per channel |
+| Protanopia | Machado et al. (2009) at full severity, as culori's `filterDeficiencyProt(1)` computes it, clamped to sRGB and rounded to 8 bits per channel |
+
+_Table 2. The three visions the distinctness check measures. The simulation and the 8-bit rounding are the ones the [theme survey](../theme-survey/README.md) used, so the audit finds exactly the pairs the survey counted._
+
+Each mode gets one check per vision. A check names the closest pair and its distance, and lists every pair below the floor. A mode where fewer than two chart colours could be measured still gets its checks when any chart colour went unverified: `closest` is then `null`, and the unverified colours are listed. Tritanopia is not checked: the model does not declare it, and it is far rarer than the red-green deficiencies. A built theme reports it as a measure only (below).
+
+Without `--strict-distinctness` a failed check never changes the status or the exit code, and `--human` prints nothing for it, so the 0.5.0 text is unchanged. With the flag, a failed check fails the audit (exit `1`), a chart colour that could not be verified makes it incomplete (exit `5`), and `--human` prints a `Distinctness` section. By default theme-book's classic moods give every chart colour the same lightness, so many of their themes have chart colours that merge under deuteranopia; that is why the check is not yet required by default. Build with `theme-book theme --cvd-safe` to get [CVD-safe charts](../../../GLOSSARY.md): chart colours spread in lightness as well as hue, chosen so every pair stays at least OKLab 0.05 apart under typical vision, deuteranopia and protanopia, while each still clears WCAG 3:1 and APCA Lc 45 on its page. The corporate and freak moods refuse `--cvd-safe`, because their chart colours are their palette's own, and so does the semantic preset, which has no chart colours.
+
+In JSON output the checks are under `distinctness`. A theme built with `theme-book theme --format json`, or with the library's `buildThemeBook`, also reports each mode's closest distance per vision in `chartDiagnostics.<mode>.distinctness`, measured on the chart values it emits. Those diagnostics add `tritanopia` (culori's `filterDeficiencyTrit(1)`, with the same clamping and rounding) as a measure only: no check, required or advisory, reads it.
+
 ## Exit codes
 
 | Code | Meaning |

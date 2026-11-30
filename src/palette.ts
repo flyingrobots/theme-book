@@ -7,6 +7,7 @@ import {
 } from "culori";
 import { Poline, positionFunctions } from "poline";
 import { generateColorRamp } from "rampensau";
+import { VISIONS, simulateVision } from "./distinctness";
 import {
   apcaContrastExact,
   parseCssColorExact,
@@ -525,12 +526,101 @@ interface ChartCandidate {
  *    (e.g., 1-seed rampensau spanning ~126 deg), supplements with evenly spaced
  *    synthetic hues and records exactly which picks were synthetic.
  */
+/** Lightnesses a CVD-safe chart colour may take, per page polarity; each is kept only if it clears the page. */
+const CVD_SAFE_LIGHTNESS: Record<"light" | "dark", number[]> = {
+  light: Array.from({ length: 15 }, (_, i) => 0.34 + i * 0.02),
+  dark: Array.from({ length: 14 }, (_, i) => 0.62 + i * 0.02),
+};
+
+/**
+ * CVD-safe charts (GLOSSARY.md, theme model rule D1). Builds candidates over a hue wheel and a
+ * lightness range, keeps those that clear WCAG 3:1 and APCA |Lc| 45 on the page (with the same
+ * margins as the default series), and picks five that maximise the smallest pairwise OKLab
+ * distance taken over typical vision, deuteranopia and protanopia. Spreading in lightness as well
+ * as hue is what lets a red-green dichromat tell them apart. `anchor` (the default series' first
+ * colour) stays chart-1. Greedy farthest-point selection, then single swaps while they help.
+ */
+function selectCvdSafe(
+  anchor: ChartCandidate,
+  generatorHues: number[],
+  polarity: "light" | "dark",
+  bgRgb: ExactRgb,
+  targetChroma: number,
+): ChartCandidate[] {
+  const hues = new Set<number>([...generatorHues.map(normalizeHue), ...Array.from({ length: 24 }, (_, k) => normalizeHue(anchor.hue + k * 15))]);
+  const pool: ChartCandidate[] = [anchor];
+  const seen = new Set<string>([anchor.hex]);
+  let n = 0;
+  for (const hue of [...hues].sort((a, b) => a - b)) {
+    for (const l of CVD_SAFE_LIGHTNESS[polarity]) {
+      const serialized = formatOklchCss(gamutSafeOklch(l, targetChroma, hue));
+      const hex = toSafeHex(serialized);
+      if (seen.has(hex)) continue;
+      const parsed = parseCssColorExact(hex);
+      if (!parsed.ok) continue;
+      if (wcagRatioExact(parsed.rgb, bgRgb) < 3.05 || Math.abs(apcaContrastExact(parsed.rgb, bgRgb)) < 46) continue;
+      seen.add(hex);
+      const ok = parseToOklch(hex);
+      pool.push({ key: `v-${String(n++).padStart(3, "0")}`, hue: normalizeHue(hue), hex, oklch: formatOklchCss(hex), chroma: ok.c, synthetic: true });
+    }
+  }
+  // Each candidate as each vision sees it, in OKLab, so a pair's score is a lookup and a subtraction.
+  const seenAs = pool.map((c) => {
+    const parsed = parseCssColorExact(c.hex);
+    const rgb = parsed.ok ? parsed.rgb : { r: 0, g: 0, b: 0 };
+    return VISIONS.map((v) => {
+      const sim = simulateVision({ r: rgb.r, g: rgb.g, b: rgb.b }, v);
+      const lab = toOklab({ mode: "rgb", ...sim });
+      return [lab?.l ?? 0, lab?.a ?? 0, lab?.b ?? 0] as const;
+    });
+  });
+  const score = (i: number, j: number): number => {
+    let min = Infinity;
+    for (let v = 0; v < VISIONS.length; v++) {
+      const a = seenAs[i]![v]!, b = seenAs[j]![v]!;
+      min = Math.min(min, Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]));
+    }
+    return min;
+  };
+  const worst = (set: number[]): number => {
+    let min = Infinity;
+    for (let x = 0; x < set.length; x++) for (let y = x + 1; y < set.length; y++) min = Math.min(min, score(set[x]!, set[y]!));
+    return min;
+  };
+
+  const chosen = [0];
+  while (chosen.length < 5 && chosen.length < pool.length) {
+    let best = -1, bestScore = -1;
+    for (let i = 1; i < pool.length; i++) {
+      if (chosen.includes(i)) continue;
+      const s = Math.min(...chosen.map((c) => score(i, c)));
+      if (s > bestScore + 1e-12) { best = i; bestScore = s; }
+    }
+    chosen.push(best);
+  }
+  for (let round = 0, improved = true; improved && round < 20; round++) {
+    improved = false;
+    for (let pos = 1; pos < chosen.length; pos++) {
+      let current = worst(chosen);
+      for (let i = 1; i < pool.length; i++) {
+        if (chosen.includes(i)) continue;
+        const trial = [...chosen];
+        trial[pos] = i;
+        const t = worst(trial);
+        if (t > current + 1e-12) { chosen[pos] = i; current = t; improved = true; }
+      }
+    }
+  }
+  return chosen.map((i) => pool[i]!);
+}
+
 function buildChartSeries(
   generatorHues: number[],
   fallbackBaseHue: number,
   polarity: "light" | "dark",
   modeBgHex: string,
   profile: MoodProfile,
+  cvdSafe = false,
 ): { scopeEntries: Record<string, string>; diagnostics: ChartPolarityDiagnostics } {
   const targetChroma = Math.max(0.095, Math.min(0.2, profile.accentChromaMax));
   const bgParsed = parseCssColorExact(modeBgHex);
@@ -688,6 +778,11 @@ function buildChartSeries(
     }
   }
 
+  if (cvdSafe && picks.length > 0) {
+    picks = selectCvdSafe(picks[0]!, generatorHues, polarity, bgRgb, targetChroma);
+    stats = measureSeries(picks);
+  }
+
   const scopeEntries: Record<string, string> = {};
   const syntheticKeys: string[] = [];
   picks.forEach((p, idx) => {
@@ -739,6 +834,8 @@ export function generatePools(
   mood: Mood = "neutral",
   generator: GeneratorKind = "oklch",
   standard: AuditStandard = "wcag-aa",
+  /** CVD-safe charts (GLOSSARY.md); off by default, which leaves every pool as it was. */
+  cvdSafe = false,
 ): GeneratedPools {
   if (seedInputs.length === 0) {
     throw new Error("At least one --seed color is required.");
@@ -826,6 +923,7 @@ export function generatePools(
     "light",
     neutrals.n000!,
     profile,
+    cvdSafe,
   );
   const darkCharts = buildChartSeries(
     generatorHues,
@@ -833,6 +931,7 @@ export function generatePools(
     "dark",
     neutrals.n950!,
     profile,
+    cvdSafe,
   );
 
   return {
