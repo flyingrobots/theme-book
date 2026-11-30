@@ -23,6 +23,10 @@ export function renderThemeCss(
   lines.push(
     `/* theme-book v${theme.recipe.toolVersion} · design-book v${theme.recipe.designBookVersion} · audit=${theme.audit.status} (${theme.standard}${theme.audit.chartsAdvisory ? ", charts advisory" : ""}) */`,
   );
+  const ext = theme.recipe.book.extension;
+  if (ext) {
+    lines.push(`/* book extension ${ext.name}@${ext.version} · sha256 ${ext.sha256} */`);
+  }
   lines.push(":root {");
   for (const k of theme.lightKeys) {
     lines.push(`  --${k}: ${pickVal(k, "light")};`);

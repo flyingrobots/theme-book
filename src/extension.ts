@@ -63,6 +63,8 @@ export interface BookExtension {
 }
 
 const TRANSPILER = new Bun.Transpiler({ loader: "ts" });
+const UNSAFE_NAME = /\/\*|\*\/|[\n\r\f\u2028\u2029]/;
+
 // Forms the scan cannot name a specifier for: import() or require of a computed value, import.meta.require.
 // Matched in the transpiled code, so comments never match, but a string holding one of these words
 // does: the check refuses conservatively.
@@ -166,6 +168,8 @@ export async function loadBookExtension(file: string, opts: { sha256?: string } 
   const def = mod.default;
   if (!isObj(def)) return fail("must have a default export");
   if (typeof def.name !== "string" || def.name === "") return fail("must have a name");
+  // A name is an identifier, and theme-book writes it into a CSS comment: it may not close that comment, open another or end the line.
+  if (UNSAFE_NAME.test(def.name)) return fail(`name ${JSON.stringify(def.name).replace(/[\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16)}`)} must not contain "/*", "*/" or a line break`);
   if (typeof def.version !== "string" || !SEMVER.test(def.version)) return fail(`version ${JSON.stringify(def.version)} must be semver (major.minor.patch)`);
   const parent = def.extends;
   if (!isObj(parent) || typeof parent.preset !== "string") return fail("must name its parent: extends { preset, version }");

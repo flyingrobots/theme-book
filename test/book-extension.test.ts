@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { PRESET_RULES_VERSION, buildThemeBook, presetRulesFingerprint, presetRulesLines, type ThemePreset } from "../src/books";
 import { ExtensionError, loadBookExtension } from "../src/extension";
+import { renderThemeCss } from "../src/render";
 
 const PRESETS: ThemePreset[] = ["shadcn", "semantic", "slide-deck"];
 const recorded = JSON.parse(readFileSync(join(import.meta.dir, "fixtures", "preset-rules.json"), "utf8")) as Record<
@@ -377,3 +378,36 @@ test("the recipe resolves an alias of the working directory, such as macOS's /va
   // Oracle: the path from the working directory to the file, written by hand.
   expect(bookWord(recipeOf(r).command)).toBe("themes/school.book.ts");
 }, 30_000); // spawns the CLI
+
+// flyingrobots/theme-book#28: the CSS comment names the book extension, as the JSON recipe does.
+test("the CSS recipe comment names the book extension as name@version, with its SHA-256", async () => {
+  const loaded = await loadBookExtension(school());
+  const css = renderThemeCss(build({ extension: loaded }));
+  const comments = css.split("\n").filter((l) => l.startsWith("/*"));
+  const line = comments.find((l) => l.includes("school@1.0.0"));
+  expect([comments, line]).toEqual([comments, expect.any(String)]);
+  expect(line).toContain(loaded.sha256);
+  expect(line).toContain("book extension");
+  // A theme without a book extension has no such line.
+  expect(renderThemeCss(build())).not.toContain("book extension");
+}, 60_000); // builds two themes
+
+// flyingrobots/theme-book#28 (review R1): a name is an identifier, and it is written into a CSS comment.
+test.each([
+  ["a comment terminator", "x */ body{display:none} /*"],
+  ["a comment opener", "x /* y"],
+  ["a line feed", "x\nbody{display:none}"],
+  ["a carriage return", "x\rbody{display:none}"],
+  ["a form feed", "x\fbody{display:none}"],
+  ["a line separator", "x y"],
+  ["a paragraph separator", "x y"],
+])("a book extension whose name holds %s fails to load", async (_, name) => {
+  const path = extension(`hostile-${Math.random().toString(36).slice(2)}`, { name, version: "1.0.0", extends: { preset: "shadcn", version: PRESET_RULES_VERSION.shadcn } }, "");
+  await expect(loadBookExtension(path)).rejects.toThrow(/name .* must not contain/);
+}, 60_000);
+
+test("the CSS comment line for a book extension holds one comment, closed at its end", async () => {
+  const css = renderThemeCss(build({ extension: await loadBookExtension(school()) }));
+  const line = css.split("\n").find((l) => l.includes("book extension"))!;
+  expect([line.startsWith("/* "), line.endsWith(" */"), line.slice(2, -2).includes("*/"), line.slice(2, -2).includes("/*")]).toEqual([true, true, false, false]);
+}, 60_000);
