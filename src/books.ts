@@ -228,6 +228,7 @@ function buildRecipeCommand(opts: {
   standard: AuditStandard;
   hex: boolean;
   native: boolean;
+  cvdSafe: boolean;
   book?: { path: string; sha256: string };
 }): string {
   const parts = ["theme-book theme"];
@@ -240,10 +241,16 @@ function buildRecipeCommand(opts: {
   parts.push(`--standard ${opts.standard}`);
   if (opts.hex) parts.push("--hex");
   if (opts.native) parts.push("--native");
+  if (opts.cvdSafe) parts.push("--cvd-safe");
   // The hash first, so a replay refuses a rewritten extension before running any of it.
   // The path relative to the working directory, as a replay resolves it (flyingrobots/theme-book#27).
   if (opts.book) parts.push(`--book-sha256 ${opts.book.sha256} --book ${shellWord(recipeBookPath(opts.book.path, process.cwd()))}`);
   return parts.join(" ");
+}
+
+/** Why a derived mood refuses CVD-safe charts: its chart colours are its own palette's. */
+export function cvdSafeRefusal(mood: Mood): string {
+  return `--cvd-safe applies to the classic moods; --mood ${mood} keeps its palette's own chart colours`;
 }
 
 export function resolveEffectiveStandard(mood: Mood, explicit?: AuditStandard): AuditStandard {
@@ -489,7 +496,8 @@ export function buildThemeBook(opts: ThemeBuildOptions): BuiltTheme {
     throw new Error(`the ${opts.mood} mood has rules for the shadcn preset only, not "${opts.preset}"`);
   }
   const standard = resolveEffectiveStandard(opts.mood, opts.standard);
-  const pools = generatePools(opts.seeds, opts.mood, opts.generator, standard);
+  if (opts.cvdSafe && isDerived(opts.mood)) throw new Error(cvdSafeRefusal(opts.mood));
+  const pools = generatePools(opts.seeds, opts.mood, opts.generator, standard, opts.cvdSafe ?? false);
   const profile = MOOD_PROFILES[opts.mood];
   const isAchromatic = pools.seedOklch[0]!.c < 0.015;
   const hasSecondarySeed = opts.seeds.length > 1;
@@ -917,8 +925,10 @@ export function buildThemeBook(opts: ThemeBuildOptions): BuiltTheme {
       standard,
       hex: hexFlag,
       native: nativeFlag,
+      cvdSafe: opts.cvdSafe ?? false,
       book: opts.extension && { path: opts.extension.path, sha256: opts.extension.sha256 },
     }),
+    ...(opts.cvdSafe ? { cvdSafe: true as const } : {}),
     book: {
       preset: opts.preset,
       rulesVersion: PRESET_RULES_VERSION[opts.preset],

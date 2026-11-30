@@ -9,7 +9,7 @@
  * sRGB and rounded to 8 bits per channel: exactly what the theme survey measured
  * (docs/talks/theme-survey/extract.ts), so the audit finds the pairs the survey counted.
  */
-import { converter, filterDeficiencyDeuter, filterDeficiencyProt } from "culori";
+import { converter, filterDeficiencyDeuter, filterDeficiencyProt, filterDeficiencyTrit } from "culori";
 
 /** The visions rule D1 is checked under. Tritanopia is not one: the theme model does not declare it. */
 export type Vision = "typical" | "deuteranopia" | "protanopia";
@@ -54,6 +54,7 @@ export interface DistinctnessMeasure {
 const toOklab = converter("oklab");
 const deuteranopia = filterDeficiencyDeuter(1);
 const protanopia = filterDeficiencyProt(1);
+const tritanopia = filterDeficiencyTrit(1);
 
 /** Clamp to [0, 1] and round to the 8-bit grid, as `formatHex` does to a simulated colour. */
 const to8Bit = (v: number): number => Math.round(Math.min(1, Math.max(0, Number.isFinite(v) ? v : 0)) * 255) / 255;
@@ -64,13 +65,12 @@ export function simulateVision(color: SrgbColor, vision: SimulatedVision): SrgbC
     case "typical":
       return color;
     case "deuteranopia":
-    case "protanopia": {
-      const filter = vision === "deuteranopia" ? deuteranopia : protanopia;
+    case "protanopia":
+    case "tritanopia": {
+      const filter = vision === "deuteranopia" ? deuteranopia : vision === "protanopia" ? protanopia : tritanopia;
       const out = filter({ mode: "rgb", r: color.r, g: color.g, b: color.b });
       return { r: to8Bit(out.r), g: to8Bit(out.g), b: to8Bit(out.b) };
     }
-    case "tritanopia":
-      throw new Error("not implemented");
     default: {
       const unknown: never = vision;
       throw new Error(`unknown vision: ${String(unknown)}`);
@@ -107,5 +107,5 @@ export function measureDistinctness(
 export function closestDistanceByVision(colors: readonly SrgbColor[]): Record<SimulatedVision, number> {
   const named = colors.map((rgb, i) => ({ token: String(i), rgb }));
   const closest = (vision: SimulatedVision) => Number((measureDistinctness(named, vision).closest?.distance ?? 0).toFixed(4));
-  return { typical: closest("typical"), deuteranopia: closest("deuteranopia"), protanopia: closest("protanopia"), tritanopia: 0 };
+  return { typical: closest("typical"), deuteranopia: closest("deuteranopia"), protanopia: closest("protanopia"), tritanopia: closest("tritanopia") };
 }

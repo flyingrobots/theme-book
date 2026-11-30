@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 import { ExtensionError, loadBookExtension, type BookExtension } from "./extension";
 import {
   buildThemeBook,
+  cvdSafeRefusal,
   suggestCompanionColors,
   type ThemePreset,
 } from "./books";
@@ -98,7 +99,7 @@ const COMMAND_SCHEMAS: Record<string, FlagSchema> = {
   },
   theme: {
     valueFlags: new Set(["seed", "preset", "mood", "generator", "standard", "format", "out", "book", "book-sha256"]),
-    boolFlags: new Set(["hex", "native", "audit"]),
+    boolFlags: new Set(["hex", "native", "audit", "cvd-safe"]),
   },
   audit: {
     valueFlags: new Set(["standard"]),
@@ -273,7 +274,8 @@ async function interpret(command: string, args: string[], human: boolean): Promi
     const standard = getOne(flags, "standard");
     if (standard && !VALID_STANDARDS.has(standard as AuditStandard)) fail(`invalid --standard "${standard}"`);
     seeds.forEach(readableColour);
-    const hex = booleans.has("hex"), native = booleans.has("native"), audit = booleans.has("audit");
+    const hex = booleans.has("hex"), native = booleans.has("native"), audit = booleans.has("audit"), cvdSafe = booleans.has("cvd-safe");
+    if (cvdSafe && (mood === "freak" || mood === "corporate")) fail(cvdSafeRefusal(mood));
     const out = getOne(flags, "out");
     // The theme is built here, before the bootstrap line, so that an extension's failure is a
     // usage error (exit 3). Every other input was checked above, so any other throw is the
@@ -282,13 +284,13 @@ async function interpret(command: string, args: string[], human: boolean): Promi
     let built: ReturnType<typeof buildThemeBook> | undefined;
     let crash: unknown;
     try {
-      built = buildThemeBook({ seeds, preset, mood, generator, standard: standard as AuditStandard | undefined, hexOutput: hex, nativeOutput: native, extension });
+      built = buildThemeBook({ seeds, preset, mood, generator, standard: standard as AuditStandard | undefined, hexOutput: hex, nativeOutput: native, extension, cvdSafe });
     } catch (e) {
       if (e instanceof ExtensionError) fail(e.message);
       crash = e;
     }
     return {
-      resolved: { seeds, preset, mood, generator, standard: standard ?? null, format, hex, native, audit, out: out ?? null, book: bookPath ?? null, bookSha256: bookSha256 ?? null },
+      resolved: { seeds, preset, mood, generator, standard: standard ?? null, format, hex, native, audit, out: out ?? null, book: bookPath ?? null, bookSha256: bookSha256 ?? null, cvdSafe },
       inputs: bookPath === undefined ? [] : [{ path: bookPath, role: "book" }],
       run: (run) => {
         if (built === undefined) throw crash;
