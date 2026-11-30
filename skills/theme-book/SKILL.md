@@ -47,7 +47,7 @@ Options:
 - `--format css|json|w3-tokens|svg` (`json` includes full rule expressions, `chartDiagnostics`, and a versioned `recipe`)
 - `--hex` (emit hex) or `--native` (emit Design Book's native CSS `var()`/`color-mix()`)
 - `--audit` (run serialized-output verification and exit `0` pass, `1` fail or `5` incomplete)
-- `--cvd-safe` (CVD-safe charts: `chart-1..5` spread in lightness as well as hue so every pair stays at least OKLab 0.05 apart under typical vision, deuteranopia and protanopia, each still clearing 3:1 and APCA Lc 45; recorded in the recipe; classic moods only). Use it for any theme whose charts people must tell apart.
+- `--cvd-safe` (CVD-safe charts: `chart-1..5` spread in lightness as well as hue so every pair stays at least OKLab 0.05 apart under typical vision, deuteranopia and protanopia, each still clearing 3:1 and APCA Lc 45; recorded in the recipe; classic moods with the shadcn or slide-deck preset only). Use it for any theme whose charts people must tell apart.
 - `--out <path>`
 - `--book <extension.ts>` and `--book-sha256 <hex>` (a site's rule overrides; see section 5)
 
