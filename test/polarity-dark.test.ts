@@ -55,10 +55,14 @@ describe("the recipe records the base polarity", () => {
     expect(Object.hasOwn(recipe, "polarity")).toBe(false);
   });
 
-  test.each(["corporate", "neutral"] as const)("a light-based %s JSON theme is byte for byte what main rendered before --polarity", (mood) => {
-    // Oracle: change detection against main at 818df11 (test/fixtures/light-json-main, README).
+  test.each(["corporate", "neutral"] as const)("a light-based %s JSON theme is what main rendered before --polarity, byte for byte up to platform float noise", (mood) => {
+    // Oracle: change detection against main at 818df11 (test/fixtures/light-json-main, README). The audit's
+    // ratios are raw floats whose last digit differs between platforms' math libraries (the fixture was
+    // rendered on macOS; CI runs Linux), so every number with more than 10 decimals is compared at 10.
+    const at10 = (text: string) => text.replace(/-?\d+\.\d{11,}/g, (n) => Number(n).toFixed(10));
     const built = buildThemeBook({ seeds: ["#0f766e", "#c2410c"], preset: "shadcn", mood, generator: "oklch" });
-    expect(renderThemeOutput(built, "json")).toBe(readFileSync(join(import.meta.dir, "fixtures", "light-json-main", `${mood}.json`), "utf8"));
+    const fixture = readFileSync(join(import.meta.dir, "fixtures", "light-json-main", `${mood}.json`), "utf8");
+    expect(at10(renderThemeOutput(built, "json"))).toBe(at10(fixture));
   });
 
   test("replaying a dark-based recipe's command builds the same theme", () => {
