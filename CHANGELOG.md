@@ -6,6 +6,10 @@ may change between minor versions.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The recipe records `--book` relative to the working directory** (flyingrobots/theme-book#27). `recipe.command`, and the first line of the CSS that repeats it, recorded the book extension's absolute path, so a recipe replayed only on the machine and checkout that made it. The path is now relative to the working directory the run used, which is how a replay resolves it, so a recipe whose book extension is inside the checkout replays byte for byte from a checkout at any other path; `--book-sha256` still pins the content. A book extension outside the working directory is recorded with `..`, so its recipe replays only where the book extension sits at the same place relative to the working directory. A symlink inside the checkout (`books -> /shared`) is kept as written, not replaced by its target. A name starting with `-` is recorded as `./-…`.
+
 ### Added
 
 - **`theme --polarity dark` builds a theme from a dark base** (flyingrobots/theme-book#50, ADR 0002). `--polarity light|dark` defaults to `light`, and every light-based theme is unchanged byte for byte. With `dark`, the dark mode is solved from the seeds and the light mode derived from it. In `corporate` and `freak`, each light accent is the dark one moved by the mood's setting run backwards toward a band at OKLCH L 0.58, then darkened only until it clears the light floor; charts mirror the light-based rules; the light page sits at L 0.96 with 0.2 times the dark ink's chroma. These are flyingrobots/theme-book#48's measured baseline, not rules fitted to dark-first themes. In the classic moods the `light` scope extends `dark` (the colors are the same as from a light base). The recipe gains `polarity`, and its `command` carries `--polarity dark` for a dark base only; a recipe without `polarity` reads as light. Fourteen new goldens pin the dark-based famous-theme builds, and the scoreboard gains their rows. `PRESET_RULES_VERSION` is unchanged: its fingerprint samples light-based builds, which did not move.
