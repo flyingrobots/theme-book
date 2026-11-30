@@ -7,7 +7,7 @@
  */
 import { buildThemeBook } from "../../src/books";
 import { FAMOUS_THEMES, type Side } from "./famous-themes";
-import { GOLDEN_OPTIONS } from "./famous-goldens";
+import { DARK_BASE_GOLDEN_OPTIONS, GOLDEN_OPTIONS, type Polarity } from "./famous-goldens";
 import { DERIVED_SETTINGS, accentMove } from "../../src/derived";
 import { converter, parse } from "culori";
 const oklch = converter("oklch");
@@ -135,9 +135,9 @@ function plot(x: number, y: number, ours: { page: string; ink: string; chips: st
   return parts.join("");
 }
 
-function ours(from: Side, mode: "light" | "dark") {
+function ours(from: Side, mode: "light" | "dark", base: Polarity = "light") {
   const seeds = [from.primary, ...from.accents, from.page, from.ink];
-  const t = buildThemeBook({ seeds, ...GOLDEN_OPTIONS });
+  const t = buildThemeBook({ seeds, ...(base === "dark" ? DARK_BASE_GOLDEN_OPTIONS : GOLDEN_OPTIONS) });
   const m = mode === "light" ? t.light : t.dark;
   const chips = ["primary", "chart-1", "chart-2", "chart-3", "chart-4", "chart-5", "destructive"].map((k) => m[k]!.hex);
   return { page: m.background!.hex, ink: m.foreground!.hex, chips };
@@ -171,6 +171,19 @@ export function renderScoreboard(): Record<string, string> {
   cols(["official dark (input)", "OURS: light, from the dark", "official light (the answer)", "where ours landed vs theirs"]);
   for (const p of PAIRS) {
     const o = ours(p.dark, "light");
+    out.push(panel(16, y, p.darkName, p.dark.page, p.dark.ink, officialChips(p.dark), "primary + accents"));
+    out.push(panel(16 + W + G, y, `ours → ${p.name} light`, o.page, o.ink, o.chips, "primary, charts 1–5, destructive"));
+    out.push(panel(16 + 2 * (W + G), y, p.lightName, p.light.page, p.light.ink, officialChips(p.light), "primary + accents"));
+    out.push(plot(16 + 3 * (W + G), y, o, p.light, p.dark));
+    y += H + G;
+  }
+  y += 30;
+  // The same dark sides, built from a dark base (--polarity dark): the dark mode is solved from the
+  // seeds and the light mode derived with the dark-to-light rules (flyingrobots/theme-book#50).
+  header("Official dark → our light (built from a dark base, --polarity dark) → official light");
+  cols(["official dark (input)", "OURS: light, derived from a dark base", "official light (the answer)", "where ours landed vs theirs"]);
+  for (const p of PAIRS) {
+    const o = ours(p.dark, "light", "dark");
     out.push(panel(16, y, p.darkName, p.dark.page, p.dark.ink, officialChips(p.dark), "primary + accents"));
     out.push(panel(16 + W + G, y, `ours → ${p.name} light`, o.page, o.ink, o.chips, "primary, charts 1–5, destructive"));
     out.push(panel(16 + 2 * (W + G), y, p.lightName, p.light.page, p.light.ink, officialChips(p.light), "primary + accents"));

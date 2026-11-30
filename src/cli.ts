@@ -6,6 +6,7 @@ import { ExtensionError, loadBookExtension, type BookExtension } from "./extensi
 import {
   buildThemeBook,
   suggestCompanionColors,
+  type Polarity,
   type ThemePreset,
 } from "./books";
 import {
@@ -97,7 +98,7 @@ const COMMAND_SCHEMAS: Record<string, FlagSchema> = {
     boolFlags: new Set(),
   },
   theme: {
-    valueFlags: new Set(["seed", "preset", "mood", "generator", "standard", "format", "out", "book", "book-sha256"]),
+    valueFlags: new Set(["seed", "preset", "mood", "generator", "polarity", "standard", "format", "out", "book", "book-sha256"]),
     boolFlags: new Set(["hex", "native", "audit"]),
   },
   audit: {
@@ -268,6 +269,9 @@ async function interpret(command: string, args: string[], human: boolean): Promi
     if ((mood === "freak" || mood === "corporate") && preset !== "shadcn") fail(`--mood ${mood} has rules for --preset shadcn only, not "${preset}"`);
     const generator = (getOne(flags, "generator") ?? "oklch") as GeneratorKind;
     if (!VALID_GENERATORS.has(generator)) fail(`invalid --generator "${generator}"`);
+    const polarityFlag = getOne(flags, "polarity") ?? "light";
+    if (polarityFlag !== "light" && polarityFlag !== "dark") fail(`invalid --polarity "${polarityFlag}" (expected light or dark)`);
+    const polarity: Polarity = polarityFlag;
     const format = (getOne(flags, "format") ?? "css") as RenderOutputFormat;
     if (!VALID_FORMATS.has(format)) fail(`invalid --format "${format}"`);
     const standard = getOne(flags, "standard");
@@ -282,13 +286,13 @@ async function interpret(command: string, args: string[], human: boolean): Promi
     let built: ReturnType<typeof buildThemeBook> | undefined;
     let crash: unknown;
     try {
-      built = buildThemeBook({ seeds, preset, mood, generator, standard: standard as AuditStandard | undefined, hexOutput: hex, nativeOutput: native, extension });
+      built = buildThemeBook({ seeds, polarity, preset, mood, generator, standard: standard as AuditStandard | undefined, hexOutput: hex, nativeOutput: native, extension });
     } catch (e) {
       if (e instanceof ExtensionError) fail(e.message);
       crash = e;
     }
     return {
-      resolved: { seeds, preset, mood, generator, standard: standard ?? null, format, hex, native, audit, out: out ?? null, book: bookPath ?? null, bookSha256: bookSha256 ?? null },
+      resolved: { seeds, polarity, preset, mood, generator, standard: standard ?? null, format, hex, native, audit, out: out ?? null, book: bookPath ?? null, bookSha256: bookSha256 ?? null },
       inputs: bookPath === undefined ? [] : [{ path: bookPath, role: "book" }],
       run: (run) => {
         if (built === undefined) throw crash;

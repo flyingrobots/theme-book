@@ -63,6 +63,49 @@ _Table 1. The two derived moods. Both share the base ramp, the fixed status red 
 primary is moved to the nearest lightness that holds its text and clears the page, so it can differ from its seed
 (Listing 2: coral `#e88e8d` becomes `#c97272`)._
 
+### Build from a dark base
+
+`--polarity dark` makes dark the base polarity ([ADR 0002](../../adr/0002-either-polarity-can-be-the-base.md)): the dark mode is solved from the seeds, and the light mode is derived from it. Give it a dark theme's own colors. Light stays the default, and a light-based theme is unchanged by the flag's existence.
+
+```bash
+theme-book theme --seed "#e88e8d" --seed "#79cce2" --seed "#d1a45f" --seed "#60bd90" \
+  --seed "#cfa0e8" --seed "#292c2f" --preset shadcn --mood corporate --polarity dark --audit --hex --human
+```
+
+_Listing 3. Listing 1's palette, Owl Coral's, built from a dark base._
+
+```text
+/* theme-book theme --seed "#e88e8d" ... --preset shadcn --mood corporate --generator oklch --standard wcag-aa --polarity dark --hex */
+/* theme-book v0.6.0 · design-book v0.26.0+main.2d80b33 · audit=pass (wcag-aa) */
+:root {
+  --background: #f1f2f3;
+  --foreground: #292e34;
+  --primary: #c05c5d;
+  ...
+.dark {
+  --background: #292c2f;
+  --foreground: #d0d5d9;
+  --primary: #e88e8d;
+  ...
+Contrast Audit [PASS] (wcag-aa): 36 passed, 0 failed, 0 unverified, 6 advisory
+```
+
+_Listing 4. Observed output of Listing 3, abridged to the page, ink and primary of each mode. The dark page is the charcoal seed and the dark primary the coral seed itself; the light primary is the coral moved, and the light page is derived. The first line is the replay command, which carries `--polarity dark`._
+
+From a dark base, the derived moods run each move the other way:
+
+| Part | From a dark base |
+| --- | --- |
+| Dark accents | The seeds, each at the nearest lightness that clears the dark pages' floor |
+| Light accents | The dark accent moved by the mood's setting run backwards, light L = (1 − b)(L − s) + b · 0.58 and light C = C / k, hue kept; then darkened, never lightened, until it clears 3:1 on the light pages (4.5:1 for text it carries) |
+| Light page | OKLCH L 0.96, the dark ink's hue at 0.2 times its chroma; the card, sidebar, muted and border step from it as they do from a light page |
+| Charts | Dark's bars are the accents, or steps of the primary's hue; light's are dark's moved backwards, spread over the lightnesses that clear the light pages and only ever darkened |
+| Unchanged | The rules for the fixed status red (its value can differ, since it stands apart from a different light primary), the soft tints and flat fills of secondary and accent, the inks, and the rule that contrast is a floor in each mode |
+
+_Table 2. What a dark base changes in `corporate` and `freak`. The classic moods (`neutral` and the rest) build both modes from the seeds anyway; from a dark base their `light` scope extends `dark` instead of the other way, and their colors do not change._
+
+`corporate`'s dark-to-light setting and the light page are the measured baseline from [Each move fitted on its own](#each-move-fitted-on-its-own), and they claim no more than it measured; `freak`'s setting run backwards (no move) was not measured. Held out on the 15 survey pairs, shipped `corporate` run toward light scores 0.123 (Table 7), as well as any setting fitted for that move (0.125 to 0.127, Table 6). The light page lands within 0.024 to 0.039 of the designers' pages, held out (Table 9); its lightness is the claim, not its tint, since a grey page fits as well. None of the pairs is known to have been designed dark first, so this does not show that a dark-based theme matches themes designed dark first. Every dark-based build of the seven pairs passes WCAG AA in both modes, and the [scoreboard](scoreboard.svg) shows them in its third section, where derived light themes that pass contrast but read wrong would show.
+
 ## How a palette becomes a theme
 
 theme-book reads the palette by role and computes each color. Most colors in the book record an origin: a light
@@ -115,14 +158,14 @@ The rules, in OKLCH:
 | Rule | What it does | Evidence |
 | --- | --- | --- |
 | **The palette is read by role** | the first colored seed is primary, whatever its lightness; a near-grey seed, or a later colored seed that is very dark or very pale (OKLCH L ≤ 0.25 or ≥ 0.93), is base material: the palest tints the light page, the darkest sets the ink; any other colored seed is an accent | |
-| **The base is one ramp** | the dark page takes the light theme's ink hue, at L about 0.24 (never black); each mode's text comes from the other end | the dark page's hue sits within 1.4–16.4° of the light ink's in six of the seven famous themes (Table 3) |
-| **Accents move together** | dark L = (1 − b)(L + s) + b · 0.76, dark C = k · C, hue kept: `corporate` uses s 0.12, b 0.6, k 0.85; `freak` uses 0, 0, 1 | Table 3 |
+| **The base is one ramp** | the dark page takes the light theme's ink hue, at L about 0.24 (never black); each mode's text comes from the other end | the dark page's hue sits within 1.4–16.4° of the light ink's in six of the seven famous themes (Table 4) |
+| **Accents move together** | dark L = (1 − b)(L + s) + b · 0.76, dark C = k · C, hue kept: `corporate` uses s 0.12, b 0.6, k 0.85; `freak` uses 0, 0, 1 | Table 4 |
 | **Contrast is a floor in each mode** | after the move, a dark accent is lifted further until it clears 3:1 (4.5:1 for text it carries); never pushed the other way | |
 | **Red is fixed** | destructive is one red, not the palette's; it holds white text (shadcn draws white on it), stands apart from a red primary, and in dark is set so that shadcn's 60% over the page lands as near light's red as sRGB allows (see Limits) | |
 | **Status hues stay off actions** | secondary and accent take the next palette colors that are not red, yellow or green; a role left without one is a tint of the primary, so with a red, yellow or green primary it carries that hue; the primary itself may be any hue, so a red brand stays red | |
 | **Charts run light to dark** | three or more accents are the charts; fewer, steps of the primary's hue. Every bar clears 3:1 on the pages of its mode, and bars floored to one lightness are spaced apart. A palette with no hue gets stock shadcn's greys, the same in both modes, audited as advisory | |
 
-_Table 2. The rules of the derived moods, as built in [`src/derived.ts`](../../../src/derived.ts)._
+_Table 3. The rules of the derived moods, as built in [`src/derived.ts`](../../../src/derived.ts)._
 
 ## How the rules were derived
 
@@ -143,7 +186,7 @@ mean hue change of an accent; the last column is the base-ramp rule, the dark pa
 | Rosé Pine | 1.22 | −0.02 | 0.81 | +0.12 | 0.95 | 2° | 1.4° |
 | GitHub | 0.23 | +0.55 | 0.01 | +0.12 | 1.04 | 3° | 4.3° |
 
-_Table 3. Observed output of `bun scripts/benchmark/fit.ts`._
+_Table 4. Observed output of `bun scripts/benchmark/fit.ts`._
 
 Two laws and a knob read from it. Gruvbox and Catppuccin lift every accent by one amount (slope near 1, lift
 +0.22); that is `s`. Tokyo and GitHub pull their accents into one band whatever their light lightness (slope
@@ -161,7 +204,7 @@ Scored against the official accents (mean OKLab distance, lower is better; under
 | Sharing the accents unchanged | 0.152 | 0.152 |
 | OKLCH lightness inversion | 0.319 | 0.324 |
 
-_Table 4. Observed output of `bun scripts/benchmark/score.ts`. Flipping lightness suits the page and the
+_Table 5. Observed output of `bun scripts/benchmark/score.ts`. Flipping lightness suits the page and the
 ink, which do swap ends, and is the worst choice for accents, which designers lift a little._
 
 The dark → light column runs the move backwards: L = (1 − b)(L − s) + b · 0.58, C / k. Fitted on six themes
@@ -188,7 +231,7 @@ designers' moves alone._
 bun scripts/benchmark/score.ts --per-direction
 ```
 
-_Listing 3. The per-direction fit. It takes about seven seconds, and needs only the committed famous pairs and survey data._
+_Listing 5. The per-direction fit. It takes about seven seconds, and needs only the committed famous pairs and survey data._
 
 ### How the fit was scored
 
@@ -198,7 +241,7 @@ Scoring each fit three ways keeps an in-sample number from passing for evidence 
 
 ### The accent move
 
-Table 5 fits the accent move four ways for each move: on its own with the band at today's lightness (0.76 toward dark, 0.58 toward light), on its own with the band fitted too, shared by both moves, and with the other move's own settings.
+Table 6 fits the accent move four ways for each move: on its own with the band at today's lightness (0.76 toward dark, 0.58 toward light), on its own with the band fitted too, shared by both moves, and with the other move's own settings.
 
 | Move | Fit | s | b | k | band | Fitted on seven | Leave-one-out | Survey pairs | Folds: s, b, k, band |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -211,7 +254,7 @@ Table 5 fits the accent move four ways for each move: on its own with the band a
 | Dark to light | shared by both moves, band fixed | 0.14 | 0.60 | 0.80 | 0.58 | 0.065 | 0.074 | 0.125 | 0.10–0.16, 0.50–0.80, 0.80–0.90, 0.58 |
 | Dark to light | the other move's own, band fixed | 0.14 | 0.40 | 0.95 | 0.58 | 0.073 | 0.082 | 0.125 | 0.04–0.16, 0.30–0.80, 0.85–1.10, 0.58 |
 
-_Table 5. The accent move, observed output of Listing 3. Toward light, the move's own settings (0.14, 0.70, 0.80) score 0.076 held out and 0.126 on the survey; one setting shared by both moves scores 0.074 and 0.125, and the light-to-dark move's own settings 0.082 and 0.125. Separate settings buy nothing out of sample._
+_Table 6. The accent move, observed output of Listing 5. Toward light, the move's own settings (0.14, 0.70, 0.80) score 0.076 held out and 0.126 on the survey; one setting shared by both moves scores 0.074 and 0.125, and the light-to-dark move's own settings 0.082 and 0.125. Separate settings buy nothing out of sample._
 
 | Move | Method | Seven famous pairs | Survey pairs |
 | --- | --- | --- | --- |
@@ -220,26 +263,26 @@ _Table 5. The accent move, observed output of Listing 3. Toward light, the move'
 | Dark to light | share the accents unchanged | 0.152 | 0.180 |
 | Dark to light | shipped `corporate` (0.12, 0.60, 0.85), set from all seven earlier | 0.066 | 0.123 |
 
-_Table 6. References with nothing fitted here, observed output of Listing 3. Shipped `corporate` was set by hand from fits on all seven pairs, so its score on them is in-sample; its survey score is held out, and toward light (0.123) it is at least as good as any setting fitted in Table 5._
+_Table 7. References with nothing fitted here, observed output of Listing 5. Shipped `corporate` was set by hand from fits on all seven pairs, so its score on them is in-sample; its survey score is held out, and toward light (0.123) it is at least as good as any setting fitted in Table 6._
 
-What Table 5 and Table 6 show:
+What Table 6 and Table 7 show:
 
 | Finding | Evidence |
 | --- | --- |
-| The dark-to-light move fits the seven pairs closely, and holds up when one is left out | fitted 0.065, leave-one-out 0.076 (Table 5) |
+| The dark-to-light move fits the seven pairs closely, and holds up when one is left out | fitted 0.065, leave-one-out 0.076 (Table 6) |
 | Its own settings are no better out of sample than shared ones | leave-one-out 0.076 own against 0.074 shared; survey 0.126 against 0.125, and 0.123 for shipped `corporate` |
 | The same holds toward dark | leave-one-out 0.095 own against 0.087 shared and 0.085 with the dark-to-light settings; survey 0.115 against 0.108 |
 | The seven pairs do not pin the settings down | across the folds, b runs 0.60 to 0.90 toward light and 0.30 to 0.80 toward dark |
 | Fitting the band adds nothing | it trades against s: toward dark, band 0.94 with s 0.02 fits exactly as well as band 0.76 with s 0.14 (0.079), and holds out slightly worse (0.097 against 0.095) |
 | Syntax colours move less like the famous accents than the famous accents move like each other | every setting scores 0.107 to 0.127 on the survey against 0.065 to 0.082 fitted, though all stay well ahead of sharing the accents unchanged (0.180) |
 
-_Table 7. What the accent fit shows. ADR 0002 found the best settings far apart and the scores close; held out, the two sets of settings are one rule fitted twice on too few pairs._
+_Table 8. What the accent fit shows. ADR 0002 found the best settings far apart and the scores close; held out, the two sets of settings are one rule fitted twice on too few pairs._
 
 The accent move is therefore one rule as far as this evidence reaches, and the dark-to-light settings should be shipped `corporate`'s, run backwards toward the band at 0.58.
 
 ### The page
 
-Table 8 fits the page in the derived mode from the base mode: a fixed lightness l, the hue of the base mode's ink (the candidate rule from ADR 0002) or of its page, and kc times that colour's chroma.
+Table 9 fits the page in the derived mode from the base mode: a fixed lightness l, the hue of the base mode's ink (the candidate rule from ADR 0002) or of its page, and kc times that colour's chroma.
 
 | Move | Hue and chroma from | l | kc | Fitted on seven | Leave-one-out | Survey pairs | Folds: l, kc |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -248,14 +291,14 @@ Table 8 fits the page in the derived mode from the base mode: a fixed lightness 
 | Dark to light | the other mode's ink | 0.96 | 0.20 | 0.029 | 0.039 | 0.027 | 0.96–0.98, 0.00–1.10 |
 | Dark to light | the other mode's page | 0.97 | 0.00 | 0.030 | 0.033 | 0.024 | 0.96–0.97, 0.00 |
 
-_Table 8. The page, observed output of Listing 3. Toward light, the page lands at OKLCH L 0.96 to 0.98 in every fold and within 0.024 to 0.039 of the designers' pages, held out; the tint barely matters: kc 0 on the base page's colour, which is a grey page, does at least as well as the dark ink's hue (0.033 against 0.039 held out, 0.024 against 0.027 on the survey)._
+_Table 9. The page, observed output of Listing 5. Toward light, the page lands at OKLCH L 0.96 to 0.98 in every fold and within 0.024 to 0.039 of the designers' pages, held out; the tint barely matters: kc 0 on the base page's colour, which is a grey page, does at least as well as the dark ink's hue (0.033 against 0.039 held out, 0.024 against 0.027 on the survey)._
 
 | Move | Seven famous pairs | Survey pairs |
 | --- | --- | --- |
 | Light to dark | 0.227 | 0.240 |
 | Dark to light | 0.211 | 0.231 |
 
-_Table 9. The page reference with nothing fitted, observed output of Listing 3: flipping the base page's lightness lands 0.21 to 0.24 away, so the page does not mirror; it sits at a fixed lightness near each end._
+_Table 10. The page reference with nothing fitted, observed output of Listing 5: flipping the base page's lightness lands 0.21 to 0.24 away, so the page does not mirror; it sits at a fixed lightness near each end._
 
 The page's lightness is the rule's whole content: L 0.24 toward dark, the value `src/derived.ts` already ships, and L 0.96 toward light. Its chroma comes out small either way (on the seven pairs, 0.2 times the dark ink's chroma is 0.002 to 0.012), and neither the seven pairs nor the fifteen survey pairs tell a tint of the dark ink's hue from grey.
 
@@ -269,7 +312,7 @@ For flyingrobots/theme-book#50, this means: `lightOf` uses `corporate`'s setting
 
 - **Two levers are measured but not built.** A *signature* (one deliberate rule break, like Solarized's teal
   page, honored while everything else bends around it) and *gravity* (every hue pulled toward one anchor, as
-  Gruvbox pulls toward amber) explain most of the remaining distance in Table 4.
+  Gruvbox pulls toward amber) explain most of the remaining distance in Table 5.
 - **shadcn's dark destructive is drawn at 60% over the page.** The dark token is set as bright as sRGB allows,
   so the red reads as red; it is still deeper than light's, which only a component change could fix.
 - **A palette with no hue keeps stock shadcn's chart greys**, one set for both modes, which cannot clear 3:1 on

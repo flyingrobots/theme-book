@@ -1,0 +1,1540 @@
+{
+  "recipe": {
+    "version": 1,
+    "toolVersion": "0.6.0",
+    "designBookVersion": "0.26.0+main.2d80b33",
+    "rawSeeds": [
+      "#0f766e",
+      "#c2410c"
+    ],
+    "preset": "shadcn",
+    "mood": "neutral",
+    "generator": "oklch",
+    "standard": "wcag-aa",
+    "formatOptions": {
+      "hex": false,
+      "native": false
+    },
+    "command": "theme-book theme --seed \"#0f766e\" --seed \"#c2410c\" --preset shadcn --mood neutral --generator oklch --standard wcag-aa",
+    "book": {
+      "preset": "shadcn",
+      "rulesVersion": "1.1.0"
+    }
+  },
+  "preset": "shadcn",
+  "mood": "neutral",
+  "generator": "oklch",
+  "standard": "wcag-aa",
+  "seeds": [
+    "#0f766e",
+    "#c2410c"
+  ],
+  "light": {
+    "background": {
+      "hex": "#fdfefd",
+      "oklch": "oklch(0.996 0.0017 145.56)",
+      "rule": "nth(pool(neutrals), { index: 0, not: [] }) -> neutrals.n000",
+      "picked": "neutrals.n000",
+      "dependencies": []
+    },
+    "foreground": {
+      "hex": "#1c2020",
+      "oklch": "oklch(0.2394 0.0059 196.76)",
+      "rule": "minContrastWith(ref(light.background), pool(neutrals), { minContrast: 14, not: [], direction: \"darker\" }) -> neutrals.n800",
+      "picked": "neutrals.n800",
+      "dependencies": [
+        "light.background"
+      ]
+    },
+    "card": {
+      "hex": "#ffffff",
+      "oklch": "oklch(1 0 0)",
+      "rule": "color(\"#ffffff\")",
+      "dependencies": []
+    },
+    "card-foreground": {
+      "hex": "#1c2020",
+      "oklch": "oklch(0.2394 0.0059 196.76)",
+      "rule": "ref(light.foreground) -> neutrals.n800",
+      "picked": "neutrals.n800",
+      "dependencies": [
+        "light.foreground"
+      ]
+    },
+    "popover": {
+      "hex": "#fdfefd",
+      "oklch": "oklch(0.996 0.0017 145.56)",
+      "rule": "ref(light.background) -> neutrals.n000",
+      "picked": "neutrals.n000",
+      "dependencies": [
+        "light.background"
+      ]
+    },
+    "popover-foreground": {
+      "hex": "#1c2020",
+      "oklch": "oklch(0.2394 0.0059 196.76)",
+      "rule": "ref(light.foreground) -> neutrals.n800",
+      "picked": "neutrals.n800",
+      "dependencies": [
+        "light.foreground"
+      ]
+    },
+    "primary": {
+      "hex": "#0f766e",
+      "oklch": "oklch(0.5109 0.0861 186.39)",
+      "rule": "closest(ref(brand.seed-0), pool(brandSolvableLight), { not: [], readableOn: ref(light.background), readableContrast: 4.5 }) -> brandSolvableLight.seed-0",
+      "picked": "brandSolvableLight.seed-0",
+      "dependencies": [
+        "brand.seed-0",
+        "light.background"
+      ]
+    },
+    "primary-foreground": {
+      "hex": "#ffffff",
+      "oklch": "oklch(1 0 0)",
+      "rule": "bestContrastWith(ref(light.primary), pool(inks), { not: [] }) -> inks.white",
+      "picked": "inks.white",
+      "dependencies": [
+        "light.primary"
+      ]
+    },
+    "secondary": {
+      "hex": "#eff4f0",
+      "oklch": "oklch(0.9623 0.0075 151.89)",
+      "rule": "colorMix(ref(light.background), ref(light.primary), { ratio: 0.07, colorSpace: \"oklch\" })",
+      "dependencies": [
+        "light.background",
+        "light.primary"
+      ]
+    },
+    "secondary-foreground": {
+      "hex": "#000000",
+      "oklch": "oklch(0 0 0)",
+      "rule": "bestContrastWith(ref(light.secondary), pool(inks), { not: [] }) -> inks.black",
+      "picked": "inks.black",
+      "dependencies": [
+        "light.secondary"
+      ]
+    },
+    "muted": {
+      "hex": "#eff0f0",
+      "oklch": "oklch(0.9544 0.0011 197.14)",
+      "rule": "nth(pool(neutrals), { index: 2, not: [] }) -> neutrals.n100",
+      "picked": "neutrals.n100",
+      "dependencies": []
+    },
+    "muted-foreground": {
+      "hex": "#515756",
+      "oklch": "oklch(0.4511 0.0078 184.99)",
+      "rule": "minContrastWith(ref(light.muted), pool(neutrals), { minContrast: 4.8, not: [], direction: \"darker\" }) -> neutrals.n600",
+      "picked": "neutrals.n600",
+      "dependencies": [
+        "light.muted"
+      ]
+    },
+    "accent": {
+      "hex": "#e8f1e3",
+      "oklch": "oklch(0.9475 0.0209 134.09)",
+      "rule": "colorMix(ref(light.background), ref(accentSeeds.seed-1), { ratio: 0.11, colorSpace: \"oklch\" })",
+      "dependencies": [
+        "light.background",
+        "accentSeeds.seed-1"
+      ]
+    },
+    "accent-foreground": {
+      "hex": "#000000",
+      "oklch": "oklch(0 0 0)",
+      "rule": "bestContrastWith(ref(light.accent), pool(inks), { not: [] }) -> inks.black",
+      "picked": "inks.black",
+      "dependencies": [
+        "light.accent"
+      ]
+    },
+    "destructive": {
+      "hex": "#b32e2f",
+      "oklch": "oklch(0.5102 0.1698 25.24)",
+      "rule": "closest(ref(statusTargets.danger-light), pool(dangerLightPool), { not: [] }) -> dangerLightPool.s-17",
+      "picked": "dangerLightPool.s-17",
+      "dependencies": [
+        "statusTargets.danger-light"
+      ]
+    },
+    "border": {
+      "hex": "#dfe0df",
+      "oklch": "oklch(0.9056 0.0017 145.56)",
+      "rule": "shade(ref(light.background), { amount: 0.09 })",
+      "dependencies": [
+        "light.background"
+      ]
+    },
+    "input": {
+      "hex": "#e6e7e6",
+      "oklch": "oklch(0.9269 0.0017 145.56)",
+      "rule": "shade(ref(light.background), { amount: 0.07 })",
+      "dependencies": [
+        "light.background"
+      ]
+    },
+    "ring": {
+      "hex": "#0f766e",
+      "oklch": "oklch(0.5109 0.0861 186.39)",
+      "rule": "ref(light.primary) -> brandSolvableLight.seed-0",
+      "picked": "brandSolvableLight.seed-0",
+      "dependencies": [
+        "light.primary"
+      ]
+    },
+    "chart-1": {
+      "hex": "#aa3604",
+      "oklch": "oklch(0.4993 0.1598 38.37)",
+      "rule": "ref(chartsLight.c-1)",
+      "dependencies": [
+        "chartsLight.c-1"
+      ]
+    },
+    "chart-2": {
+      "hex": "#676800",
+      "oklch": "oklch(0.4998 0.1094 110.43)",
+      "rule": "ref(chartsLight.c-2)",
+      "dependencies": [
+        "chartsLight.c-2"
+      ]
+    },
+    "chart-3": {
+      "hex": "#00736b",
+      "oklch": "oklch(0.5 0.0875 186.41)",
+      "rule": "ref(chartsLight.c-3)",
+      "dependencies": [
+        "chartsLight.c-3"
+      ]
+    },
+    "chart-4": {
+      "hex": "#0262bb",
+      "oklch": "oklch(0.5007 0.1597 254.26)",
+      "rule": "ref(chartsLight.c-4)",
+      "dependencies": [
+        "chartsLight.c-4"
+      ]
+    },
+    "chart-5": {
+      "hex": "#903a92",
+      "oklch": "oklch(0.5001 0.1601 326.74)",
+      "rule": "ref(chartsLight.c-5)",
+      "dependencies": [
+        "chartsLight.c-5"
+      ]
+    },
+    "sidebar": {
+      "hex": "#f7f9f8",
+      "oklch": "oklch(0.9803 0.0025 165.08)",
+      "rule": "nth(pool(neutrals), { index: 1, not: [] }) -> neutrals.n050",
+      "picked": "neutrals.n050",
+      "dependencies": []
+    },
+    "sidebar-foreground": {
+      "hex": "#1c2020",
+      "oklch": "oklch(0.2394 0.0059 196.76)",
+      "rule": "minContrastWith(ref(light.sidebar), pool(neutrals), { minContrast: 14, not: [], direction: \"darker\" }) -> neutrals.n800",
+      "picked": "neutrals.n800",
+      "dependencies": [
+        "light.sidebar"
+      ]
+    },
+    "sidebar-primary": {
+      "hex": "#0f766e",
+      "oklch": "oklch(0.5109 0.0861 186.39)",
+      "rule": "closest(ref(brand.seed-0), pool(brandSolvableLight), { not: [], readableOn: ref(light.sidebar), readableContrast: 4.5 }) -> brandSolvableLight.seed-0",
+      "picked": "brandSolvableLight.seed-0",
+      "dependencies": [
+        "brand.seed-0",
+        "light.sidebar"
+      ]
+    },
+    "sidebar-primary-foreground": {
+      "hex": "#ffffff",
+      "oklch": "oklch(1 0 0)",
+      "rule": "bestContrastWith(ref(light.sidebar-primary), pool(inks), { not: [] }) -> inks.white",
+      "picked": "inks.white",
+      "dependencies": [
+        "light.sidebar-primary"
+      ]
+    },
+    "sidebar-accent": {
+      "hex": "#dfede2",
+      "oklch": "oklch(0.9326 0.0209 152.18)",
+      "rule": "colorMix(ref(light.sidebar), ref(accentSeeds.seed-1), { ratio: 0.11, colorSpace: \"oklch\" })",
+      "dependencies": [
+        "light.sidebar",
+        "accentSeeds.seed-1"
+      ]
+    },
+    "sidebar-accent-foreground": {
+      "hex": "#000000",
+      "oklch": "oklch(0 0 0)",
+      "rule": "bestContrastWith(ref(light.sidebar-accent), pool(inks), { not: [] }) -> inks.black",
+      "picked": "inks.black",
+      "dependencies": [
+        "light.sidebar-accent"
+      ]
+    },
+    "sidebar-border": {
+      "hex": "#d9dbda",
+      "oklch": "oklch(0.8896 0.0026 165.07)",
+      "rule": "shade(ref(light.sidebar), { amount: 0.09 })",
+      "dependencies": [
+        "light.sidebar"
+      ]
+    },
+    "sidebar-ring": {
+      "hex": "#0f766e",
+      "oklch": "oklch(0.5109 0.0861 186.39)",
+      "rule": "ref(light.sidebar-primary) -> brandSolvableLight.seed-0",
+      "picked": "brandSolvableLight.seed-0",
+      "dependencies": [
+        "light.sidebar-primary"
+      ]
+    }
+  },
+  "dark": {
+    "background": {
+      "hex": "#020202",
+      "oklch": "oklch(0.0847 0 0)",
+      "rule": "nth(pool(neutrals), { index: -2, not: [] }) -> neutrals.n950",
+      "picked": "neutrals.n950",
+      "dependencies": []
+    },
+    "foreground": {
+      "hex": "#d7dad9",
+      "oklch": "oklch(0.8858 0.0035 174.47)",
+      "rule": "minContrastWith(ref(dark.background), pool(neutrals), { minContrast: 14, not: [], direction: \"lighter\" }) -> neutrals.n200",
+      "picked": "neutrals.n200",
+      "dependencies": [
+        "dark.background"
+      ]
+    },
+    "card": {
+      "hex": "#080a09",
+      "oklch": "oklch(0.1418 0.0042 165.18)",
+      "rule": "nth(pool(neutrals), { index: -3, not: [] }) -> neutrals.n900",
+      "picked": "neutrals.n900",
+      "dependencies": []
+    },
+    "card-foreground": {
+      "hex": "#d7dad9",
+      "oklch": "oklch(0.8858 0.0035 174.47)",
+      "rule": "ref(dark.foreground) -> neutrals.n200",
+      "picked": "neutrals.n200",
+      "dependencies": [
+        "dark.foreground"
+      ]
+    },
+    "popover": {
+      "hex": "#121414",
+      "oklch": "oklch(0.189 0.0032 196.89)",
+      "rule": "nth(pool(neutrals), { index: -4, not: [] }) -> neutrals.n850",
+      "picked": "neutrals.n850",
+      "dependencies": []
+    },
+    "popover-foreground": {
+      "hex": "#d7dad9",
+      "oklch": "oklch(0.8858 0.0035 174.47)",
+      "rule": "ref(dark.foreground) -> neutrals.n200",
+      "picked": "neutrals.n200",
+      "dependencies": [
+        "dark.foreground"
+      ]
+    },
+    "primary": {
+      "hex": "#27857c",
+      "oklch": "oklch(0.5608 0.0865 185.78)",
+      "rule": "closest(ref(brand.seed-0), pool(brandSolvableDark), { not: [], readableOn: ref(dark.background), readableContrast: 4.5 }) -> brandSolvableDark.b500",
+      "picked": "brandSolvableDark.b500",
+      "dependencies": [
+        "brand.seed-0",
+        "dark.background"
+      ]
+    },
+    "primary-foreground": {
+      "hex": "#000000",
+      "oklch": "oklch(0 0 0)",
+      "rule": "bestContrastWith(ref(dark.primary), pool(inks), { not: [] }) -> inks.black",
+      "picked": "inks.black",
+      "dependencies": [
+        "dark.primary"
+      ]
+    },
+    "secondary": {
+      "hex": "#060c0b",
+      "oklch": "oklch(0.1469 0.0107 184.51)",
+      "rule": "colorMix(ref(dark.background), ref(dark.primary), { ratio: 0.13, colorSpace: \"oklch\" })",
+      "dependencies": [
+        "dark.background",
+        "dark.primary"
+      ]
+    },
+    "secondary-foreground": {
+      "hex": "#ffffff",
+      "oklch": "oklch(1 0 0)",
+      "rule": "bestContrastWith(ref(dark.secondary), pool(inks), { not: [] }) -> inks.white",
+      "picked": "inks.white",
+      "dependencies": [
+        "dark.secondary"
+      ]
+    },
+    "muted": {
+      "hex": "#121414",
+      "oklch": "oklch(0.189 0.0032 196.89)",
+      "rule": "nth(pool(neutrals), { index: -4, not: [] }) -> neutrals.n850",
+      "picked": "neutrals.n850",
+      "dependencies": []
+    },
+    "muted-foreground": {
+      "hex": "#979d9c",
+      "oklch": "oklch(0.6908 0.0071 185.18)",
+      "rule": "minContrastWith(ref(dark.muted), pool(neutrals), { minContrast: 4.8, not: [], direction: \"lighter\" }) -> neutrals.n400",
+      "picked": "neutrals.n400",
+      "dependencies": [
+        "dark.muted"
+      ]
+    },
+    "accent": {
+      "hex": "#1b0a05",
+      "oklch": "oklch(0.1697 0.0323 40.08)",
+      "rule": "colorMix(ref(dark.background), ref(accentSeeds.seed-1), { ratio: 0.18, colorSpace: \"oklch\" })",
+      "dependencies": [
+        "dark.background",
+        "accentSeeds.seed-1"
+      ]
+    },
+    "accent-foreground": {
+      "hex": "#ffffff",
+      "oklch": "oklch(1 0 0)",
+      "rule": "bestContrastWith(ref(dark.accent), pool(inks), { not: [] }) -> inks.white",
+      "picked": "inks.white",
+      "dependencies": [
+        "dark.accent"
+      ]
+    },
+    "destructive": {
+      "hex": "#fb716d",
+      "oklch": "oklch(0.7141 0.17 23.99)",
+      "rule": "closest(ref(statusTargets.danger-dark), pool(dangerDarkPool), { not: [] }) -> dangerDarkPool.s-27",
+      "picked": "dangerDarkPool.s-27",
+      "dependencies": [
+        "statusTargets.danger-dark"
+      ]
+    },
+    "border": {
+      "hex": "#1c1c1c",
+      "oklch": "oklch(0.2264 0 0)",
+      "rule": "shade(ref(dark.background), { amount: 0.14 })",
+      "dependencies": [
+        "dark.background"
+      ]
+    },
+    "input": {
+      "hex": "#252525",
+      "oklch": "oklch(0.2645 0 0)",
+      "rule": "shade(ref(dark.background), { amount: 0.18 })",
+      "dependencies": [
+        "dark.background"
+      ]
+    },
+    "ring": {
+      "hex": "#27857c",
+      "oklch": "oklch(0.5608 0.0865 185.78)",
+      "rule": "ref(dark.primary) -> brandSolvableDark.b500",
+      "picked": "brandSolvableDark.b500",
+      "dependencies": [
+        "dark.primary"
+      ]
+    },
+    "chart-1": {
+      "hex": "#fe825b",
+      "oklch": "oklch(0.7396 0.1606 38.12)",
+      "rule": "ref(chartsDark.c-1)",
+      "dependencies": [
+        "chartsDark.c-1"
+      ]
+    },
+    "chart-2": {
+      "hex": "#b1b30c",
+      "oklch": "oklch(0.7407 0.1603 110.55)",
+      "rule": "ref(chartsDark.c-2)",
+      "dependencies": [
+        "chartsDark.c-2"
+      ]
+    },
+    "chart-3": {
+      "hex": "#01c5b8",
+      "oklch": "oklch(0.7412 0.1296 186.46)",
+      "rule": "ref(chartsDark.c-3)",
+      "dependencies": [
+        "chartsDark.c-3"
+      ]
+    },
+    "chart-4": {
+      "hex": "#6baeff",
+      "oklch": "oklch(0.7405 0.1366 254.09)",
+      "rule": "ref(chartsDark.c-4)",
+      "dependencies": [
+        "chartsDark.c-4"
+      ]
+    },
+    "chart-5": {
+      "hex": "#de84e0",
+      "oklch": "oklch(0.7402 0.16 326.27)",
+      "rule": "ref(chartsDark.c-5)",
+      "dependencies": [
+        "chartsDark.c-5"
+      ]
+    },
+    "sidebar": {
+      "hex": "#080a09",
+      "oklch": "oklch(0.1418 0.0042 165.18)",
+      "rule": "nth(pool(neutrals), { index: -3, not: [] }) -> neutrals.n900",
+      "picked": "neutrals.n900",
+      "dependencies": []
+    },
+    "sidebar-foreground": {
+      "hex": "#d7dad9",
+      "oklch": "oklch(0.8858 0.0035 174.47)",
+      "rule": "minContrastWith(ref(dark.sidebar), pool(neutrals), { minContrast: 14, not: [], direction: \"lighter\" }) -> neutrals.n200",
+      "picked": "neutrals.n200",
+      "dependencies": [
+        "dark.sidebar"
+      ]
+    },
+    "sidebar-primary": {
+      "hex": "#3c948b",
+      "oklch": "oklch(0.611 0.0849 186)",
+      "rule": "closest(ref(brand.seed-0), pool(brandSolvableDark), { not: [], readableOn: ref(dark.sidebar), readableContrast: 4.5 }) -> brandSolvableDark.b450",
+      "picked": "brandSolvableDark.b450",
+      "dependencies": [
+        "brand.seed-0",
+        "dark.sidebar"
+      ]
+    },
+    "sidebar-primary-foreground": {
+      "hex": "#000000",
+      "oklch": "oklch(0 0 0)",
+      "rule": "bestContrastWith(ref(dark.sidebar-primary), pool(inks), { not: [] }) -> inks.black",
+      "picked": "inks.black",
+      "dependencies": [
+        "dark.sidebar-primary"
+      ]
+    },
+    "sidebar-accent": {
+      "hex": "#101e0f",
+      "oklch": "oklch(0.217 0.0347 142.76)",
+      "rule": "colorMix(ref(dark.sidebar), ref(accentSeeds.seed-1), { ratio: 0.18, colorSpace: \"oklch\" })",
+      "dependencies": [
+        "dark.sidebar",
+        "accentSeeds.seed-1"
+      ]
+    },
+    "sidebar-accent-foreground": {
+      "hex": "#ffffff",
+      "oklch": "oklch(1 0 0)",
+      "rule": "bestContrastWith(ref(dark.sidebar-accent), pool(inks), { not: [] }) -> inks.white",
+      "picked": "inks.white",
+      "dependencies": [
+        "dark.sidebar-accent"
+      ]
+    },
+    "sidebar-border": {
+      "hex": "#272a29",
+      "oklch": "oklch(0.2816 0.0047 174.1)",
+      "rule": "shade(ref(dark.sidebar), { amount: 0.14 })",
+      "dependencies": [
+        "dark.sidebar"
+      ]
+    },
+    "sidebar-ring": {
+      "hex": "#3c948b",
+      "oklch": "oklch(0.611 0.0849 186)",
+      "rule": "ref(dark.sidebar-primary) -> brandSolvableDark.b450",
+      "picked": "brandSolvableDark.b450",
+      "dependencies": [
+        "dark.sidebar-primary"
+      ]
+    }
+  },
+  "chartDiagnostics": {
+    "light": {
+      "minOklabDist": 0.1224,
+      "effectiveChroma": 0.1354,
+      "thresholdRatio": 0.8,
+      "syntheticCount": 3,
+      "syntheticKeys": [
+        "chart-2",
+        "chart-4",
+        "chart-5"
+      ]
+    },
+    "dark": {
+      "minOklabDist": 0.1489,
+      "effectiveChroma": 0.1492,
+      "thresholdRatio": 0.8,
+      "syntheticCount": 3,
+      "syntheticKeys": [
+        "chart-2",
+        "chart-4",
+        "chart-5"
+      ]
+    }
+  },
+  "audit": {
+    "polarityAdvisories": [
+      {
+        "mode": "dark",
+        "fgToken": "primary-foreground",
+        "bgToken": "primary",
+        "wcagExact": 4.732707408566854,
+        "apcaLc": 33.6,
+        "requiredApca": 75,
+        "note": "passes wcag-aa at 4.73:1 but APCA rates it Lc 33.6, below the Lc 75 needed for fluent body reading"
+      },
+      {
+        "mode": "dark",
+        "fgToken": "muted-foreground",
+        "bgToken": "muted",
+        "wcagExact": 6.707479246978379,
+        "apcaLc": -47.9,
+        "requiredApca": 75,
+        "note": "passes wcag-aa at 6.71:1 but APCA rates it Lc 47.9, below the Lc 75 needed for fluent body reading"
+      },
+      {
+        "mode": "dark",
+        "fgToken": "muted-foreground",
+        "bgToken": "background",
+        "wcagExact": 7.5271046162999395,
+        "apcaLc": -48.6,
+        "requiredApca": 75,
+        "note": "passes wcag-aa at 7.53:1 but APCA rates it Lc 48.6, below the Lc 75 needed for fluent body reading"
+      },
+      {
+        "mode": "dark",
+        "fgToken": "sidebar-primary-foreground",
+        "bgToken": "sidebar-primary",
+        "wcagExact": 5.800860570312462,
+        "apcaLc": 40.5,
+        "requiredApca": 75,
+        "note": "passes wcag-aa at 5.80:1 but APCA rates it Lc 40.5, below the Lc 75 needed for fluent body reading"
+      }
+    ],
+    "status": "pass",
+    "exitCode": 0,
+    "standard": "wcag-aa",
+    "strictBorders": false,
+    "chartsAdvisory": false,
+    "passed": 36,
+    "failed": 0,
+    "advisoryCount": 6,
+    "unverifiedCount": 0,
+    "pairs": [
+      {
+        "mode": "light",
+        "kind": "text",
+        "required": true,
+        "fgToken": "foreground",
+        "bgToken": "background",
+        "fgRaw": "oklch(0.2394 0.0059 196.76)",
+        "bgRaw": "oklch(0.996 0.0017 145.56)",
+        "fgHex": "#1c2020",
+        "bgHex": "#fdfefd",
+        "fgOklch": "oklch(0.2394 0.0059 196.76)",
+        "bgOklch": "oklch(0.996 0.0017 145.56)",
+        "composited": false,
+        "wcagExact": 16.26898113562277,
+        "wcag": 16.27,
+        "apcaExact": 102.63931645177043,
+        "apcaLc": 102.6,
+        "requiredWcag": 4.5,
+        "requiredApca": 60,
+        "pass": true
+      },
+      {
+        "mode": "light",
+        "kind": "text",
+        "required": true,
+        "fgToken": "card-foreground",
+        "bgToken": "card",
+        "fgRaw": "oklch(0.2394 0.0059 196.76)",
+        "bgRaw": "oklch(1 0 0)",
+        "fgHex": "#1c2020",
+        "bgHex": "#ffffff",
+        "fgOklch": "oklch(0.2394 0.0059 196.76)",
+        "bgOklch": "oklch(1 0 0)",
+        "composited": false,
+        "wcagExact": 16.447318390049094,
+        "wcag": 16.45,
+        "apcaExact": 103.40802304129002,
+        "apcaLc": 103.4,
+        "requiredWcag": 4.5,
+        "requiredApca": 60,
+        "pass": true
+      },
+      {
+        "mode": "light",
+        "kind": "text",
+        "required": true,
+        "fgToken": "popover-foreground",
+        "bgToken": "popover",
+        "fgRaw": "oklch(0.2394 0.0059 196.76)",
+        "bgRaw": "oklch(0.996 0.0017 145.56)",
+        "fgHex": "#1c2020",
+        "bgHex": "#fdfefd",
+        "fgOklch": "oklch(0.2394 0.0059 196.76)",
+        "bgOklch": "oklch(0.996 0.0017 145.56)",
+        "composited": false,
+        "wcagExact": 16.26898113562277,
+        "wcag": 16.27,
+        "apcaExact": 102.63931645177043,
+        "apcaLc": 102.6,
+        "requiredWcag": 4.5,
+        "requiredApca": 60,
+        "pass": true
+      },
+      {
+        "mode": "light",
+        "kind": "text",
+        "required": true,
+        "fgToken": "primary-foreground",
+        "bgToken": "primary",
+        "fgRaw": "oklch(1 0 0)",
+        "bgRaw": "oklch(0.5109 0.0861 186.39)",
+        "fgHex": "#ffffff",
+        "bgHex": "#0f766e",
+        "fgOklch": "oklch(1 0 0)",
+        "bgOklch": "oklch(0.5109 0.0861 186.39)",
+        "composited": false,
+        "wcagExact": 5.474002833989418,
+        "wcag": 5.47,
+        "apcaExact": -82.20596007941299,
+        "apcaLc": -82.2,
+        "requiredWcag": 4.5,
+        "requiredApca": 60,
+        "pass": true
+      },
+      {
+        "mode": "light",
+        "kind": "text",
+        "required": true,
+        "fgToken": "secondary-foreground",
+        "bgToken": "secondary",
+        "fgRaw": "oklch(0 0 0)",
+        "bgRaw": "oklch(0.9623 0.0075 151.89)",
+        "fgHex": "#000000",
+        "bgHex": "#eff4f0",
+        "fgOklch": "oklch(0 0 0)",
+        "bgOklch": "oklch(0.9623 0.0075 151.89)",
+        "composited": false,
+        "wcagExact": 18.87140255994319,
+        "wcag": 18.87,
+        "apcaExact": 98.69903265724122,
+        "apcaLc": 98.7,
+        "requiredWcag": 4.5,
+        "requiredApca": 60,
+        "pass": true
+      },
+      {
+        "mode": "light",
+        "kind": "text",
+        "required": true,
+        "fgToken": "muted-foreground",
+        "bgToken": "muted",
+        "fgRaw": "oklch(0.4511 0.0078 184.99)",
+        "bgRaw": "oklch(0.9544 0.0011 197.14)",
+        "fgHex": "#515756",
+        "bgHex": "#eff0f0",
+        "fgOklch": "oklch(0.4511 0.0078 184.99)",
+        "bgOklch": "oklch(0.9544 0.0011 197.14)",
+        "composited": false,
+        "wcagExact": 6.458856652724256,
+        "wcag": 6.46,
+        "apcaExact": 76.6078612264325,
+        "apcaLc": 76.6,
+        "requiredWcag": 4.5,
+        "requiredApca": 60,
+        "pass": true
+      },
+      {
+        "mode": "light",
+        "kind": "text",
+        "required": true,
+        "fgToken": "muted-foreground",
+        "bgToken": "background",
+        "fgRaw": "oklch(0.4511 0.0078 184.99)",
+        "bgRaw": "oklch(0.996 0.0017 145.56)",
+        "fgHex": "#515756",
+        "bgHex": "#fdfefd",
+        "fgOklch": "oklch(0.4511 0.0078 184.99)",
+        "bgOklch": "oklch(0.996 0.0017 145.56)",
+        "composited": false,
+        "wcagExact": 7.2939927660729404,
+        "wcag": 7.29,
+        "apcaExact": 84.87890864304882,
+        "apcaLc": 84.9,
+        "requiredWcag": 4.5,
+        "requiredApca": 60,
+        "pass": true
+      },
+      {
+        "mode": "light",
+        "kind": "text",
+        "required": true,
+        "fgToken": "accent-foreground",
+        "bgToken": "accent",
+        "fgRaw": "oklch(0 0 0)",
+        "bgRaw": "oklch(0.9475 0.0209 134.09)",
+        "fgHex": "#000000",
+        "bgHex": "#e8f1e3",
+        "fgOklch": "oklch(0 0 0)",
+        "bgOklch": "oklch(0.9475 0.0209 134.09)",
+        "composited": false,
+        "wcagExact": 18.121120921457504,
+        "wcag": 18.12,
+        "apcaExact": 96.02377231313423,
+        "apcaLc": 96,
+        "requiredWcag": 4.5,
+        "requiredApca": 60,
+        "pass": true
+      },
+      {
+        "mode": "light",
+        "kind": "text",
+        "required": true,
+        "fgToken": "sidebar-foreground",
+        "bgToken": "sidebar",
+        "fgRaw": "oklch(0.2394 0.0059 196.76)",
+        "bgRaw": "oklch(0.9803 0.0025 165.08)",
+        "fgHex": "#1c2020",
+        "bgHex": "#f7f9f8",
+        "fgOklch": "oklch(0.2394 0.0059 196.76)",
+        "bgOklch": "oklch(0.9803 0.0025 165.08)",
+        "composited": false,
+        "wcagExact": 15.553932467980648,
+        "wcag": 15.55,
+        "apcaExact": 99.51804553000497,
+        "apcaLc": 99.5,
+        "requiredWcag": 4.5,
+        "requiredApca": 60,
+        "pass": true
+      },
+      {
+        "mode": "light",
+        "kind": "text",
+        "required": true,
+        "fgToken": "sidebar-primary-foreground",
+        "bgToken": "sidebar-primary",
+        "fgRaw": "oklch(1 0 0)",
+        "bgRaw": "oklch(0.5109 0.0861 186.39)",
+        "fgHex": "#ffffff",
+        "bgHex": "#0f766e",
+        "fgOklch": "oklch(1 0 0)",
+        "bgOklch": "oklch(0.5109 0.0861 186.39)",
+        "composited": false,
+        "wcagExact": 5.474002833989418,
+        "wcag": 5.47,
+        "apcaExact": -82.20596007941299,
+        "apcaLc": -82.2,
+        "requiredWcag": 4.5,
+        "requiredApca": 60,
+        "pass": true
+      },
+      {
+        "mode": "light",
+        "kind": "text",
+        "required": true,
+        "fgToken": "sidebar-accent-foreground",
+        "bgToken": "sidebar-accent",
+        "fgRaw": "oklch(0 0 0)",
+        "bgRaw": "oklch(0.9326 0.0209 152.18)",
+        "fgHex": "#000000",
+        "bgHex": "#dfede2",
+        "fgOklch": "oklch(0 0 0)",
+        "bgOklch": "oklch(0.9326 0.0209 152.18)",
+        "composited": false,
+        "wcagExact": 17.351195664104747,
+        "wcag": 17.35,
+        "apcaExact": 93.2246619902995,
+        "apcaLc": 93.2,
+        "requiredWcag": 4.5,
+        "requiredApca": 60,
+        "pass": true
+      },
+      {
+        "mode": "light",
+        "kind": "ui-graphic",
+        "required": true,
+        "fgToken": "sidebar-ring",
+        "bgToken": "sidebar",
+        "fgRaw": "oklch(0.5109 0.0861 186.39)",
+        "bgRaw": "oklch(0.9803 0.0025 165.08)",
+        "fgHex": "#0f766e",
+        "bgHex": "#f7f9f8",
+        "fgOklch": "oklch(0.5109 0.0861 186.39)",
+        "bgOklch": "oklch(0.9803 0.0025 165.08)",
+        "composited": false,
+        "wcagExact": 5.176665787713977,
+        "wcag": 5.18,
+        "apcaExact": 72.99079913939232,
+        "apcaLc": 73,
+        "requiredWcag": 3,
+        "requiredApca": 45,
+        "pass": true
+      },
+      {
+        "mode": "light",
+        "kind": "border-advisory",
+        "required": false,
+        "fgToken": "sidebar-border",
+        "bgToken": "sidebar",
+        "fgRaw": "oklch(0.8896 0.0026 165.07)",
+        "bgRaw": "oklch(0.9803 0.0025 165.08)",
+        "fgHex": "#d9dbda",
+        "bgHex": "#f7f9f8",
+        "fgOklch": "oklch(0.8896 0.0026 165.07)",
+        "bgOklch": "oklch(0.9803 0.0025 165.08)",
+        "composited": false,
+        "wcagExact": 1.3155391974201003,
+        "wcag": 1.32,
+        "apcaExact": 15.120677002292982,
+        "apcaLc": 15.1,
+        "requiredWcag": 3,
+        "requiredApca": 45,
+        "pass": false
+      },
+      {
+        "mode": "light",
+        "kind": "ui-graphic",
+        "required": true,
+        "fgToken": "ring",
+        "bgToken": "background",
+        "fgRaw": "oklch(0.5109 0.0861 186.39)",
+        "bgRaw": "oklch(0.996 0.0017 145.56)",
+        "fgHex": "#0f766e",
+        "bgHex": "#fdfefd",
+        "fgOklch": "oklch(0.5109 0.0861 186.39)",
+        "bgOklch": "oklch(0.996 0.0017 145.56)",
+        "composited": false,
+        "wcagExact": 5.4146485603634975,
+        "wcag": 5.41,
+        "apcaExact": 76.11207006115777,
+        "apcaLc": 76.1,
+        "requiredWcag": 3,
+        "requiredApca": 45,
+        "pass": true
+      },
+      {
+        "mode": "light",
+        "kind": "ui-graphic",
+        "required": true,
+        "fgToken": "chart-1",
+        "bgToken": "background",
+        "fgRaw": "oklch(0.4993 0.1598 38.37)",
+        "bgRaw": "oklch(0.996 0.0017 145.56)",
+        "fgHex": "#aa3604",
+        "bgHex": "#fdfefd",
+        "fgOklch": "oklch(0.4993 0.1598 38.37)",
+        "bgOklch": "oklch(0.996 0.0017 145.56)",
+        "composited": false,
+        "wcagExact": 6.414277980581183,
+        "wcag": 6.41,
+        "apcaExact": 80.26931347018193,
+        "apcaLc": 80.3,
+        "requiredWcag": 3,
+        "requiredApca": 45,
+        "pass": true
+      },
+      {
+        "mode": "light",
+        "kind": "ui-graphic",
+        "required": true,
+        "fgToken": "chart-2",
+        "bgToken": "background",
+        "fgRaw": "oklch(0.4998 0.1094 110.43)",
+        "bgRaw": "oklch(0.996 0.0017 145.56)",
+        "fgHex": "#676800",
+        "bgHex": "#fdfefd",
+        "fgOklch": "oklch(0.4998 0.1094 110.43)",
+        "bgOklch": "oklch(0.996 0.0017 145.56)",
+        "composited": false,
+        "wcagExact": 5.840022508610337,
+        "wcag": 5.84,
+        "apcaExact": 78.60025306504795,
+        "apcaLc": 78.6,
+        "requiredWcag": 3,
+        "requiredApca": 45,
+        "pass": true
+      },
+      {
+        "mode": "light",
+        "kind": "ui-graphic",
+        "required": true,
+        "fgToken": "chart-3",
+        "bgToken": "background",
+        "fgRaw": "oklch(0.5 0.0875 186.41)",
+        "bgRaw": "oklch(0.996 0.0017 145.56)",
+        "fgHex": "#00736b",
+        "bgHex": "#fdfefd",
+        "fgOklch": "oklch(0.5 0.0875 186.41)",
+        "bgOklch": "oklch(0.996 0.0017 145.56)",
+        "composited": false,
+        "wcagExact": 5.668165939898229,
+        "wcag": 5.67,
+        "apcaExact": 77.34468403292257,
+        "apcaLc": 77.3,
+        "requiredWcag": 3,
+        "requiredApca": 45,
+        "pass": true
+      },
+      {
+        "mode": "light",
+        "kind": "ui-graphic",
+        "required": true,
+        "fgToken": "chart-4",
+        "bgToken": "background",
+        "fgRaw": "oklch(0.5007 0.1597 254.26)",
+        "bgRaw": "oklch(0.996 0.0017 145.56)",
+        "fgHex": "#0262bb",
+        "bgHex": "#fdfefd",
+        "fgOklch": "oklch(0.5007 0.1597 254.26)",
+        "bgOklch": "oklch(0.996 0.0017 145.56)",
+        "composited": false,
+        "wcagExact": 5.99028224417984,
+        "wcag": 5.99,
+        "apcaExact": 78.7507007340738,
+        "apcaLc": 78.8,
+        "requiredWcag": 3,
+        "requiredApca": 45,
+        "pass": true
+      },
+      {
+        "mode": "light",
+        "kind": "ui-graphic",
+        "required": true,
+        "fgToken": "chart-5",
+        "bgToken": "background",
+        "fgRaw": "oklch(0.5001 0.1601 326.74)",
+        "bgRaw": "oklch(0.996 0.0017 145.56)",
+        "fgHex": "#903a92",
+        "bgHex": "#fdfefd",
+        "fgOklch": "oklch(0.5001 0.1601 326.74)",
+        "bgOklch": "oklch(0.996 0.0017 145.56)",
+        "composited": false,
+        "wcagExact": 6.4782103185070925,
+        "wcag": 6.48,
+        "apcaExact": 81.02516208219507,
+        "apcaLc": 81,
+        "requiredWcag": 3,
+        "requiredApca": 45,
+        "pass": true
+      },
+      {
+        "mode": "light",
+        "kind": "border-advisory",
+        "required": false,
+        "fgToken": "border",
+        "bgToken": "background",
+        "fgRaw": "oklch(0.9056 0.0017 145.56)",
+        "bgRaw": "oklch(0.996 0.0017 145.56)",
+        "fgHex": "#dfe0df",
+        "bgHex": "#fdfefd",
+        "fgOklch": "oklch(0.9056 0.0017 145.56)",
+        "bgOklch": "oklch(0.996 0.0017 145.56)",
+        "composited": false,
+        "wcagExact": 1.3094619990877479,
+        "wcag": 1.31,
+        "apcaExact": 15.228747589899674,
+        "apcaLc": 15.2,
+        "requiredWcag": 3,
+        "requiredApca": 45,
+        "pass": false
+      },
+      {
+        "mode": "light",
+        "kind": "border-advisory",
+        "required": false,
+        "fgToken": "input",
+        "bgToken": "background",
+        "fgRaw": "oklch(0.9269 0.0017 145.56)",
+        "bgRaw": "oklch(0.996 0.0017 145.56)",
+        "fgHex": "#e6e7e6",
+        "bgHex": "#fdfefd",
+        "fgOklch": "oklch(0.9269 0.0017 145.56)",
+        "bgOklch": "oklch(0.996 0.0017 145.56)",
+        "composited": false,
+        "wcagExact": 1.2264721414421047,
+        "wcag": 1.23,
+        "apcaExact": 11.120954888687104,
+        "apcaLc": 11.1,
+        "requiredWcag": 3,
+        "requiredApca": 45,
+        "pass": false
+      },
+      {
+        "mode": "dark",
+        "kind": "text",
+        "required": true,
+        "fgToken": "foreground",
+        "bgToken": "background",
+        "fgRaw": "oklch(0.8858 0.0035 174.47)",
+        "bgRaw": "oklch(0.0847 0 0)",
+        "fgHex": "#d7dad9",
+        "bgHex": "#020202",
+        "fgOklch": "oklch(0.8858 0.0035 174.47)",
+        "bgOklch": "oklch(0.0847 0 0)",
+        "composited": false,
+        "wcagExact": 14.742610411646405,
+        "wcag": 14.74,
+        "apcaExact": -83.73616116099541,
+        "apcaLc": -83.7,
+        "requiredWcag": 4.5,
+        "requiredApca": 60,
+        "pass": true
+      },
+      {
+        "mode": "dark",
+        "kind": "text",
+        "required": true,
+        "fgToken": "card-foreground",
+        "bgToken": "card",
+        "fgRaw": "oklch(0.8858 0.0035 174.47)",
+        "bgRaw": "oklch(0.1418 0.0042 165.18)",
+        "fgHex": "#d7dad9",
+        "bgHex": "#080a09",
+        "fgOklch": "oklch(0.8858 0.0035 174.47)",
+        "bgOklch": "oklch(0.1418 0.0042 165.18)",
+        "composited": false,
+        "wcagExact": 14.108243617282616,
+        "wcag": 14.11,
+        "apcaExact": -83.60954731562126,
+        "apcaLc": -83.6,
+        "requiredWcag": 4.5,
+        "requiredApca": 60,
+        "pass": true
+      },
+      {
+        "mode": "dark",
+        "kind": "text",
+        "required": true,
+        "fgToken": "popover-foreground",
+        "bgToken": "popover",
+        "fgRaw": "oklch(0.8858 0.0035 174.47)",
+        "bgRaw": "oklch(0.189 0.0032 196.89)",
+        "fgHex": "#d7dad9",
+        "bgHex": "#121414",
+        "fgOklch": "oklch(0.8858 0.0035 174.47)",
+        "bgOklch": "oklch(0.189 0.0032 196.89)",
+        "composited": false,
+        "wcagExact": 13.137289625052988,
+        "wcag": 13.14,
+        "apcaExact": -83.03633415846964,
+        "apcaLc": -83,
+        "requiredWcag": 4.5,
+        "requiredApca": 60,
+        "pass": true
+      },
+      {
+        "mode": "dark",
+        "kind": "text",
+        "required": true,
+        "fgToken": "primary-foreground",
+        "bgToken": "primary",
+        "fgRaw": "oklch(0 0 0)",
+        "bgRaw": "oklch(0.5608 0.0865 185.78)",
+        "fgHex": "#000000",
+        "bgHex": "#27857c",
+        "fgOklch": "oklch(0 0 0)",
+        "bgOklch": "oklch(0.5608 0.0865 185.78)",
+        "composited": false,
+        "wcagExact": 4.732707408566854,
+        "wcag": 4.73,
+        "apcaExact": 33.61760454393084,
+        "apcaLc": 33.6,
+        "requiredWcag": 4.5,
+        "requiredApca": 60,
+        "pass": true
+      },
+      {
+        "mode": "dark",
+        "kind": "text",
+        "required": true,
+        "fgToken": "secondary-foreground",
+        "bgToken": "secondary",
+        "fgRaw": "oklch(1 0 0)",
+        "bgRaw": "oklch(0.1469 0.0107 184.51)",
+        "fgHex": "#ffffff",
+        "bgHex": "#060c0b",
+        "fgOklch": "oklch(1 0 0)",
+        "bgOklch": "oklch(0.1469 0.0107 184.51)",
+        "composited": false,
+        "wcagExact": 19.7155777581262,
+        "wcag": 19.72,
+        "apcaExact": -107.70264604619794,
+        "apcaLc": -107.7,
+        "requiredWcag": 4.5,
+        "requiredApca": 60,
+        "pass": true
+      },
+      {
+        "mode": "dark",
+        "kind": "text",
+        "required": true,
+        "fgToken": "muted-foreground",
+        "bgToken": "muted",
+        "fgRaw": "oklch(0.6908 0.0071 185.18)",
+        "bgRaw": "oklch(0.189 0.0032 196.89)",
+        "fgHex": "#979d9c",
+        "bgHex": "#121414",
+        "fgOklch": "oklch(0.6908 0.0071 185.18)",
+        "bgOklch": "oklch(0.189 0.0032 196.89)",
+        "composited": false,
+        "wcagExact": 6.707479246978379,
+        "wcag": 6.71,
+        "apcaExact": -47.8837707791986,
+        "apcaLc": -47.9,
+        "requiredWcag": 4.5,
+        "requiredApca": 60,
+        "pass": true
+      },
+      {
+        "mode": "dark",
+        "kind": "text",
+        "required": true,
+        "fgToken": "muted-foreground",
+        "bgToken": "background",
+        "fgRaw": "oklch(0.6908 0.0071 185.18)",
+        "bgRaw": "oklch(0.0847 0 0)",
+        "fgHex": "#979d9c",
+        "bgHex": "#020202",
+        "fgOklch": "oklch(0.6908 0.0071 185.18)",
+        "bgOklch": "oklch(0.0847 0 0)",
+        "composited": false,
+        "wcagExact": 7.5271046162999395,
+        "wcag": 7.53,
+        "apcaExact": -48.583597781724364,
+        "apcaLc": -48.6,
+        "requiredWcag": 4.5,
+        "requiredApca": 60,
+        "pass": true
+      },
+      {
+        "mode": "dark",
+        "kind": "text",
+        "required": true,
+        "fgToken": "accent-foreground",
+        "bgToken": "accent",
+        "fgRaw": "oklch(1 0 0)",
+        "bgRaw": "oklch(0.1697 0.0323 40.08)",
+        "fgHex": "#ffffff",
+        "bgHex": "#1b0a05",
+        "fgOklch": "oklch(1 0 0)",
+        "bgOklch": "oklch(0.1697 0.0323 40.08)",
+        "composited": false,
+        "wcagExact": 19.225937010151174,
+        "wcag": 19.23,
+        "apcaExact": -107.45265196187432,
+        "apcaLc": -107.5,
+        "requiredWcag": 4.5,
+        "requiredApca": 60,
+        "pass": true
+      },
+      {
+        "mode": "dark",
+        "kind": "text",
+        "required": true,
+        "fgToken": "sidebar-foreground",
+        "bgToken": "sidebar",
+        "fgRaw": "oklch(0.8858 0.0035 174.47)",
+        "bgRaw": "oklch(0.1418 0.0042 165.18)",
+        "fgHex": "#d7dad9",
+        "bgHex": "#080a09",
+        "fgOklch": "oklch(0.8858 0.0035 174.47)",
+        "bgOklch": "oklch(0.1418 0.0042 165.18)",
+        "composited": false,
+        "wcagExact": 14.108243617282616,
+        "wcag": 14.11,
+        "apcaExact": -83.60954731562126,
+        "apcaLc": -83.6,
+        "requiredWcag": 4.5,
+        "requiredApca": 60,
+        "pass": true
+      },
+      {
+        "mode": "dark",
+        "kind": "text",
+        "required": true,
+        "fgToken": "sidebar-primary-foreground",
+        "bgToken": "sidebar-primary",
+        "fgRaw": "oklch(0 0 0)",
+        "bgRaw": "oklch(0.611 0.0849 186)",
+        "fgHex": "#000000",
+        "bgHex": "#3c948b",
+        "fgOklch": "oklch(0 0 0)",
+        "bgOklch": "oklch(0.611 0.0849 186)",
+        "composited": false,
+        "wcagExact": 5.800860570312462,
+        "wcag": 5.8,
+        "apcaExact": 40.520452745119826,
+        "apcaLc": 40.5,
+        "requiredWcag": 4.5,
+        "requiredApca": 60,
+        "pass": true
+      },
+      {
+        "mode": "dark",
+        "kind": "text",
+        "required": true,
+        "fgToken": "sidebar-accent-foreground",
+        "bgToken": "sidebar-accent",
+        "fgRaw": "oklch(1 0 0)",
+        "bgRaw": "oklch(0.217 0.0347 142.76)",
+        "fgHex": "#ffffff",
+        "bgHex": "#101e0f",
+        "fgOklch": "oklch(1 0 0)",
+        "bgOklch": "oklch(0.217 0.0347 142.76)",
+        "composited": false,
+        "wcagExact": 17.290785568397727,
+        "wcag": 17.29,
+        "apcaExact": -106.42980312552434,
+        "apcaLc": -106.4,
+        "requiredWcag": 4.5,
+        "requiredApca": 60,
+        "pass": true
+      },
+      {
+        "mode": "dark",
+        "kind": "ui-graphic",
+        "required": true,
+        "fgToken": "sidebar-ring",
+        "bgToken": "sidebar",
+        "fgRaw": "oklch(0.611 0.0849 186)",
+        "bgRaw": "oklch(0.1418 0.0042 165.18)",
+        "fgHex": "#3c948b",
+        "bgHex": "#080a09",
+        "fgOklch": "oklch(0.611 0.0849 186)",
+        "bgOklch": "oklch(0.1418 0.0042 165.18)",
+        "composited": false,
+        "wcagExact": 5.484598755572605,
+        "wcag": 5.48,
+        "apcaExact": -37.99082678111473,
+        "apcaLc": -38,
+        "requiredWcag": 3,
+        "requiredApca": 45,
+        "pass": true
+      },
+      {
+        "mode": "dark",
+        "kind": "border-advisory",
+        "required": false,
+        "fgToken": "sidebar-border",
+        "bgToken": "sidebar",
+        "fgRaw": "oklch(0.2816 0.0047 174.1)",
+        "bgRaw": "oklch(0.1418 0.0042 165.18)",
+        "fgHex": "#272a29",
+        "bgHex": "#080a09",
+        "fgOklch": "oklch(0.2816 0.0047 174.1)",
+        "bgOklch": "oklch(0.1418 0.0042 165.18)",
+        "composited": false,
+        "wcagExact": 1.3704448781597773,
+        "wcag": 1.37,
+        "apcaExact": 0,
+        "apcaLc": 0,
+        "requiredWcag": 3,
+        "requiredApca": 45,
+        "pass": false
+      },
+      {
+        "mode": "dark",
+        "kind": "ui-graphic",
+        "required": true,
+        "fgToken": "ring",
+        "bgToken": "background",
+        "fgRaw": "oklch(0.5608 0.0865 185.78)",
+        "bgRaw": "oklch(0.0847 0 0)",
+        "fgHex": "#27857c",
+        "bgHex": "#020202",
+        "fgOklch": "oklch(0.5608 0.0865 185.78)",
+        "bgOklch": "oklch(0.0847 0 0)",
+        "composited": false,
+        "wcagExact": 4.6758818445403785,
+        "wcag": 4.68,
+        "apcaExact": -31.199643790479147,
+        "apcaLc": -31.2,
+        "requiredWcag": 3,
+        "requiredApca": 45,
+        "pass": true
+      },
+      {
+        "mode": "dark",
+        "kind": "ui-graphic",
+        "required": true,
+        "fgToken": "chart-1",
+        "bgToken": "background",
+        "fgRaw": "oklch(0.7396 0.1606 38.12)",
+        "bgRaw": "oklch(0.0847 0 0)",
+        "fgHex": "#fe825b",
+        "bgHex": "#020202",
+        "fgOklch": "oklch(0.7396 0.1606 38.12)",
+        "bgOklch": "oklch(0.0847 0 0)",
+        "composited": false,
+        "wcagExact": 8.454293220224367,
+        "wcag": 8.45,
+        "apcaExact": -54.24970715714893,
+        "apcaLc": -54.2,
+        "requiredWcag": 3,
+        "requiredApca": 45,
+        "pass": true
+      },
+      {
+        "mode": "dark",
+        "kind": "ui-graphic",
+        "required": true,
+        "fgToken": "chart-2",
+        "bgToken": "background",
+        "fgRaw": "oklch(0.7407 0.1603 110.55)",
+        "bgRaw": "oklch(0.0847 0 0)",
+        "fgHex": "#b1b30c",
+        "bgHex": "#020202",
+        "fgOklch": "oklch(0.7407 0.1603 110.55)",
+        "bgOklch": "oklch(0.0847 0 0)",
+        "composited": false,
+        "wcagExact": 9.210803261207442,
+        "wcag": 9.21,
+        "apcaExact": -57.91902826769332,
+        "apcaLc": -57.9,
+        "requiredWcag": 3,
+        "requiredApca": 45,
+        "pass": true
+      },
+      {
+        "mode": "dark",
+        "kind": "ui-graphic",
+        "required": true,
+        "fgToken": "chart-3",
+        "bgToken": "background",
+        "fgRaw": "oklch(0.7412 0.1296 186.46)",
+        "bgRaw": "oklch(0.0847 0 0)",
+        "fgHex": "#01c5b8",
+        "bgHex": "#020202",
+        "fgOklch": "oklch(0.7412 0.1296 186.46)",
+        "bgOklch": "oklch(0.0847 0 0)",
+        "composited": false,
+        "wcagExact": 9.563784951242646,
+        "wcag": 9.56,
+        "apcaExact": -60.254586065905535,
+        "apcaLc": -60.3,
+        "requiredWcag": 3,
+        "requiredApca": 45,
+        "pass": true
+      },
+      {
+        "mode": "dark",
+        "kind": "ui-graphic",
+        "required": true,
+        "fgToken": "chart-4",
+        "bgToken": "background",
+        "fgRaw": "oklch(0.7405 0.1366 254.09)",
+        "bgRaw": "oklch(0.0847 0 0)",
+        "fgHex": "#6baeff",
+        "bgHex": "#020202",
+        "fgOklch": "oklch(0.7405 0.1366 254.09)",
+        "bgOklch": "oklch(0.0847 0 0)",
+        "composited": false,
+        "wcagExact": 9.013967409931315,
+        "wcag": 9.01,
+        "apcaExact": -56.90065270891764,
+        "apcaLc": -56.9,
+        "requiredWcag": 3,
+        "requiredApca": 45,
+        "pass": true
+      },
+      {
+        "mode": "dark",
+        "kind": "ui-graphic",
+        "required": true,
+        "fgToken": "chart-5",
+        "bgToken": "background",
+        "fgRaw": "oklch(0.7402 0.16 326.27)",
+        "bgRaw": "oklch(0.0847 0 0)",
+        "fgHex": "#de84e0",
+        "bgHex": "#020202",
+        "fgOklch": "oklch(0.7402 0.16 326.27)",
+        "bgOklch": "oklch(0.0847 0 0)",
+        "composited": false,
+        "wcagExact": 8.381656319710432,
+        "wcag": 8.38,
+        "apcaExact": -53.62302470345626,
+        "apcaLc": -53.6,
+        "requiredWcag": 3,
+        "requiredApca": 45,
+        "pass": true
+      },
+      {
+        "mode": "dark",
+        "kind": "border-advisory",
+        "required": false,
+        "fgToken": "border",
+        "bgToken": "background",
+        "fgRaw": "oklch(0.2264 0 0)",
+        "bgRaw": "oklch(0.0847 0 0)",
+        "fgHex": "#1c1c1c",
+        "bgHex": "#020202",
+        "fgOklch": "oklch(0.2264 0 0)",
+        "bgOklch": "oklch(0.0847 0 0)",
+        "composited": false,
+        "wcagExact": 1.217297806074221,
+        "wcag": 1.22,
+        "apcaExact": 0,
+        "apcaLc": 0,
+        "requiredWcag": 3,
+        "requiredApca": 45,
+        "pass": false
+      },
+      {
+        "mode": "dark",
+        "kind": "border-advisory",
+        "required": false,
+        "fgToken": "input",
+        "bgToken": "background",
+        "fgRaw": "oklch(0.2645 0 0)",
+        "bgRaw": "oklch(0.0847 0 0)",
+        "fgHex": "#252525",
+        "bgHex": "#020202",
+        "fgOklch": "oklch(0.2645 0 0)",
+        "bgOklch": "oklch(0.0847 0 0)",
+        "composited": false,
+        "wcagExact": 1.353639070784872,
+        "wcag": 1.35,
+        "apcaExact": 0,
+        "apcaLc": 0,
+        "requiredWcag": 3,
+        "requiredApca": 45,
+        "pass": false
+      }
+    ],
+    "coverage": {
+      "assessedPairs": {
+        "text": 22,
+        "uiGraphic": 14,
+        "borderAdvisory": 6
+      },
+      "unverifiedPairs": [],
+      "skippedTokens": [],
+      "thresholds": {
+        "textWcag": 4.5,
+        "textApca": 60,
+        "uiGraphicWcag": 3,
+        "uiGraphicApca": 45,
+        "borderWcag": 3,
+        "borderApca": 45
+      },
+      "assumptions": [
+        "sRGB gamut policy: WCAG 2.x ratios are evaluated at full floating-point precision without pre-comparison rounding; colors outside sRGB gamut are marked unverified"
+      ]
+    }
+  }
+}

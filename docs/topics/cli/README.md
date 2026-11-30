@@ -27,7 +27,7 @@ theme-book has four subcommands. `theme` builds themes, `audit` checks existing 
 
 | Command | What it does |
 | --- | --- |
-| `theme` | Builds a reactive `DesignBook` (`light`, and `dark`) from one or more seed colors, a mood, a chart palette generator (`oklch`, `poline`, `rampensau`) and a contrast standard (`wcag-aa`, `wcag-aaa`, `apca`). Emits CSS (`:root` and `.dark` in gamut-safe `oklch()`, or hex with `--hex`), provenance JSON with a reproducible `recipe`, W3C Design Tokens JSON, or an SVG dependency graph. |
+| `theme` | Builds a reactive `DesignBook` (`light`, and `dark`) from one or more seed colors, from a light base or, with `--polarity dark`, a dark one, a mood, a chart palette generator (`oklch`, `poline`, `rampensau`) and a contrast standard (`wcag-aa`, `wcag-aaa`, `apca`). Emits CSS (`:root` and `.dark` in gamut-safe `oklch()`, or hex with `--hex`), provenance JSON with a reproducible `recipe`, W3C Design Tokens JSON, or an SVG dependency graph. |
 | `audit` | Checks a CSS file (`@layer base`, `@supports`, `@media (prefers-color-scheme: dark)`, `:root.dark`, `html.dark`, shadcn's bare HSL triples, `var()` aliases), theme-book JSON or W3C DTCG JSON at full floating-point precision, without rounding before comparing or dropping alpha. `--fix` proposes pair-local repairs verified against the selected standard. |
 | `suggest` | Generates gamut-safe candidate pools and runs design-book selectors (`mostVivid`, `closest`, `furthestFrom`, `leastVivid`, `bestContrastWith`, `minContrastWith`, `colorMix`, `shade`) against a target surface. |
 | `eval` | Runs a TypeScript file (or stdin, with `-`) from any directory with `design-book`, `poline`, `rampensau` and `culori` resolved from `~/.theme-book/node_modules/`, keeping the target repository free of AGPL runtime dependencies. |
@@ -190,7 +190,7 @@ These rules belong to theme-book itself, as distinct from the libraries it build
 | `primary` against `background` | Chosen with `closest(ref("brand.seed-0"), pool(brandSolvableLight\|Dark), { readableOn: background, readableContrast: 4.5 })`. `primary` stays at 4.5:1 or more against `background` even under `wcag-aaa`, since it is a UI fill, not body copy, while `primary-foreground` on `primary` and every status fill (`destructive`, `success`, `warning`, `danger`) meet the full text standard through standard-filtered `DesignBook` scopes. |
 | `secondary` and `accent` | In `shadcn` and `slide-deck`, these stay quiet primary tints on single-seed themes; `--accent` tints from a second hue only when a second `--seed` is given. |
 | `chart-1..5` | Driven by `--generator` and all seeds, mapped to polarity-safe lightness and chroma so every bar clears 3:1 WCAG and APCA `\|Lc\| >= 45`. If a narrow generator arc falls below `0.8 × effectiveChroma` minimum pairwise OKLab distance, evenly spaced synthetic spokes are added and reported in `chartDiagnostics`. |
-| Reproducible recipes | `--format json` exports a versioned `recipe` (`toolVersion`, `designBookVersion`, `rawSeeds`, `preset`, `mood`, `generator`, `standard`, `formatOptions`, `command`, `book`) alongside the full `DesignBook` rule expressions and dependencies. |
+| Reproducible recipes | `--format json` exports a versioned `recipe` (`toolVersion`, `designBookVersion`, `rawSeeds`, `polarity` for a dark base only (a recipe without it reads as light), `preset`, `mood`, `generator`, `standard`, `formatOptions`, `command`, `book`) alongside the full `DesignBook` rule expressions and dependencies. |
 
 _Table 5. Decisions behind the classic moods. Each one is a rule a theme can be checked against, not a palette choice._
 
@@ -233,6 +233,7 @@ Each command takes the options in Table 8, and every command but `eval` also tak
 | `theme`, `suggest` | `--seed <color>` | any CSS color culori reads; repeatable | The palette to build from, primary first. An unreadable color is a usage error (exit `3`). Bare arguments are seeds too. |
 | `theme`, `suggest` | `--mood` | `neutral` (default), `muted`, `vivid`, `editorial`, `high-contrast`; `theme` also takes `corporate` and `freak` | The mood's rules for chroma, contrast and tints. `suggest` refuses `corporate` and `freak` (exit `3`). |
 | `theme`, `suggest` | `--generator` | `oklch` (default), `poline`, `rampensau` | The candidate and chart palette generator. |
+| `theme` | `--polarity` | `light` (default), `dark` | The base polarity: the mode solved from the seeds, with the other derived from it. See [Build from a dark base](../derived-moods/README.md#build-from-a-dark-base). Anything else is a usage error (exit `3`). |
 | `theme` | `--preset` | `shadcn` (default, or the `--book` extension's parent), `semantic`, `slide-deck` | The token set to build. |
 | `theme`, `audit` | `--standard` | `wcag-aa`, `wcag-aaa`, `apca` | The contrast standard. `theme` defaults to `wcag-aaa` under `high-contrast` and `wcag-aa` otherwise; `audit` defaults to `wcag-aa`. |
 | `theme` | `--format` | `css` (default), `json`, `w3-tokens`, `svg` | The rendered theme's format. |

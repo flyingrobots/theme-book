@@ -11,6 +11,13 @@ Versions track the tool's releases.
 
 ## [Unreleased]
 
+### Added
+
+- `--polarity light|dark` on `theme`: the skill says a dark base solves the dark mode from the seeds
+  and derives the light mode, what changes in the derived and the classic moods, to audit both
+  modes, and that the dark-to-light settings are a measured baseline, not evidence that a dark base
+  matches themes designed dark first (flyingrobots/theme-book#50).
+
 ### Changed
 
 - Replaying a theme with a book extension: run the recipe command from the directory the theme

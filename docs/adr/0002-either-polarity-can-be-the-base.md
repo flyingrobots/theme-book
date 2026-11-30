@@ -51,10 +51,10 @@ Table 2 says what changes in each part of the engine.
 | --- | --- | --- |
 | The command | `theme-book theme --seed …` | `theme-book theme --seed … --polarity dark` |
 | Classic moods | The `dark` scope extends `light` | The `light` scope extends `dark`: light is dark's rules solved again against light surfaces |
-| Derived moods' accents | `darkOf`: one move for the whole palette toward `BAND_L`, with the light-to-dark settings, then lifted until it clears the dark floor | `lightOf`: one move for the whole palette toward `BAND_L_LIGHT`, with dark-to-light settings fitted on their own, then darkened until it clears the light floor |
+| Derived moods' accents | `darkOf`: one move for the whole palette toward `BAND_L`, with the light-to-dark settings, then lifted until it clears the dark floor | `lightOf`: one move for the whole palette toward `BAND_L_LIGHT`, with the mood's own setting run backwards (shipped `corporate`'s, which flyingrobots/theme-book#48 measured held out as well as settings fitted for this move alone), then darkened until it clears the light floor |
 | Derived moods' surfaces | The dark page takes the light ink's hue at about OKLCH L 0.24 | A dark-to-light surface rule, fitted on its own; its first candidate is the light page taking the dark ink's hue |
 | Contrast | A floor in each mode | A floor in each mode, unchanged |
-| The recipe | Records `polarity: light` | Records `polarity: dark`, so a replay builds the same theme |
+| The recipe | Writes no `polarity`: a recipe without it reads as light, so a light-based recipe is unchanged | Records `polarity: "dark"`, and its command `--polarity dark`, so a replay builds the same theme |
 
 _Table 2. The engine with either base polarity. Each direction has its own rules, and nothing about contrast changes._
 
@@ -99,7 +99,7 @@ Within each direction the theme-book rule still holds: the whole palette moves b
 
 ## Consequences
 
-The decision adds a parameter that every theme-building path must honour, and a measurement the documentation waits on. `theme` gains `--polarity light|dark`, defaulting to `light`, and its recipe records it. Classic presets gain the reversed scope order, `src/derived.ts` gains `lightOf` with dark-to-light settings and a dark-to-light surface rule, and the benchmark fits and scores each direction on its own, surfaces included. A theme built from one base and rebuilt from the other is not promised to round-trip. Every test that pins a light-based theme stays green, because light remains the default. The derived-moods reference and the skill make claims about a dark base only after the dark-to-light rules are fitted and scored.
+The decision adds a parameter that every theme-building path must honour, and a measurement the documentation waits on. `theme` gains `--polarity light|dark`, defaulting to `light`; a dark-based recipe records `polarity: "dark"`, and a recipe without it reads as light. Classic presets gain the reversed scope order, `src/derived.ts` gains `lightOf` with dark-to-light settings and a dark-to-light surface rule, and the benchmark fits and scores each direction on its own, surfaces included. A theme built from one base and rebuilt from the other is not promised to round-trip. Every test that pins a light-based theme stays green, because light remains the default. The derived-moods reference and the skill make claims about a dark base only after the dark-to-light rules are fitted and scored.
 
 The open questions this decision leaves for the issues that implement it:
 

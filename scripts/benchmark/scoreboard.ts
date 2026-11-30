@@ -1,7 +1,8 @@
 #!/usr/bin/env bun
 /**
  * The famous-themes scoreboard: give theme-book one side of a famous theme, compare the side it
- * generates with the official other side. Writes an interactive page (three views of the fourth
+ * generates with the official other side. The dark sides are shown twice: built from a light base
+ * and from a dark base (`--polarity dark`). Writes an interactive page (three views of the fourth
  * chart) and a static SVG of the "both moves" view for the README.
  * Also writes the README's Tokyo Night comparison as four transparent, text-free images.
  * `bun scripts/benchmark/scoreboard.ts` -> docs/topics/derived-moods/scoreboard.{html,svg} and tokyo-night-{input,ours,official,moves}.svg

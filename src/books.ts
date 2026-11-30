@@ -36,7 +36,8 @@ import {
 
 import { existsSync, readFileSync } from "node:fs";
 import { ExtensionError, RULES, recipeBookPath, type BookExtension } from "./extension";
-import { DERIVED_VARIANT, derivedShadcnRules, readPalette, type DerivedMood } from "./derived";
+import { DERIVED_VARIANT, derivedShadcnRules, readPalette, type DerivedMood, type Polarity } from "./derived";
+export type { Polarity } from "./derived";
 const isDerived = (m: Mood): m is DerivedMood => m in DERIVED_VARIANT;
 import { resolve } from "node:path";
 import pkgJson from "../package.json";
@@ -71,6 +72,8 @@ export const PRESET_RULES_VERSION: Record<ThemePreset, string> = {
 
 export interface ThemeBuildOptions {
   seeds: string[];
+  /** The base polarity: its mode is solved from the seeds and the other derived from it. Light when omitted. */
+  polarity?: Polarity;
   preset: ThemePreset;
   mood: Mood;
   generator: GeneratorKind;
@@ -85,6 +88,11 @@ export interface ThemeRecipe {
   toolVersion: string;
   designBookVersion: string;
   rawSeeds: string[];
+  /**
+   * The base polarity, written only for a dark base: a recipe without it reads as light, so a
+   * light-based recipe is exactly what it was before `--polarity` existed.
+   */
+  polarity?: "dark";
   preset: ThemePreset;
   mood: Mood;
   generator: GeneratorKind;
@@ -192,6 +200,7 @@ function describeInspection(book: DesignBook, key: string): TokenProvenance {
 
 function buildRecipeCommand(opts: {
   rawSeeds: string[];
+  polarity: Polarity;
   preset: ThemePreset;
   mood: Mood;
   generator: GeneratorKind;
@@ -208,6 +217,8 @@ function buildRecipeCommand(opts: {
   parts.push(`--mood ${opts.mood}`);
   parts.push(`--generator ${opts.generator}`);
   parts.push(`--standard ${opts.standard}`);
+  // Light is the default and is left out, so a light-based command is the one earlier versions wrote.
+  if (opts.polarity === "dark") parts.push("--polarity dark");
   if (opts.hex) parts.push("--hex");
   if (opts.native) parts.push("--native");
   // The hash first, so a replay refuses a rewritten extension before running any of it.
@@ -512,9 +523,18 @@ export function buildThemeBook(opts: ThemeBuildOptions): BuiltTheme {
     }
   }
 
-  const light = book.addScope("light");
-  // Derived moods set both modes from the palettes, so dark is light's sibling, not its child.
-  const dark = book.addScope("dark", isDerived(opts.mood) ? {} : { extends: "light" });
+  const polarity: Polarity = opts.polarity ?? "light";
+  // Derived moods set both modes from the palettes, so the two are siblings. In the classic moods
+  // the derived mode's scope extends the base mode's: dark extends light, or light extends dark.
+  let light: ReturnType<DesignBook["addScope"]>;
+  let dark: ReturnType<DesignBook["addScope"]>;
+  if (!isDerived(opts.mood) && polarity === "dark") {
+    dark = book.addScope("dark");
+    light = book.addScope("light", { extends: "dark" });
+  } else {
+    light = book.addScope("light");
+    dark = book.addScope("dark", isDerived(opts.mood) ? {} : { extends: "light" });
+  }
 
   // Primary fill vs background stays at >= 4.5:1 (even under AAA, because primary is a fill,
   // not body copy — while primary-foreground on primary enforces the full active standard
@@ -528,7 +548,7 @@ export function buildThemeBook(opts: ThemeBuildOptions): BuiltTheme {
   let freakSynthetic: string[] | undefined;
   if (isDerived(opts.mood)) {
     keys = presetKeys(opts.preset);
-    derivedShadcnRules(book, light, dark, pools.seedHexes, opts.mood);
+    derivedShadcnRules(book, light, dark, pools.seedHexes, opts.mood, polarity);
     freakSynthetic = [];
   } else if (opts.preset === "semantic") {
     keys = [
@@ -871,6 +891,7 @@ export function buildThemeBook(opts: ThemeBuildOptions): BuiltTheme {
     toolVersion: pkgJson.version,
     designBookVersion: DESIGN_BOOK_VERSION,
     rawSeeds: pools.rawSeeds,
+    ...(polarity === "dark" ? { polarity } : {}),
     preset: opts.preset,
     mood: opts.mood,
     generator: opts.generator,
@@ -881,6 +902,7 @@ export function buildThemeBook(opts: ThemeBuildOptions): BuiltTheme {
     },
     command: buildRecipeCommand({
       rawSeeds: pools.rawSeeds,
+      polarity,
       preset: opts.preset,
       mood: opts.mood,
       generator: opts.generator,
