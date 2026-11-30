@@ -104,11 +104,11 @@ Exit codes:
 Draws a theme as an interface (a mock release dialog with buttons, an input with its focus ring and a five-bar chart), light and dark panels side by side, as a deterministic SVG. Use it to check a theme by eye after building or auditing it: write the SVG, open it with your image viewer, and look before you report the theme done.
 
 ```bash
-theme-book specimen --seed "#2563eb" --mood editorial --out preview.svg
-theme-book specimen path/to/tokens.css --out preview.svg
+theme-book specimen --seed "#2563eb" --mood editorial --out specimen.svg
+theme-book specimen path/to/tokens.css --out specimen.svg
 ```
 
-From `--seed` it builds as `theme` does (`--preset`, `--mood`, `--generator`, `--standard`); from one CSS or JSON token file it draws the file's colors. Tokens the file lacks are drawn from the nearest one it has (`surface` for `background`, `ink` for `foreground`, `accent` for `primary`), or as a dashed outline for a missing `destructive` or `chart-N`; the result line (`theme-book.specimen.result`) lists each in `substitutions`. A file with only `:root` draws one panel. The pills show each mode's audit, but `specimen` exits `0` whatever they say: gate with `audit`.
+From `--seed` it builds as `theme` does (`--preset`, `--mood`, `--generator`, `--standard`); from one CSS or JSON token file it draws the file's colors. Tokens the file lacks are drawn from the nearest one it has (`surface` for `background`, `ink` for `foreground`, `accent` for `primary`), or as an unfilled dashed frame for a missing `destructive` or `chart-N`; the result line (`theme-book.specimen.result`) lists each in `substitutions`. Translucent colors are composited as the audit composites them. A file with only `:root` draws one panel. Each pill shows its own mode's audit; a failure in a mode that is not drawn shows only in the result's `audit.status`. The pills never set the exit status: `specimen` exits `0` whatever they say, so gate with `audit`.
 
 ### 4. Suggest Companion Colors (`theme-book suggest`)
 

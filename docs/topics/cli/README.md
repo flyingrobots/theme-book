@@ -105,9 +105,9 @@ _Listing 3. Common `audit` runs (illustrative: `path/to/tokens.css` and `path/to
 `specimen` draws a theme as an interface, so a person or an agent can look at it. It takes seeds, as `theme` does, or one token file, as `audit` does.
 
 ```bash
-theme-book specimen --seed "#2563eb" --mood editorial --out preview.svg
+theme-book specimen --seed "#2563eb" --mood editorial --out specimen.svg
 theme-book specimen --seed "#2563eb" --preset semantic --human > semantic.svg
-theme-book specimen path/to/tokens.css --standard wcag-aaa --out preview.svg
+theme-book specimen path/to/tokens.css --standard wcag-aaa --out specimen.svg
 ```
 
 _Listing 4. Common `specimen` runs (the last is illustrative: `path/to/tokens.css` stands for your own file). With `--human` the SVG alone goes to stdout; without it, the SVG is the result line's `text`._
@@ -116,9 +116,11 @@ _Listing 4. Common `specimen` runs (the last is illustrative: `path/to/tokens.cs
 
 _Figure 1. `theme-book specimen --seed "#2563eb" --mood editorial`. This is the golden the test suite compares the command's output with, so it is the command's current output._
 
-The specimen draws shadcn's tokens. A token file that names them differently is drawn from the nearest token it has, and the result line lists each stand-in in `substitutions`: the `semantic` vocabulary's `surface` stands in for `background`, `ink` for `foreground`, `accent` for `primary` and `focus` for `ring`; a missing `card` or `muted` falls back toward the page, and a missing ink toward `foreground`. Only a mode with a page (`background` or `surface`) and an ink (`foreground` or `ink`) is drawn, so a file with only `:root` draws one light panel; a file with neither in any mode is a usage error. A missing `destructive` (and `danger`) or `chart-N` is drawn as a dashed outline with `from: null`, rather than in an invented color. A translucent token is composited over the mode's page, as the audit composites it, and a color outside sRGB is reduced in chroma until it fits, which is how a browser shows it.
+The specimen draws shadcn's tokens. A token file that names them differently is drawn from the nearest token it has, and the result line lists each such substitution in `substitutions`: the `semantic` vocabulary's `surface` is drawn for `background`, `ink` for `foreground`, `accent` for `primary` and `focus` for `ring`; a missing `card` or `muted` is drawn from a surface nearer the page, and a missing ink from `foreground`. Only a mode with a page (`background` or `surface`) and an ink (`foreground` or `ink`) is drawn, so a file with only `:root` draws one light panel; a file with neither in any mode is a usage error. A missing `destructive` (and `danger`) or `chart-N` is drawn as an unfilled dashed frame with `from: null`, rather than in an invented color. A color outside sRGB is reduced in chroma until it fits, which is how a browser shows it.
 
-Each pill reports that mode's required pairs: `✓ n/n <standard>` when all pass, `Audit fail` when one fails, and `Audit incomplete` when one could not be measured. A file is audited at `--standard` (default `wcag-aa`); a built theme at its own standard. The audit never sets the exit status: a successful `specimen` exits `0` whatever the pills say, and `audit` is the command that gates. The output is deterministic: the same arguments give the same bytes.
+Translucent colors are composited as the audit composites them, so the picture shows the pair the pill reports: a translucent surface (`card`, `muted`, a button, a bar) and an edge (`border`, `ring`) over the mode's page, and a translucent ink over the surface it is drawn on. The page itself is drawn opaque.
+
+Each pill reports its own mode: `Audit fail` when one of that mode's required pairs fails; `Audit incomplete` when one could not be measured, the mode has none, or a color token was skipped inside an unsupported conditional rule, which the audit places in no mode; otherwise `✓ n/n <standard>`. A mode that is not drawn has no pill, so a pair that fails only there (possible in a JSON file whose dark mode has no page) shows in the result line's `audit.status`, not in a pill. A file is audited at `--standard` (default `wcag-aa`); a built theme at its own standard. The pills never set the exit status: a successful `specimen` exits `0` whatever they say, and `audit` is the command that gates. The output is deterministic: the same arguments give the same bytes.
 
 ### Suggest companion colors
 

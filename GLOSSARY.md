@@ -145,6 +145,16 @@ A file a command reads: a stylesheet, a token map, a role file or a book extensi
 _Avoid_: Input (in prose only, where it is fine), from, origin
 
 
+### Showing themes
+
+**Specimen**:
+A picture of a theme as an interface, one panel per mode, each showing that mode's audit status, drawn by `theme-book specimen`.
+_Avoid_: Preview, mockup, screenshot
+
+**Substitution**:
+A token a specimen draws in place of a shadcn token the stylesheet lacks, such as `surface` for `background`, or none, when the element is drawn as an unfilled dashed frame.
+_Avoid_: Stand-in, fallback, alias
+
 ### The theme model
 
 **Theme model**:
