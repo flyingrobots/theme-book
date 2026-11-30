@@ -10,6 +10,7 @@ import { wcagRatioExactCss as wcagRatio } from "../src/audit";
 import { buildThemeBook, type Polarity } from "../src/books";
 import { DERIVED_SETTINGS, accentMove } from "../src/derived";
 import { gamutSafeOklch, parseToOklch, toSafeHex } from "../src/palette";
+import { differenceEuclidean } from "culori";
 import { FAMOUS_THEMES } from "../scripts/benchmark/famous-themes";
 import { seedsOf } from "../scripts/benchmark/famous-goldens";
 
@@ -20,6 +21,7 @@ const TOKYO = FAMOUS_THEMES.find((p) => p.name === "Tokyo")!;
 
 const derived = (seeds: string[], polarity?: Polarity, mood: "corporate" | "freak" = "corporate") =>
   buildThemeBook({ seeds, preset: "shadcn", mood, generator: "oklch", ...(polarity ? { polarity } : {}) });
+const oklab = differenceEuclidean("oklab");
 const hueGap = (a = 0, b = 0) => Math.abs(((a - b + 540) % 360) - 180);
 
 /** The derived moods' floor for a fill on a mode's pages: 3:1 on each page, and black or white text at 4.5:1. */
@@ -117,6 +119,20 @@ describe("derived moods from a dark base", () => {
       clearsTheFloor: clearsFill(t.light.primary!.hex, pages),
       lighterFails: clearsFill(lighter, pages),
     }).toEqual({ audit: "pass", movedClears: false, hueKept: true, darkerThanTheMove: true, clearsTheFloor: true, lighterFails: false });
+  });
+
+  test("a dark palette of pale accents of one hue keeps its dark-based chart bars apart in both modes", () => {
+    // Codex on flyingrobots/theme-book#74: five pale greens (OKLCH L 0.88 to 0.92) once had their dark bars
+    // spaced upward into the 0.97 cap, collapsing three to one colour. Oracle: OKLab distance (culori),
+    // against the 0.05 lightness step the chart rules space bars by; 0.045 allows for gamut rounding.
+    const t = derived(["#bce3c3", "#c0e7c6", "#c3eac9", "#c6edcd", "#c9f1d0"], "dark");
+    const closest = (m: "light" | "dark") => {
+      const bars = [1, 2, 3, 4, 5].map((i) => t[m][`chart-${i}`]!.hex);
+      let min = Infinity;
+      for (let i = 0; i < bars.length; i++) for (let j = i + 1; j < bars.length; j++) min = Math.min(min, oklab(bars[i]!, bars[j]!));
+      return min;
+    };
+    expect({ audit: t.audit.status, dark: closest("dark") >= 0.045, light: closest("light") >= 0.045 }).toEqual({ audit: "pass", dark: true, light: true });
   });
 
   test("a light base is unchanged by the new code: no polarity and polarity light build the same theme", () => {
