@@ -7,7 +7,7 @@
  * overlap and every element stays inside its container. The README's figure (`scripts/specimen.ts`)
  * and `theme-book specimen` both draw through this module.
  */
-import { converter, parse } from "culori";
+import { formatHex, parse } from "culori";
 import { normalizeCssColorInput, type AuditReport, type TokenMapWithMeta } from "./audit";
 import type { BuiltTheme } from "./books";
 import { toSafeHex } from "./palette";
@@ -175,13 +175,22 @@ export interface Substitution {
   from: string | null;
 }
 
+/**
+ * A token's colour as written: its opaque sRGB hex and its alpha. It is composited only when drawn,
+ * over whatever the element sits on, as the audit composites an ink over the surface of its pair.
+ */
+export interface Colour {
+  hex: string;
+  alpha: number;
+}
+
 /** One panel: a mode's colours, its text, and what was drawn in place of a missing token. */
 export interface Panel {
   polarity: Polarity;
-  /** Each drawn token's hex, or null when nothing could stand in for it. */
-  colours: Record<DrawnToken, string | null>;
+  /** Each drawn token's colour, or null when nothing could stand in for it. */
+  colours: Record<DrawnToken, Colour | null>;
   /** The ink on the destructive button: the theme's own, or null for shadcn's white. */
-  destructiveInk: string | null;
+  destructiveInk: Colour | null;
   /** The name each drawn token was read from, for the token footer. */
   sources: Record<DrawnToken, string | null>;
   text: PanelText;
@@ -192,8 +201,8 @@ export interface Panel {
  * Picks each drawn token's colour from a mode's hex colours, falling back along `DRAWN_FROM`.
  * Returns undefined when the mode has no page or no ink.
  */
-function drawMode(polarity: Polarity, hex: Record<string, string>): Pick<Panel, "colours" | "sources" | "substitutions" | "destructiveInk"> | undefined {
-  const colours = {} as Record<DrawnToken, string | null>;
+function drawMode(polarity: Polarity, hex: Record<string, Colour>): Pick<Panel, "colours" | "sources" | "substitutions" | "destructiveInk"> | undefined {
+  const colours = {} as Record<DrawnToken, Colour | null>;
   const sources = {} as Record<DrawnToken, string | null>;
   const substitutions: Substitution[] = [];
   for (const token of DRAWN_TOKENS) {
@@ -207,12 +216,27 @@ function drawMode(polarity: Polarity, hex: Record<string, string>): Pick<Panel, 
   return { colours, sources, substitutions, destructiveInk };
 }
 
-/** The audit pill's text for one mode: every required pair passes, one fails, or one could not be measured. */
-function auditPill(report: AuditReport, polarity: Polarity): string {
-  const required = report.pairs.filter((p) => p.mode === polarity && p.required);
-  if (required.some((p) => !p.pass)) return "Audit fail";
-  if (report.coverage.unverifiedPairs.some((p) => p.mode === polarity && p.required)) return "Audit incomplete";
-  return `✓ ${required.length}/${required.length} ${report.standard}`;
+/**
+ * Each mode's audit pill: `Audit fail` when one of its required pairs fails; `Audit incomplete`
+ * when one could not be measured, it has none, or a colour token was skipped that the audit cannot
+ * place in a mode (or placed in this one); otherwise `✓ n/n <standard>`. The pills never claim
+ * more than the report: when its status is not `pass` and no pill says why, every pill takes it.
+ */
+function auditPills(report: AuditReport, modes: readonly Polarity[]): Record<Polarity, string> {
+  const pills = {} as Record<Polarity, string>;
+  for (const mode of modes) {
+    const required = report.pairs.filter((p) => p.mode === mode && p.required);
+    const unmeasured =
+      required.length === 0 ||
+      report.coverage.unverifiedPairs.some((p) => p.mode === mode && p.required) ||
+      report.coverage.skippedTokens.some((t) => t.reason === "unsupported-conditional-at-rule" && (t.mode === "unknown" || t.mode === mode));
+    pills[mode] = required.some((p) => !p.pass) ? "Audit fail" : unmeasured ? "Audit incomplete" : `✓ ${required.length}/${required.length} ${report.standard}`;
+  }
+  const said = report.status === "fail" ? "Audit fail" : report.status === "incomplete" ? "Audit incomplete" : undefined;
+  if (said !== undefined && !modes.some((m) => pills[m] === said)) {
+    for (const mode of modes) if (pills[mode]!.startsWith("✓")) pills[mode] = said;
+  }
+  return pills;
 }
 
 /**
@@ -223,16 +247,17 @@ function tokenFooter(panel: Pick<Panel, "colours" | "sources">): string {
   const named = new Map<string, string>();
   for (const t of ["primary", "accent", "ring"] as const) {
     const name = panel.sources[t] ?? t;
-    if (!named.has(name)) named.set(name, panel.colours[t] ?? "none");
+    if (!named.has(name)) named.set(name, panel.colours[t]?.hex ?? "none");
   }
   return [...named].map(([name, hex]) => `${name}=${hex}`).join(" · ");
 }
 
 /** The two panels of a theme theme-book built. */
 export function builtThemePanels(theme: BuiltTheme, label: { name: string; subtitle: string }): Panel[] {
+  const pills = auditPills(theme.audit, ["light", "dark"]);
   return (["light", "dark"] as const).map((polarity) => {
     const tokens = theme[polarity];
-    const hex = Object.fromEntries(Object.entries(tokens).map(([k, v]) => [k, v.hex]));
+    const hex = Object.fromEntries(Object.entries(tokens).map(([k, v]) => [k, { hex: v.hex, alpha: 1 }]));
     const drawn = drawMode(polarity, hex);
     if (drawn === undefined) throw new Error(`the ${theme.preset} preset built a ${polarity} mode with no page or no ink`);
     const charts = drawn.substitutions.filter((s) => s.token.startsWith("chart-")).length;
@@ -242,7 +267,7 @@ export function builtThemePanels(theme: BuiltTheme, label: { name: string; subti
       text: {
         title: `${fit(label.name, MAX_TITLE - 8)} · ${polarity === "light" ? "Light" : "Dark"}`,
         subtitle: fit(label.subtitle, MAX_SUBTITLE),
-        audit: auditPill(theme.audit, polarity),
+        audit: pills[polarity],
         seed: fit(`theme-book --seed ${theme.rawSeeds[0]!}`, MAX_COMMAND),
         tokens: tokenFooter(drawn),
         chartTitle:
@@ -254,35 +279,41 @@ export function builtThemePanels(theme: BuiltTheme, label: { name: string; subti
   });
 }
 
-const toRgb = converter("rgb");
-
 /**
- * A token's raw CSS colour as the hex the specimen draws, or undefined when it is no colour. A
- * translucent colour is composited over `under` (the mode's page), as the audit composites it; a
- * colour outside sRGB is gamut-mapped by chroma, as a browser shows a clipped colour.
+ * A token's raw CSS colour as the specimen holds it, or undefined when it is no colour. A colour
+ * outside sRGB is gamut-mapped by chroma, as a browser shows a clipped colour; its alpha is kept
+ * apart, for `paint` to composite over whatever the element is drawn on.
  */
-function drawableHex(raw: string, under: string | undefined): string | undefined {
+function drawableColour(raw: string): Colour | undefined {
   if (raw.startsWith("__ERR__:")) return undefined;
-  const parsed = parse(normalizeCssColorInput(raw));
+  const normalized = normalizeCssColorInput(raw);
+  const parsed = parse(normalized);
   if (parsed === undefined) return undefined;
-  const alpha = parsed.alpha ?? 1;
-  if (alpha >= 1 || under === undefined) return toSafeHex(normalizeCssColorInput(raw));
-  const fg = toRgb(parsed);
-  const bg = toRgb(parse(under)!);
-  const mix = (f: number, b: number) => Math.max(0, Math.min(1, f * alpha + b * (1 - alpha)));
-  return toSafeHex(converter("oklch")({ mode: "rgb", r: mix(fg.r, bg.r), g: mix(fg.g, bg.g), b: mix(fg.b, bg.b) }));
+  return { hex: toSafeHex(normalized), alpha: Math.max(0, Math.min(1, parsed.alpha ?? 1)) };
 }
 
-/** A mode's tokens as the hex colours the specimen draws: the page first, so translucent tokens composite over it. */
-function modeHex(raw: Record<string, string>): Record<string, string> {
-  const pageRaw = raw.background ?? raw.surface;
-  const page = pageRaw === undefined ? undefined : drawableHex(pageRaw, undefined);
-  const out: Record<string, string> = {};
+/** A mode's tokens as the colours the specimen draws. */
+function modeHex(raw: Record<string, string>): Record<string, Colour> {
+  const out: Record<string, Colour> = {};
   for (const [token, value] of Object.entries(raw)) {
-    const hex = drawableHex(value, page);
-    if (hex !== undefined) out[token] = hex;
+    const colour = drawableColour(value);
+    if (colour !== undefined) out[token] = colour;
   }
   return out;
+}
+
+/**
+ * The hex an element shows: its colour composited in sRGB over `under`, the hex it is drawn on, as
+ * the audit composites an ink over the surface of its pair. An opaque colour is its own hex.
+ */
+function paint(colour: Colour, under: string): string {
+  if (colour.alpha >= 1) return colour.hex;
+  const fg = parse(colour.hex)!;
+  const bg = parse(under)!;
+  const a = colour.alpha;
+  const mix = (f: number, b: number) => f * a + b * (1 - a);
+  if (fg.mode !== "rgb" || bg.mode !== "rgb") throw new Error(`expected hex colours, got ${colour.hex} over ${under}`);
+  return formatHex({ mode: "rgb", r: mix(fg.r, bg.r), g: mix(fg.g, bg.g), b: mix(fg.b, bg.b) }).toLowerCase();
 }
 
 /** The modes of a token file that have a page and an ink to draw, light first. */
@@ -295,7 +326,9 @@ export function drawableModes(parsed: TokenMapWithMeta): Polarity[] {
  * one. `name` is the file's name as the reader should see it.
  */
 export function tokenFilePanels(parsed: TokenMapWithMeta, report: AuditReport, name: string): Panel[] {
-  return drawableModes(parsed).map((polarity) => {
+  const modes = drawableModes(parsed);
+  const pills = auditPills(report, modes);
+  return modes.map((polarity) => {
     const hex = modeHex(parsed[polarity]);
     const drawn = drawMode(polarity, hex)!;
     const charts = drawn.substitutions.filter((s) => s.token.startsWith("chart-")).length;
@@ -307,7 +340,7 @@ export function tokenFilePanels(parsed: TokenMapWithMeta, report: AuditReport, n
       text: {
         title: `${stem} · ${label}`,
         subtitle: fit(`${Object.keys(hex).length} colour tokens · ${drawn.substitutions.length} drawn from another token`, MAX_SUBTITLE),
-        audit: auditPill(report, polarity),
+        audit: pills[polarity],
         seed: fit(`theme-book specimen ${name}`, MAX_COMMAND),
         tokens: tokenFooter(drawn),
         chartTitle: charts === 0 ? "Chart series (chart-1..5)" : `Chart series (${5 - charts} of 5 chart-* tokens)`,
@@ -317,94 +350,106 @@ export function tokenFilePanels(parsed: TokenMapWithMeta, report: AuditReport, n
 }
 
 /** The attributes of an element drawn for a token the theme lacks: an outline in the edge colour. */
-function outline(panel: Panel): string {
-  return `fill="none" stroke="${panel.colours.border!}" stroke-width="1" stroke-dasharray="4 3"`;
+function outline(edge: string): string {
+  return `fill="none" stroke="${edge}" stroke-width="1" stroke-dasharray="4 3"`;
 }
 
 function renderPanel(panel: Panel, x: number, y: number): string {
   const { w, h } = SPECIMEN_PANEL;
   const { polarity, text } = panel;
-  // Every token but destructive and chart-N falls back to the page or its ink, so it is never null.
-  const c = (key: DrawnToken) => panel.colours[key]!;
+  // Each element is painted over what it is drawn on. Every token but destructive and chart-N falls
+  // back to the page or its ink, so it is never null. The page is the bottom layer: its own alpha
+  // has nothing to composite over and is not drawn.
+  const on = (key: DrawnToken, under: string) => paint(panel.colours[key]!, under);
+  const page = panel.colours.background!.hex;
+  const card = on("card", page);
+  const muted = on("muted", page);
+  const field = on("background", card);
+  const primary = on("primary", card);
+  const secondary = on("secondary", card);
+  const accent = on("accent", card);
   const box = Object.fromEntries(panelLayout(w, h, text).map((b) => [b.id, b]));
   const r = (id: string) => box[id]!;
   const cx = (id: string) => r(id).x + r(id).w / 2;
   const cy = (id: string) => r(id).y + r(id).h / 2 + 4;
-  const destructive = panel.colours.destructive;
 
   return `
   <g transform="translate(${x}, ${y})">
     <!-- Panel background -->
-    <rect x="0" y="0" width="${w}" height="${h}" rx="14" fill="${c("background")}" stroke="${c("border")}" stroke-width="1.5"/>
+    <rect x="0" y="0" width="${w}" height="${h}" rx="14" fill="${page}" stroke="${on("border", page)}" stroke-width="1.5"/>
 
     <!-- Top header row -->
-    <text x="${r("title").x}" y="${r("title").baseline}" font-size="16" font-weight="700" fill="${c("foreground")}">${esc(text.title)}</text>
-    <text x="${r("subtitle").x}" y="${r("subtitle").baseline}" font-size="11.5" fill="${c("muted-foreground")}">${esc(text.subtitle)}</text>
+    <text x="${r("title").x}" y="${r("title").baseline}" font-size="16" font-weight="700" fill="${on("foreground", page)}">${esc(text.title)}</text>
+    <text x="${r("subtitle").x}" y="${r("subtitle").baseline}" font-size="11.5" fill="${on("muted-foreground", page)}">${esc(text.subtitle)}</text>
 
     <!-- Audit pill -->
-    <rect x="${r("audit-pill").x}" y="${r("audit-pill").y}" width="${r("audit-pill").w}" height="${r("audit-pill").h}" rx="12" fill="${c("muted")}" stroke="${c("border")}" stroke-width="1"/>
-    <text x="${cx("audit-pill")}" y="${cy("audit-pill")}" text-anchor="middle" font-size="11" font-weight="600" fill="${c("muted-foreground")}">${esc(text.audit)}</text>
+    <rect x="${r("audit-pill").x}" y="${r("audit-pill").y}" width="${r("audit-pill").w}" height="${r("audit-pill").h}" rx="12" fill="${muted}" stroke="${on("border", muted)}" stroke-width="1"/>
+    <text x="${cx("audit-pill")}" y="${cy("audit-pill")}" text-anchor="middle" font-size="11" font-weight="600" fill="${on("muted-foreground", muted)}">${esc(text.audit)}</text>
 
     <!-- Nested Card -->
-    <rect x="${r("card").x}" y="${r("card").y}" width="${r("card").w}" height="${r("card").h}" rx="10" fill="${c("card")}" stroke="${c("border")}" stroke-width="1"/>
-    <text x="${r("card-title").x}" y="${r("card-title").baseline}" font-size="13.5" font-weight="600" fill="${c("card-foreground")}">${esc(r("card-title").text!)}</text>
-    <text x="${r("card-body").x}" y="${r("card-body").baseline}" font-size="11.5" fill="${c("muted-foreground")}">${esc(r("card-body").text!)}</text>
+    <rect x="${r("card").x}" y="${r("card").y}" width="${r("card").w}" height="${r("card").h}" rx="10" fill="${card}" stroke="${on("border", card)}" stroke-width="1"/>
+    <text x="${r("card-title").x}" y="${r("card-title").baseline}" font-size="13.5" font-weight="600" fill="${on("card-foreground", card)}">${esc(r("card-title").text!)}</text>
+    <text x="${r("card-body").x}" y="${r("card-body").baseline}" font-size="11.5" fill="${on("muted-foreground", card)}">${esc(r("card-body").text!)}</text>
 
     <!-- Input with focus ring -->
-    <rect x="${r("input").x}" y="${r("input").y}" width="${r("input").w}" height="${r("input").h}" rx="6" fill="${c("background")}" stroke="${c("ring")}" stroke-width="2"/>
-    <text x="${r("input").x + 12}" y="${cy("input")}" font-size="11.5" fill="${c("foreground")}">${esc(text.seed)}</text>
+    <rect x="${r("input").x}" y="${r("input").y}" width="${r("input").w}" height="${r("input").h}" rx="6" fill="${field}" stroke="${on("ring", field)}" stroke-width="2"/>
+    <text x="${r("input").x + 12}" y="${cy("input")}" font-size="11.5" fill="${on("foreground", field)}">${esc(text.seed)}</text>
 
     <!-- Accent hover badge beside input -->
-    <rect x="${r("accent").x}" y="${r("accent").y}" width="${r("accent").w}" height="${r("accent").h}" rx="6" fill="${c("accent")}" stroke="${c("border")}" stroke-width="1"/>
-    <text x="${cx("accent")}" y="${cy("accent")}" text-anchor="middle" font-size="11.5" font-weight="500" fill="${c("accent-foreground")}">Draft</text>
+    <rect x="${r("accent").x}" y="${r("accent").y}" width="${r("accent").w}" height="${r("accent").h}" rx="6" fill="${accent}" stroke="${on("border", accent)}" stroke-width="1"/>
+    <text x="${cx("accent")}" y="${cy("accent")}" text-anchor="middle" font-size="11.5" font-weight="500" fill="${on("accent-foreground", accent)}">Draft</text>
 
     <!-- Primary + Secondary Buttons -->
-    <rect x="${r("primary").x}" y="${r("primary").y}" width="${r("primary").w}" height="${r("primary").h}" rx="6" fill="${c("primary")}"/>
-    <text x="${cx("primary")}" y="${cy("primary")}" text-anchor="middle" font-size="12" font-weight="600" fill="${c("primary-foreground")}">Publish</text>
+    <rect x="${r("primary").x}" y="${r("primary").y}" width="${r("primary").w}" height="${r("primary").h}" rx="6" fill="${primary}"/>
+    <text x="${cx("primary")}" y="${cy("primary")}" text-anchor="middle" font-size="12" font-weight="600" fill="${on("primary-foreground", primary)}">Publish</text>
 
-    <rect x="${r("secondary").x}" y="${r("secondary").y}" width="${r("secondary").w}" height="${r("secondary").h}" rx="6" fill="${c("secondary")}" stroke="${c("border")}" stroke-width="1"/>
-    <text x="${cx("secondary")}" y="${cy("secondary")}" text-anchor="middle" font-size="12" font-weight="500" fill="${c("secondary-foreground")}">Preview</text>
-${destructiveButton(panel, r("destructive"), cx("destructive"), cy("destructive"), destructive, polarity)}
+    <rect x="${r("secondary").x}" y="${r("secondary").y}" width="${r("secondary").w}" height="${r("secondary").h}" rx="6" fill="${secondary}" stroke="${on("border", secondary)}" stroke-width="1"/>
+    <text x="${cx("secondary")}" y="${cy("secondary")}" text-anchor="middle" font-size="12" font-weight="500" fill="${on("secondary-foreground", secondary)}">Preview</text>
+${destructiveButton(panel, r("destructive"), cx("destructive"), cy("destructive"), card, polarity)}
     <!-- Inline token footer inside card -->
-    <text x="${r("tokens").x}" y="${r("tokens").baseline}" font-size="10.5" font-family="${MONO}" fill="${c("muted-foreground")}">${esc(text.tokens)}</text>
+    <text x="${r("tokens").x}" y="${r("tokens").baseline}" font-size="10.5" font-family="${MONO}" fill="${on("muted-foreground", card)}">${esc(text.tokens)}</text>
 
     <!-- 5-Bar Chart (chart-1..5) -->
-    <text x="${r("chart-title").x}" y="${r("chart-title").baseline}" font-size="11.5" font-weight="600" fill="${c("foreground")}">${esc(text.chartTitle)}</text>
-    <line x1="${r("chart").x}" y1="${AXIS_Y}" x2="${r("chart").x + r("chart").w}" y2="${AXIS_Y}" stroke="${c("border")}" stroke-width="1"/>
+    <text x="${r("chart-title").x}" y="${r("chart-title").baseline}" font-size="11.5" font-weight="600" fill="${on("foreground", page)}">${esc(text.chartTitle)}</text>
+    <line x1="${r("chart").x}" y1="${AXIS_Y}" x2="${r("chart").x + r("chart").w}" y2="${AXIS_Y}" stroke="${on("border", page)}" stroke-width="1"/>
     ${BAR_HEIGHTS.map((_, idx) => {
       const bar = r(`bar-${idx + 1}`);
       const label = r(`bar-label-${idx + 1}`);
       const fill = panel.colours[CHART_TOKENS[idx]!];
       return `
-    <rect x="${bar.x}" y="${bar.y}" width="${bar.w}" height="${bar.h}" rx="5" ${fill === null ? outline(panel) : `fill="${fill}"`}/>
-    <text x="${label.x + label.w / 2}" y="${label.baseline}" text-anchor="middle" font-size="10" font-family="${MONO}" fill="${c("muted-foreground")}">${esc(label.text!)}</text>`;
+    <rect x="${bar.x}" y="${bar.y}" width="${bar.w}" height="${bar.h}" rx="5" ${fill === null ? outline(on("border", page)) : `fill="${paint(fill, page)}"`}/>
+    <text x="${label.x + label.w / 2}" y="${label.baseline}" text-anchor="middle" font-size="10" font-family="${MONO}" fill="${on("muted-foreground", page)}">${esc(label.text!)}</text>`;
     }).join("")}
   </g>`;
 }
 
-function destructiveButton(panel: Panel, b: LayoutBox, cx: number, cy: number, fill: string | null, polarity: Polarity): string {
+/** The destructive button, drawn on the card (`card` is the card's painted hex). */
+function destructiveButton(panel: Panel, b: LayoutBox, cx: number, cy: number, card: string, polarity: Polarity): string {
   const rect = `x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="6"`;
   const label = (ink: string) => `<text x="${cx}" y="${cy}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${ink}">Revoke token</text>`;
-  if (fill === null) {
+  const destructive = panel.colours.destructive;
+  if (destructive === null) {
     return `
     <!-- Destructive button: the theme has no destructive or danger token, so it is an outline. -->
-    <rect ${rect} ${outline(panel)}/>
-    ${label(panel.colours.foreground!)}
+    <rect ${rect} ${outline(paint(panel.colours.border!, card))}/>
+    ${label(paint(panel.colours.foreground!, card))}
 `;
   }
   if (panel.destructiveInk !== null) {
+    const fill = paint(destructive, card);
     return `
     <!-- Destructive button, drawn with the theme's own ink on its destructive fill. -->
     <rect ${rect} fill="${fill}"/>
-    ${label(panel.destructiveInk)}
+    ${label(paint(panel.destructiveInk, fill))}
 `;
   }
+  const page = panel.colours.background!.hex;
   return `
     <!-- Destructive button, as shadcn's Button variant="destructive" draws it: white text on
          bg-destructive in light, on bg-destructive/60 over the page in dark. Stock shadcn has no
          destructive-foreground. -->
-    <rect ${rect} fill="${panel.colours.background!}"/>
-    <rect ${rect} fill="${fill}" fill-opacity="${polarity === "dark" ? 0.6 : 1}"/>
+    <rect ${rect} fill="${page}"/>
+    <rect ${rect} fill="${paint(destructive, page)}" fill-opacity="${polarity === "dark" ? 0.6 : 1}"/>
     ${label("#ffffff")}
 `;
 }
