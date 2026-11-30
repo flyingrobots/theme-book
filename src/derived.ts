@@ -94,6 +94,8 @@ const LIGHT_INK_L = 0.3;
  */
 const LIGHT_PAGE_L = 0.96;
 const LIGHT_PAGE_KC = 0.2;
+/** The lightest a dark-based dark chart bar may sit (OKLCH L), so bars stay apart below white. */
+const DARK_BAR_CAP = 0.97;
 
 /** The status hues (OKLCH), and the fixed red. */
 export const STATUS = {
@@ -473,10 +475,23 @@ export function derivedShadcnRules(
     const darks = [...sources.map((s) => nearestPassing(s, markOn("dark"))), ...steps.slice(sources.length)]
       .slice(0, 5)
       .sort((a, b) => ok(b).l - ok(a).l);
-    // From the darkest up, each sits at least 0.05 above the one below: a lift, so the dark floor holds.
+    // Each bar sits at least 0.05 above the one below. Lifted from the darkest up while the top fits
+    // under DARK_BAR_CAP; when it would not (pale accents bunched near white), the bars are spread
+    // down from the cap instead, over the range where every bar clears the dark pages, so none collide.
+    const unspaced = [...darks];
     for (let n = darks.length - 2; n >= 0; n--) {
       const c = ok(darks[n]!), below = ok(darks[n + 1]!).l;
-      if (c.l < below + 0.05) darks[n] = mk(Math.min(0.97, below + 0.05), c.c, c.h);
+      if (c.l < below + 0.05) darks[n] = mk(below + 0.05, c.c, c.h);
+    }
+    if (ok(darks[0]!).l > DARK_BAR_CAP) {
+      // Lifting near white clips chroma, so the spread starts again from the bars before spacing.
+      let lo = 0.3;
+      while (lo < DARK_BAR_CAP && !darks.every((h) => markOn("dark")(mk(lo, ok(h).c, ok(h).h)))) lo += 0.01;
+      const step = Math.min(0.05, (DARK_BAR_CAP - lo) / Math.max(1, darks.length - 1));
+      const ls: number[] = [];
+      unspaced.forEach((h, n) => ls.push(Math.min(ok(h).l, DARK_BAR_CAP - n * step, n ? ls[n - 1]! - step : DARK_BAR_CAP)));
+      for (let n = ls.length - 1; n >= 0; n--) ls[n] = Math.max(ls[n]!, lo + (ls.length - 1 - n) * step);
+      unspaced.forEach((h, n) => (darks[n] = mk(ls[n]!, ok(h).c, ok(h).h)));
     }
     const chartSet = sources.length >= 3 ? set : { ...set, b: 0, s: set.s || 0.12 };
     const moved = darks.map((hex) => lightOf(hex, chartSet, () => true));
