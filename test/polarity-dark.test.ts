@@ -150,6 +150,25 @@ describe("derived moods from a dark base", () => {
     expect({ audit: t.audit.status, dark: closest("dark") >= 0.045, light: closest("light") >= 0.045 }).toEqual({ audit: "pass", dark: true, light: true });
   });
 
+  test.each([
+    ["pale greens", ["#bce3c3", "#c0e7c6", "#c3eac9", "#c6edcd", "#c9f1d0"]],
+    ["pale pinks", ["#f5c6d0", "#f7cbd4", "#f9d0d8", "#fbd5dd", "#fdd9e1"]],
+    ["pale violets", ["#e0cff5", "#e4d4f7", "#e8d9f9", "#ecdefb", "#f0e3fd"]],
+    ["pale mixed hues", ["#bce3c3", "#f5c6d0", "#c6dcf5", "#f9e4b0", "#e0cff5"]],
+  ])("%s on a dark base: every chart bar clears 3:1 on its mode's pages", (_name, seeds) => {
+    // CodeRabbit on flyingrobots/theme-book#74: these palettes lift the dark bars past the 0.97 cap, so the
+    // bars are spread down to the lowest lightness that clears the dark pages. Oracle: the WCAG 2 ratio,
+    // the floor the derived moods hold every hued bar to (3:1 on the page, card and sidebar).
+    const t = derived(seeds, "dark");
+    const short = (["light", "dark"] as const).flatMap((m) => {
+      const pages = [t[m].background!.hex, t[m].card!.hex, t[m].sidebar!.hex];
+      return [1, 2, 3, 4, 5]
+        .map((i) => ({ mode: m, bar: i, ratio: Math.min(...pages.map((p) => wcagRatio(t[m][`chart-${i}`]!.hex, p))) }))
+        .filter((b) => b.ratio < 3);
+    });
+    expect(short).toEqual([]);
+  });
+
   test("an explicit polarity light builds the same theme as no polarity", () => {
     const seeds = seedsOf(TOKYO.light);
     expect(derived(seeds, "light").light).toEqual(derived(seeds).light);
