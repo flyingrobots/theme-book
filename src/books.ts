@@ -88,8 +88,11 @@ export interface ThemeRecipe {
   toolVersion: string;
   designBookVersion: string;
   rawSeeds: string[];
-  /** The base polarity; a recipe without it reads as light. */
-  polarity: Polarity;
+  /**
+   * The base polarity, written only for a dark base: a recipe without it reads as light, so a
+   * light-based recipe is exactly what it was before `--polarity` existed.
+   */
+  polarity?: "dark";
   preset: ThemePreset;
   mood: Mood;
   generator: GeneratorKind;
@@ -888,7 +891,7 @@ export function buildThemeBook(opts: ThemeBuildOptions): BuiltTheme {
     toolVersion: pkgJson.version,
     designBookVersion: DESIGN_BOOK_VERSION,
     rawSeeds: pools.rawSeeds,
-    polarity,
+    ...(polarity === "dark" ? { polarity } : {}),
     preset: opts.preset,
     mood: opts.mood,
     generator: opts.generator,
