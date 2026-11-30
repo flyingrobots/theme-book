@@ -11,6 +11,12 @@ Versions track the tool's releases.
 
 ## [Unreleased]
 
+### Added
+
+- `theme-book specimen` (flyingrobots/theme-book#7): the skill says to draw a theme as an SVG
+  specimen and look at it before reporting it done, that tokens a file lacks are drawn from
+  stand-ins listed in `substitutions`, and that the pills never set the exit status.
+
 ## [0.6.0] — 2026-11-28
 
 ### Changed

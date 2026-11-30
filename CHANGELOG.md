@@ -8,6 +8,7 @@ may change between minor versions.
 
 ### Added
 
+- **`theme-book specimen`** (flyingrobots/theme-book#7) draws the README's SVG UI specimen for one theme: a light and a dark panel, each with its audit status, built from `--seed` (with `--preset`, `--mood`, `--generator`, `--standard`) or drawn from a CSS or JSON token file. A file's missing shadcn tokens are drawn from stand-ins (`surface` for `background`, `ink` for `foreground`, and so on) or, for `destructive` and `chart-N`, as dashed outlines, and the result line lists each. A light-only file draws one panel. The result is `theme-book.specimen.result` at `1.0.0`, with the SVG as `text` or written to `--out`; `--human` prints the SVG alone. The output is deterministic, and the audit never sets the exit status. The drawing moved from `scripts/specimen.ts` into `src/specimen.ts`; `bun run specimen` draws Figure 1 through it, byte for byte as before.
 - **Three file formats for reading other people's stylesheets** (flyingrobots/theme-book#44, ADR 0001): `theme-book.dialect`, `theme-book.token-map` and `theme-book.role-file`, each a JSON Schema at `1.0.0` under `schemas/` with a valid example under `schemas/examples/`, described field by field in `docs/topics/stylesheet-formats/README.md`. No command reads or writes them yet; `map`, `import` and `export` will. `--schema` still lists only the messages commands print (flyingrobots/parley-vous#238).
 
 ## [0.6.0] — 2026-11-28
