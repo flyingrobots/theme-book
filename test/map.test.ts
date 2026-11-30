@@ -410,3 +410,60 @@ describe("Baker Street round 1 (PR #69)", () => {
     ]);
   });
 });
+
+describe("Codex review threads on PR #69: the cascade and CSS tokens as a browser reads them", () => {
+  // Oracle for each: CSS Cascade 5 (§6.1 importance, §6.4 layers, specificity, then order) and
+  // css-variables-1 (§2.2 the guaranteed-invalid initial value, §3 substitution of tokens).
+  const colours = (sheet: string, name = "--bg") => tokenNamed(ok(map(sheet)).tokenMap, name)?.colors;
+
+  test("an !important declaration beats a later normal one", () => {
+    expect(colours(":root { --bg: #fff !important; --bg: #000; }")).toEqual({ light: "#fff", dark: "#fff" });
+  });
+
+  test("a more specific mode selector beats an earlier, less specific one: :root.dark over :root", () => {
+    expect(colours(":root.dark { --bg: #000; } :root { --bg: #fff; }")).toEqual({ light: "#fff", dark: "#000" });
+  });
+
+  test("an unlayered declaration beats a layered one, whatever their order", () => {
+    expect(colours(":root { --bg: #fff; } @layer base { :root { --bg: #000; } }")).toEqual({ light: "#fff", dark: "#fff" });
+  });
+
+  test("a later layer beats an earlier one, in the order the layers were first named", () => {
+    expect(colours("@layer a { :root { --bg: #111; } } @layer b { :root { --bg: #222; } }")).toEqual({ light: "#222", dark: "#222" });
+    expect(colours("@layer b, a; @layer a { :root { --bg: #111; } } @layer b { :root { --bg: #222; } }")).toEqual({ light: "#111", dark: "#111" });
+  });
+
+  test("among !important declarations an earlier layer wins, and any layer beats unlayered", () => {
+    expect(colours("@layer a { :root { --bg: #111 !important; } } @layer b { :root { --bg: #222 !important; } }")).toEqual({ light: "#111", dark: "#111" });
+    expect(colours("@layer a { :root { --bg: #111 !important; } } :root { --bg: #333 !important; }")).toEqual({ light: "#111", dark: "#111" });
+  });
+
+  test("an escaped quote in a selector is part of the selector, not the start of a string", () => {
+    const sheet = ":root { --bg: #fff; }\n.before\\:content-\\[\\'\\'\\]::before { content: \"\"; }\n";
+    expect(ok(map(sheet)).tokenMap.tokens.map((t) => t.name)).toEqual(["--bg"]);
+  });
+
+  test("a var() naming a property whose value is initial takes its fallback", () => {
+    expect(colours(":root { --base: initial; --bg: var(--base, #123456); }")).toEqual({ light: "#123456", dark: "#123456" });
+  });
+
+  test("substitution keeps token boundaries: var(--part)d with --part: re is not the colour red", () => {
+    const { tokenMap, warnings } = ok(map(":root { --x: #fff; --part: re; --bg: var(--part)d; }"));
+    expect(tokenNamed(tokenMap, "--bg")).toBeUndefined();
+    expect(codes(warnings, "token.unresolved").map((w) => (w as { token: string }).token)).toContain("--bg");
+  });
+
+  test("a var() inside a quoted string is text, not a reference", () => {
+    const { tokenMap } = ok(map(':root { --x: #fff; --label: "var(--missing)"; --bg: var(--label, #123456); }'));
+    expect(tokenNamed(tokenMap, "--bg")).toBeUndefined();
+  });
+
+  test("a property that names an independently cyclic one takes its fallback", () => {
+    expect(colours(":root { --loop: var(--loop); --bg: var(--loop, #123456); }")).toEqual({ light: "#123456", dark: "#123456" });
+  });
+
+  test("a self-reference in an unused fallback still makes a cycle", () => {
+    const { tokenMap } = ok(map(":root { --a: var(--b, var(--a)); --b: #ffffff; }"));
+    expect(tokenNamed(tokenMap, "--a")).toBeUndefined();
+  });
+});
