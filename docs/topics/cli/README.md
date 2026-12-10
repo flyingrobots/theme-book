@@ -36,21 +36,21 @@ _Table 1. The four subcommands. `theme-book <command> --help` prints, as JSON Li
 
 ## Output: Parley-vous JSON Lines
 
-`theme`, `audit` and `suggest` write [Parley-vous](https://github.com/flyingrobots/parley-vous) JSON Lines on stdout and stderr: one JSON object per line, each naming its schema in `_schema`. Add `--human` (or `--humanize`) for prose, which is what 0.5.0 printed, byte for byte, on the streams 0.5.0 used, error messages included, apart from the version in a theme's header comment: `theme` puts the theme on stdout, and the `--audit` report on stderr, or with `--out` the note `theme-book: wrote <format> theme to <path>` on stderr and the report on stdout. Where this release changes what a run does (for example `--help` and `--schema`, `--dry-run`, the removed `--format` on `suggest` and `audit`, more than one audit file, and no writable place for a receipt) it prints the new behaviour's text instead. An output failure (a closed pipe, or a stream that cannot be written) prints nothing more and exits `4`, though a closed pipe can still exit `0` when the reader closes after the last write. 0.5.0 exited `0` silently on a closed pipe and crashed (exit `1`) on any other stream it could not write. `--human` keeps 0.5.0's text, not its exit statuses: the statuses in [Table 6](#the-audit-contract-and-exit-codes) apply under `--human` too. Nothing else switches the format; a terminal does not.
+`theme`, `audit` and `suggest` write [Parley-vous](https://github.com/flyingrobots/parley-vous) JSON Lines on stdout and stderr: one JSON object per line, each naming its schema in `_schema`. Add `--human` (or `--humanize`) for prose, which is what 0.5.0 printed, byte for byte, on the streams 0.5.0 used, error messages included, apart from the version in a theme's header comment: `theme` puts the theme on stdout, and the `--audit` report on stderr, or with `--out` the note `theme-book: wrote <format> theme to <path>` on stderr and the report on stdout. When `--out` names a stylesheet that exists, the note is `theme-book: merged css theme into <path>: <n> replaced, <n> preserved, <n> added` instead. Where this release changes what a run does (for example `--help` and `--schema`, `--dry-run`, the removed `--format` on `suggest` and `audit`, more than one audit file, and no writable place for a receipt) it prints the new behaviour's text instead. An output failure (a closed pipe, or a stream that cannot be written) prints nothing more and exits `4`, though a closed pipe can still exit `0` when the reader closes after the last write. 0.5.0 exited `0` silently on a closed pipe and crashed (exit `1`) on any other stream it could not write. `--human` keeps 0.5.0's text, not its exit statuses: the statuses in [Table 7](#the-audit-contract-and-exit-codes) apply under `--human` too. Nothing else switches the format; a terminal does not.
 
 A run's stdout is a bootstrap line (`parley-vous.run.bootstrap`), the command's one result line, and an `end` line carrying the exit status. Table 2 names each command's result.
 
-| Command | Result line (`_schema.id`, version `1.0.0`) | Carries |
+| Command | Result line (`_schema.id` and version) | Carries |
 | --- | --- | --- |
-| `suggest` | `theme-book.suggest.result` | `suggestion`: the seeds, the surface and the suggested colors with their contrast |
-| `theme` | `theme-book.theme.result` | `format`, `preset`, `mood`; the rendered theme as `text`, or the `path` it was written to with `--out`; the `audit` with `--audit` |
-| `audit` | `theme-book.audit.report` | `file` and the `report`: status, exit code, standard, every pair and the coverage |
+| `suggest` | `theme-book.suggest.result` `1.0.0` | `suggestion`: the seeds, the surface and the suggested colors with their contrast |
+| `theme` | `theme-book.theme.result` `1.0.0` | `format`, `preset`, `mood`; the rendered theme as `text`, or the `path` it was written to with `--out`; with `--out` and `--format css`, the `merge` counts (see [Merge into a stylesheet that exists](#merge-into-a-stylesheet-that-exists)); the `audit` with `--audit` |
+| `audit` | `theme-book.audit.report` `1.0.0` | `file` and the `report`: status, exit code, standard, every pair and the coverage |
 
-_Table 2. Each command's result message. The schemas are in [`schemas/`](../../../schemas/); `theme-book --schema` prints them._
+_Table 2. Each command's result message. The schemas are in [`schemas/`](../../../schemas/); `theme-book --schema` prints them. `theme-book.theme.result` gained `merge`; its version stays `1.0.0` until the version decision is made._
 
 Each run also leaves a receipt under `.parley-vous/receipts/` in the working directory: the same lines plus what the run decided, including its arguments and the full result (a `theme` receipt holds the whole rendered theme). The writer creates `.parley-vous/.gitignore` holding `*`, so git ignores the directory, and it keeps the newest 50 theme-book receipts there. If the working directory cannot be written, the receipt goes to `$XDG_STATE_HOME/parley-vous/<digest>/receipts/` (`~/.local/state` when `XDG_STATE_HOME` is unset or not absolute) without a warning. If `.parley-vous/.gitignore` already exists without a line `*` (or with a negation that can re-include `receipts/`), the writer leaves it alone, the receipt goes to the state directory, and a `receipt.relocated` warning line appears on stderr (in default mode; `--human` prints no warning). The bootstrap line's `paths.receipt` says where. Under `--human` the bootstrap line is not printed, so nothing names the receipt's location: it is under `.parley-vous/receipts/` in the working directory, or under `$XDG_STATE_HOME/parley-vous/` (`~/.local/state` by default) when the working directory cannot be written or its `.parley-vous/.gitignore` is a user's file. If neither place can be written, every command except `eval` refuses to run: exit `3`, with one `startup.failed` line of code `startup.receipt_unwritable` on stderr (under `--human`, the writer's `startup failed startup.receipt_unwritable: …` line). Under `--human` a usage error is reported first, as 0.5.0's `theme-book: <message>` line. 0.5.0 needed no writable directory. In default mode a usage error writes one `startup.failed` line on stderr and nothing on stdout; it leaves no receipt, though `.parley-vous/` may already have been created. Under `--human` it writes 0.5.0's `theme-book: <message>` line instead and creates nothing, because theme-book checks the arguments before the writer starts.
 
-`--dry-run` writes no declared output: `theme --out <path>` then carries the theme as the result line's `text` instead of writing the file, and the bootstrap line says `"dry_run": true`. The receipt is still written.
+`--dry-run` writes no declared output: `theme --out <path>` then carries what it would have written as the result line's `text` instead of writing the file (for a CSS theme over a stylesheet that exists, the merged stylesheet, with its `merge` counts), and the bootstrap line says `"dry_run": true`. The receipt is still written.
 
 `eval` is the exception. It hands its streams to your script, so what it prints is the script's own output.
 
@@ -81,6 +81,29 @@ theme-book theme --seed "#2563eb" --preset shadcn --format svg --out graph.svg
 _Listing 2. Common `theme` runs. The `corporate` and `freak` moods are described in [derived moods](../derived-moods/README.md)._
 
 Every run writes its own replay command as the first line of the CSS, and `--format json` records it in `recipe.command` (inside the result line's `text`). A run with `--book` adds a comment line naming the book extension as `name@version` with its SHA-256.
+
+### Merge into a stylesheet that exists
+
+`theme --out <path>` with a CSS theme merges into the stylesheet already at the path, so regenerating the colours never deletes what theme-book does not write: the `--radius`, the font stacks and the shadows a shadcn registry puts in the same file, Tailwind's `@theme inline` block, and every other rule. The theme owns only the tokens it sets, mode by mode; the stylesheet keeps everything else, byte for byte.
+
+| In the stylesheet | What the merge does |
+| --- | --- |
+| A token the theme sets, in a block of the same mode | Its value is rewritten where it stands, keeping its `!important` and the comments beside it. Every declaration of it in every block of that mode is rewritten, so a token is never declared twice by the merge. |
+| A token the theme does not set (`--radius`, `--font-sans`, `--shadow-sm`, any unknown token) | Kept as written, and counted as preserved. |
+| A token the theme sets, missing from a block of its mode | Added at the end of the block, at the indentation of the block's last declaration. It goes into every block of the mode that already holds one of the theme's tokens; when none does, into the last block written with the theme's own selector (`:root`, `.dark`), as a file of non-colour tokens has it. |
+| No block for a mode at all | A block for it, with the theme's selector, is written beside the other mode's block, inside the same `@layer`; with neither mode present, both go at the end. |
+| The recipe comments of an earlier theme at the top | Replaced by this theme's recipe comments, which are added at the top when there are none. |
+| Any other rule, at-rule or comment | Kept byte for byte. |
+| A file that is empty, or whitespace alone | Becomes the theme as written. |
+| No file | The theme is written as a new file, as before. |
+
+_Table 3. What the merge does with each part of a stylesheet. Only token values, added declarations and the recipe comments change; nothing the stylesheet's author wrote is removed._
+
+The modes are read the way `audit` reads them: `:root` and `html` are light, `.dark`, `:root.dark` and `[data-theme="dark"]` are dark, and `:root` inside `@media (prefers-color-scheme: dark)` is dark. Blocks inside `@layer` and `@supports` count; a block inside any other at-rule (`@media (min-width: 640px)`, `@container`) or nested in another rule is left alone, even when it declares a token the theme sets. Each way a stylesheet states a mode is merged in place: a file with both `.dark` and a `prefers-color-scheme: dark` block gets the dark values in both.
+
+The result line's `merge` reports `created` (true when there was no file) and how many declarations were `replaced`, `preserved` and `added`. Merging the same theme twice gives what merging it once gave. A stylesheet whose braces, strings or comments do not close is refused as `out.unmergeable` (exit `2`) and left as it was. `--format json`, `w3-tokens` and `svg` write whole files that theme-book owns, so they replace a file at `--out` as before; give them a path of their own.
+
+A merged stylesheet still holds only the colours theme-book sets: `--preset shadcn` writes no `--radius`, font or shadow tokens, so a new file has none, and a stylesheet keeps the ones it had.
 
 ### Audit and repair existing themes
 
@@ -148,7 +171,7 @@ theme-book theme --book school.book.ts --seed "#0f766e" --mood editorial --stand
 
 _Listing 7. Building with the extension. Under `editorial` it passes WCAG AAA (observed with v0.5.0: 36 passed, 0 failed, 6 advisory)._
 
-The `corporate` and `freak` moods build only the `seeds` and `palette` helper scopes, and their `dark` does not extend `light`, so this extension, which refers to `neutrals`, exits `3` under them, naming the extension and the unresolved rule. Table 3 lists the contract an extension runs under.
+The `corporate` and `freak` moods build only the `seeds` and `palette` helper scopes, and their `dark` does not extend `light`, so this extension, which refers to `neutrals`, exits `3` under them, naming the extension and the unresolved rule. Table 4 lists the contract an extension runs under.
 
 | Rule | What it means |
 | --- | --- |
@@ -166,7 +189,7 @@ The `corporate` and `freak` moods build only the `seeds` and `palette` helper sc
 | Under `--human`, it runs before capture | Under `--human`, theme-book interprets the arguments before the writer starts, so that a usage error prints 0.5.0's text. The extension is loaded, and `apply` runs, then: before the writer's console capture begins, so its `console` output reaches the streams rather than the receipt. |
 | The parent decides the preset | Without `--preset`, the extension's parent decides the preset. |
 
-_Table 3. The contract an extension runs under. Each rule keeps an extension from running against rules, or code, it was not written for._
+_Table 4. The contract an extension runs under. Each rule keeps an extension from running against rules, or code, it was not written for._
 
 | Preset | Rules version |
 | --- | --- |
@@ -174,7 +197,7 @@ _Table 3. The contract an extension runs under. Each rule keeps an extension fro
 | `semantic` | 1.0.0 |
 | `slide-deck` | 1.0.0 |
 
-_Table 4. Each preset's rules version, which an extension's `extends.version` must name exactly._
+_Table 5. Each preset's rules version, which an extension's `extends.version` must name exactly._
 
 An extension changes a preset's rules without forking it, and is refused the moment it no longer matches them.
 
@@ -192,26 +215,26 @@ These rules belong to theme-book itself, as distinct from the libraries it build
 | `chart-1..5` | Driven by `--generator` and all seeds, mapped to polarity-safe lightness and chroma so every bar clears 3:1 WCAG and APCA `\|Lc\| >= 45`. If a narrow generator arc falls below `0.8 × effectiveChroma` minimum pairwise OKLab distance, evenly spaced synthetic spokes are added and reported in `chartDiagnostics`. |
 | Reproducible recipes | `--format json` exports a versioned `recipe` (`toolVersion`, `designBookVersion`, `rawSeeds`, `preset`, `mood`, `generator`, `standard`, `formatOptions`, `command`, `book`) alongside the full `DesignBook` rule expressions and dependencies. |
 
-_Table 5. Decisions behind the classic moods. Each one is a rule a theme can be checked against, not a palette choice._
+_Table 6. Decisions behind the classic moods. Each one is a rule a theme can be checked against, not a palette choice._
 
 These decisions are why a classic theme's colors can be traced to a rule and replayed.
 
 ## The audit contract and exit codes
 
-`theme`, `audit` and `suggest` exit with one of the statuses in Table 6. `0`, `2`, `3` and `4` mean what [Parley-vous spec §3.4](https://github.com/flyingrobots/parley-vous) says they mean; `1` and `5` are theme-book's own. `eval` exits with its script's own code, so its `1` is not an audit failure.
+`theme`, `audit` and `suggest` exit with one of the statuses in Table 7. `0`, `2`, `3` and `4` mean what [Parley-vous spec §3.4](https://github.com/flyingrobots/parley-vous) says they mean; `1` and `5` are theme-book's own. `eval` exits with its script's own code, so its `1` is not an audit failure.
 
 | Status | Meaning | Exit code |
 | --- | --- | --- |
 | `pass` | Every applicable required check (`text` and `ui-graphic`) was evaluated at full precision and passed | `0` |
 | `fail` | One or more required checks failed (incomplete coverage, if any, is also reported) | `1` |
 | `incomplete` | No known required failures, but required evidence could not be verified (an unresolved or cyclic `var()`, an out-of-sRGB-gamut color, an unknown translucent backdrop, an unsupported conditional `@media` override, or no required pairs) | `5` |
-| (error) | The command failed after its bootstrap line and reported a structured `error` line, such as an `--out` path that cannot be written (`out.unwritable`), or a crash inside theme-book itself (`uncaught.exception`) | `2` |
+| (error) | The command failed after its bootstrap line and reported a structured `error` line, such as an `--out` path that cannot be written (`out.unwritable`), an `--out` stylesheet that cannot be read (`out.unreadable`) or is not CSS (`out.unmergeable`), or a crash inside theme-book itself (`uncaught.exception`) | `2` |
 | (usage) | Caught before the bootstrap line, with one `startup.failed` line on stderr (under `--human`, 0.5.0's `theme-book: <message>`) and nothing on stdout: an unknown option, a missing argument, malformed input (an unreadable color, an audit file that is missing, cannot be read or cannot be parsed, more than one audit file), or a `--book` extension that is refused, throws or whose rules fail to resolve. No writable place for the receipt is also `3`: a `startup.failed` line with code `startup.receipt_unwritable`, which under `--human` is the writer's `startup failed startup.receipt_unwritable: …` line, not a `theme-book:` line | `3` |
 | (output) | stdout, stderr or the receipt could not be written, such as a closed pipe (`theme-book … \| head`), which 0.5.0 ignored | `4` |
 
-_Table 6. Exit statuses. An exit of `5` is never a pass: it means a required check could not be made. Before 0.6.0 it was `3`, a usage error was `2`, and an unreadable color, an unreadable audit file, an unwritable `--out` and a crash were `1`._
+_Table 7. Exit statuses. An exit of `5` is never a pass: it means a required check could not be made. Before 0.6.0 it was `3`, a usage error was `2`, and an unreadable color, an unreadable audit file, an unwritable `--out` and a crash were `1`._
 
-Table 7 states how the audit measures.
+Table 8 states how the audit measures.
 
 | Policy | What it means |
 | --- | --- |
@@ -220,13 +243,13 @@ Table 7 states how the audit measures.
 | APCA threshold | `--standard apca` uses `\|Lc\| >= 60` for text and `\|Lc\| >= 45` for UI graphics as a content-text baseline. APCA guidance varies by font size and weight, so treat `Lc 60` as a declared policy threshold, not a guarantee for small or thin text. |
 | Pair-local `--fix` | Repairs verify serialized `oklch()` candidates against that pair's exact standard and threshold, returning `status: "fixed"` (`verified: true`) or `status: "no-solution"` (`verified: false`). |
 
-_Table 7. How the audit measures. None of these rounds a near miss into a pass._
+_Table 8. How the audit measures. None of these rounds a near miss into a pass._
 
 The audit fails closed: it passes only what it measured, at full precision, against the threshold you asked for.
 
 ## Options
 
-Each command takes the options in Table 8, and every command but `eval` also takes the writer's own `--human` (or `--humanize`), `--dry-run`, `--schema` and `--help`. A value option takes its value as the next argument or after `=` (`--seed=#2563eb`); given twice, the last one wins, except `--seed`, which repeats. A `--` ends the writer's own flags and is removed, so it does not end theme-book's options: give a file whose name begins with `-` as a path (`./-t.css`).
+Each command takes the options in Table 9, and every command but `eval` also takes the writer's own `--human` (or `--humanize`), `--dry-run`, `--schema` and `--help`. A value option takes its value as the next argument or after `=` (`--seed=#2563eb`); given twice, the last one wins, except `--seed`, which repeats. A `--` ends the writer's own flags and is removed, so it does not end theme-book's options: give a file whose name begins with `-` as a path (`./-t.css`).
 
 | Command | Option | Values | What it does |
 | --- | --- | --- | --- |
@@ -239,7 +262,7 @@ Each command takes the options in Table 8, and every command but `eval` also tak
 | `theme` | `--hex` | flag | Emit hex instead of `oklch()`. |
 | `theme` | `--native` | flag | Emit design-book's native CSS, with `var()` references and `color-mix()`, instead of resolved colors. |
 | `theme` | `--audit` | flag | Audit the built theme; the result line carries the report, and a failing or incomplete audit sets the exit status (`1`, `5`). |
-| `theme` | `--out <path>` | a file path | Write the theme to the file; the result line carries the `path` instead of the `text`. A path that cannot be written is an `out.unwritable` error (exit `2`). |
+| `theme` | `--out <path>` | a file path | Write the theme to the file; the result line carries the `path` instead of the `text`. A CSS theme is merged into a stylesheet already at the path, keeping every token it does not set ([Merge into a stylesheet that exists](#merge-into-a-stylesheet-that-exists)); the other formats replace the file. A path that cannot be written is an `out.unwritable` error, a file that cannot be read `out.unreadable`, and a stylesheet that is not CSS `out.unmergeable`, left as it was (each exit `2`). |
 | `theme` | `--book <path>` | a book extension module | Change the preset's rules; see [Extend a preset with your own rules](#extend-a-preset-with-your-own-rules). |
 | `theme` | `--book-sha256 <hex>` | 64 hex digits; needs `--book` | Refuse the extension unless its SHA-256 matches. |
 | `suggest` | `--surface <color>` | any CSS color culori reads | The surface the suggestions must read on. Without it, or with an empty value (`--surface=`), the palette's lightest neutral, or its darkest with `--polarity dark`. |
@@ -250,6 +273,6 @@ Each command takes the options in Table 8, and every command but `eval` also tak
 | `audit` | `--strict-borders` | flag | Require `border`, `input` and `sidebar-border` contrast instead of reporting it as advisory. |
 | `audit` | `--charts-advisory` | flag | Report chart bars against the page without requiring them. |
 
-_Table 8. Every option, by command. `theme-book <command> --help` does not list them, so this table is the reference for options._
+_Table 9. Every option, by command. `theme-book <command> --help` does not list them, so this table is the reference for options._
 
 An unknown option, or a value outside the ones listed, is a usage error: exit `3` before the bootstrap line.

@@ -504,10 +504,23 @@ function resolveVarInMap(
 }
 
 /**
+ * The colour scheme an `@media` prelude selects: `dark` or `light` for a bare
+ * `prefers-color-scheme` query, null for any other query (one that also tests a width or an
+ * orientation included), which the audit does not read. Shared with `theme --out`'s merge
+ * (src/merge.ts), so both read the same blocks as a mode.
+ */
+export function mediaColorScheme(prelude: string): "light" | "dark" | null {
+  if (/min-width|max-width|orientation/i.test(prelude)) return null;
+  if (/prefers-color-scheme\s*:\s*dark/i.test(prelude)) return "dark";
+  if (/prefers-color-scheme\s*:\s*light/i.test(prelude)) return "light";
+  return null;
+}
+
+/**
  * Classify a CSS selector list under an optional enclosing prefers-color-scheme media query.
  * Checks dark selectors BEFORE light selectors so `:root.dark` and `html.dark` route to `dark`.
  */
-function classifyCssSelector(
+export function classifyCssSelector(
   selectorList: string,
   mediaScheme: "light" | "dark" | null,
 ): "light" | "dark" | null {
@@ -640,13 +653,8 @@ function parseCssTokens(content: string): TokenMapWithMeta {
         if (lower.startsWith("@layer") || lower.startsWith("@supports")) {
           stack.push({ header, kind: "passthrough" });
         } else if (lower.startsWith("@media")) {
-          if (/prefers-color-scheme\s*:\s*dark/i.test(header) && !/min-width|max-width|orientation/i.test(header)) {
-            stack.push({ header, kind: "media-dark" });
-          } else if (/prefers-color-scheme\s*:\s*light/i.test(header) && !/min-width|max-width|orientation/i.test(header)) {
-            stack.push({ header, kind: "media-light" });
-          } else {
-            stack.push({ header, kind: "unsupported-cond" });
-          }
+          const scheme = mediaColorScheme(header);
+          stack.push({ header, kind: scheme === "dark" ? "media-dark" : scheme === "light" ? "media-light" : "unsupported-cond" });
         } else {
           stack.push({ header, kind: "unsupported-cond" });
         }

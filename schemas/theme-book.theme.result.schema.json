@@ -50,12 +50,44 @@
     },
     "text": {
       "type": "string",
-      "description": "The rendered theme, when no --out was given."
+      "description": "The rendered theme, when no --out was given; with --out and --dry-run, what would have been written there."
     },
     "path": {
       "type": "string",
       "minLength": 1,
       "description": "The file the rendered theme was written to, with --out."
+    },
+    "merge": {
+      "type": "object",
+      "required": [
+        "created",
+        "replaced",
+        "preserved",
+        "added"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "created": {
+          "type": "boolean",
+          "description": "True when no file was at --out, so the theme was written as a new file."
+        },
+        "replaced": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Declarations of tokens the theme sets, whose values were rewritten where they stood."
+        },
+        "preserved": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Custom-property declarations the theme does not set, kept exactly as written."
+        },
+        "added": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Declarations of tokens the theme sets that the stylesheet lacked, inserted."
+        }
+      },
+      "description": "With --out and --format css: how the theme was merged into the stylesheet already at --out (also under --dry-run, where nothing is written)."
     },
     "audit": {
       "type": "object",
