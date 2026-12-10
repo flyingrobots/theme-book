@@ -6,6 +6,10 @@ may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+
+- **`theme --out` merges into an existing stylesheet** (flyingrobots/theme-book#16). With `--format css`, a theme written to a file that already exists is merged into it: the tokens the theme sets are rewritten where they stand in their mode's blocks, tokens it lacks are added, and every other byte (unknown tokens, other rules, at-rules, comments) is kept. A missing file is written as before. The result line gains a `merge` object (`created`, `replaced`, `preserved`, `added`). The result schema gained that optional field; its version stays `1.0.0` pending a decision on whether the additive change bumps it.
+
 ### Fixed
 
 - **The CSS recipe comment names the book extension** (flyingrobots/theme-book#28). A theme built with `--book` now has a comment line, `/* book extension name@version · sha256 … */`, after the tool-version line, so a reader of the CSS can tell which book extension and version made it. `--format json` already carried both in `recipe.book.extension`. A theme without a book extension has no such line.

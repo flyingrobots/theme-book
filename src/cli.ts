@@ -21,6 +21,8 @@ import {
   type RenderOutputFormat,
 } from "./render";
 import { parseToOklch, type GeneratorKind, type Mood } from "./palette";
+import { mergeTheme, type MergedStylesheet } from "./merge";
+import { StylesheetSyntaxError } from "./stylesheet-source";
 import type { SuggestResult } from "./books";
 import { defineTool, main as parleyMain, type Run } from "./parley";
 import { splitLikeWriter } from "./writer-argv";
@@ -205,7 +207,9 @@ interface Interpretation {
   run: (run: Run) => void | Promise<void>;
 }
 
-const RESULT = (id: string) => ({ id, version: "1.0.0" });
+const RESULT = (id: string, version = "1.0.0") => ({ id, version });
+/** Gains `merge` (flyingrobots/theme-book#16); the version bump is a pending decision, so it stays 1.0.0. */
+const THEME_RESULT = RESULT("theme-book.theme.result", "1.0.0");
 
 async function interpret(command: string, args: string[], human: boolean): Promise<Interpretation> {
   const schema = COMMAND_SCHEMAS[command];
@@ -275,6 +279,9 @@ async function interpret(command: string, args: string[], human: boolean): Promi
     seeds.forEach(readableColour);
     const hex = booleans.has("hex"), native = booleans.has("native"), audit = booleans.has("audit");
     const out = getOne(flags, "out");
+    // A CSS theme is merged into a stylesheet already at --out, so that file is an input too: its
+    // bytes before the merge are the ones the receipt digests.
+    const mergeBase = out !== undefined && format === "css" && existsSync(out) ? out : undefined;
     // The theme is built here, before the bootstrap line, so that an extension's failure is a
     // usage error (exit 3). Every other input was checked above, so any other throw is the
     // engine's defect: it is held and rethrown in the handler, after the bootstrap line, where the
@@ -289,18 +296,53 @@ async function interpret(command: string, args: string[], human: boolean): Promi
     }
     return {
       resolved: { seeds, preset, mood, generator, standard: standard ?? null, format, hex, native, audit, out: out ?? null, book: bookPath ?? null, bookSha256: bookSha256 ?? null },
-      inputs: bookPath === undefined ? [] : [{ path: bookPath, role: "book" }],
+      inputs: [
+        ...(bookPath === undefined ? [] : [{ path: bookPath, role: "book" }]),
+        ...(mergeBase === undefined ? [] : [{ path: mergeBase, role: "stylesheet" }]),
+      ],
       run: (run) => {
         if (built === undefined) throw crash;
         const rendered = renderThemeOutput(built, format, { hex, native });
         const record: Record<string, unknown> = { event: "result", format, preset, mood };
+        // A CSS theme with --out is merged into the stylesheet already there, if any: what is
+        // written is the merged stylesheet, and the result line reports the merge.
+        let written = rendered;
+        let merged: (MergedStylesheet & { created: boolean }) | undefined;
+        if (out && format === "css") {
+          let existing: string | undefined;
+          if (mergeBase !== undefined) {
+            try {
+              existing = run.readInput(mergeBase).toString("utf8");
+            } catch (e) {
+              run.error({
+                code: "out.unreadable",
+                problem: e instanceof Error ? e.message : String(e),
+                remedy: "pass an --out path that is a file you can read, or one with no file yet",
+              });
+              return;
+            }
+          }
+          try {
+            merged = { ...mergeTheme(existing ?? "", rendered), created: existing === undefined };
+          } catch (e) {
+            if (!(e instanceof StylesheetSyntaxError)) throw e;
+            run.error({
+              code: "out.unmergeable",
+              problem: `${out} is not a stylesheet theme-book can merge into: ${e.message}`,
+              remedy: "fix the stylesheet's syntax, or pass an --out path with no file yet; the file was left as it was",
+            });
+            return;
+          }
+          written = merged.text;
+          record.merge = { created: merged.created, ...merged.report };
+        }
         // With --human, theme keeps 0.5.0's streams: the theme on stdout, and on stderr the note
         // naming the --out file, or the audit when the theme is on stdout.
         let stderrOk = true;
-        // A dry run writes nothing: the theme it would have written travels as `text`.
+        // A dry run writes nothing: what it would have written travels as `text`.
         if (out && !run.dryRun) {
           try {
-            writeFileSync(out, rendered, "utf8");
+            writeFileSync(out, written, "utf8");
           } catch (e) {
             run.error({
               code: "out.unwritable",
@@ -311,12 +353,18 @@ async function interpret(command: string, args: string[], human: boolean): Promi
             return;
           }
           record.path = out;
-          if (human) stderrOk = writeAll(2, `theme-book: wrote ${format} theme to ${out}\n`);
+          if (human) {
+            // A new file keeps 0.5.0's note; a merge says what it did.
+            const note = merged === undefined || merged.created
+              ? `theme-book: wrote ${format} theme to ${out}\n`
+              : `theme-book: merged ${format} theme into ${out}: ${merged.report.replaced} replaced, ${merged.report.preserved} preserved, ${merged.report.added} added\n`;
+            stderrOk = writeAll(2, note);
+          }
         } else {
-          record.text = rendered;
+          record.text = written;
         }
         if (audit) record.audit = plain(built.audit);
-        run.result(record, RESULT("theme-book.theme.result"));
+        run.result(record, THEME_RESULT);
         if (human && audit && record.text !== undefined) stderrOk = writeAll(2, "\n" + formatAuditText(built.audit)) && stderrOk;
         if (!stderrOk) run.end(4); // stderr could not be written: an output failure (spec §3.4)
         else if (audit && built.audit.exitCode !== 0) run.end(built.audit.exitCode);
@@ -371,8 +419,8 @@ const tool = defineTool({
     },
     theme: {
       intent: "Compile a light and dark colour theme from seed colours, optionally audited, inline or to --out",
-      effects: { reads: ["<--book>"], writes: ["<--out>"], network: false, idempotent: true },
-      emits: [{ ...RESULT("theme-book.theme.result"), schema: THEME_SCHEMA }],
+      effects: { reads: ["<--book>", "<--out>"], writes: ["<--out>"], network: false, idempotent: true },
+      emits: [{ ...THEME_RESULT, schema: THEME_SCHEMA }],
     },
     audit: {
       intent: "Audit a CSS or JSON token file's colour contrast against WCAG or APCA",
